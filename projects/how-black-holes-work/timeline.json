@@ -1,0 +1,247 @@
+{
+ "duration": 48.3,
+ "scenes": [
+  {
+   "scene": "hook",
+   "start": 0.5,
+   "end": 5.042
+  },
+  {
+   "scene": "collapse",
+   "start": 5.492,
+   "end": 13.077
+  },
+  {
+   "scene": "horizon",
+   "start": 13.527,
+   "end": 21.464
+  },
+  {
+   "scene": "disk",
+   "start": 21.914,
+   "end": 29.981
+  },
+  {
+   "scene": "lensing",
+   "start": 30.431,
+   "end": 37.663
+  },
+  {
+   "scene": "shadow",
+   "start": 38.113,
+   "end": 43.061
+  },
+  {
+   "scene": "fall",
+   "start": 43.511,
+   "end": 46.255
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.5,
+   "end": 1.357,
+   "text": "A black hole is"
+  },
+  {
+   "start": 1.357,
+   "end": 2.729,
+   "text": "a place where gravity"
+  },
+  {
+   "start": 2.729,
+   "end": 3.347,
+   "text": "is so strong,"
+  },
+  {
+   "start": 3.347,
+   "end": 4.822,
+   "text": "not even light can escape."
+  },
+  {
+   "start": 5.492,
+   "end": 6.397,
+   "text": "It starts with a"
+  },
+  {
+   "start": 6.397,
+   "end": 6.986,
+   "text": "giant star."
+  },
+  {
+   "start": 7.206,
+   "end": 8.031,
+   "text": "When its fuel runs"
+  },
+  {
+   "start": 8.031,
+   "end": 8.36,
+   "text": "out,"
+  },
+  {
+   "start": 8.36,
+   "end": 9.514,
+   "text": "nothing holds it up."
+  },
+  {
+   "start": 9.734,
+   "end": 11.035,
+   "text": "The core collapses into"
+  },
+  {
+   "start": 11.035,
+   "end": 11.621,
+   "text": "a tiny,"
+  },
+  {
+   "start": 11.621,
+   "end": 12.857,
+   "text": "incredibly dense point."
+  },
+  {
+   "start": 13.527,
+   "end": 14.455,
+   "text": "Around that point is"
+  },
+  {
+   "start": 14.455,
+   "end": 15.755,
+   "text": "a boundary called the"
+  },
+  {
+   "start": 15.755,
+   "end": 16.795,
+   "text": "event horizon."
+  },
+  {
+   "start": 17.015,
+   "end": 18.52,
+   "text": "To escape from inside,"
+  },
+  {
+   "start": 18.52,
+   "end": 19.394,
+   "text": "you'd need to move"
+  },
+  {
+   "start": 19.394,
+   "end": 20.199,
+   "text": "faster than light."
+  },
+  {
+   "start": 20.419,
+   "end": 21.244,
+   "text": "Nothing can."
+  },
+  {
+   "start": 21.914,
+   "end": 23.121,
+   "text": "Gas falling in doesn't"
+  },
+  {
+   "start": 23.121,
+   "end": 23.99,
+   "text": "drop straight down."
+  },
+  {
+   "start": 24.21,
+   "end": 25.225,
+   "text": "It swirls into a"
+  },
+  {
+   "start": 25.225,
+   "end": 26.036,
+   "text": "disk and heats up"
+  },
+  {
+   "start": 26.036,
+   "end": 26.969,
+   "text": "until it glows."
+  },
+  {
+   "start": 27.189,
+   "end": 28.513,
+   "text": "The side spinning toward"
+  },
+  {
+   "start": 28.513,
+   "end": 29.761,
+   "text": "us looks brighter and bluer."
+  },
+  {
+   "start": 30.431,
+   "end": 31.779,
+   "text": "Gravity bends light, too."
+  },
+  {
+   "start": 31.999,
+   "end": 32.745,
+   "text": "Light from the far"
+  },
+  {
+   "start": 32.745,
+   "end": 33.677,
+   "text": "side of the disk"
+  },
+  {
+   "start": 33.677,
+   "end": 34.796,
+   "text": "curves up and over"
+  },
+  {
+   "start": 34.796,
+   "end": 35.28,
+   "text": "the top,"
+  },
+  {
+   "start": 35.28,
+   "end": 36.026,
+   "text": "so the disk seems"
+  },
+  {
+   "start": 36.026,
+   "end": 37.443,
+   "text": "to wrap around the hole."
+  },
+  {
+   "start": 38.113,
+   "end": 39.015,
+   "text": "In the middle is"
+  },
+  {
+   "start": 39.015,
+   "end": 39.665,
+   "text": "the shadow,"
+  },
+  {
+   "start": 39.665,
+   "end": 40.567,
+   "text": "about two and a"
+  },
+  {
+   "start": 40.567,
+   "end": 41.65,
+   "text": "half times wider than"
+  },
+  {
+   "start": 41.65,
+   "end": 42.841,
+   "text": "the horizon itself."
+  },
+  {
+   "start": 43.511,
+   "end": 44.008,
+   "text": "Fall in,"
+  },
+  {
+   "start": 44.008,
+   "end": 45.155,
+   "text": "and the shadow swallows"
+  },
+  {
+   "start": 45.155,
+   "end": 46.035,
+   "text": "your whole sky."
+  }
+ ]
+}

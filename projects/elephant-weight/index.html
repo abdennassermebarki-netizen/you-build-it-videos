@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How can an elephant carry its own weight?</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { drawStyledCaptions } from "/core/runtime/cinema.js";
+import { TAU, lerp, clamp, smoothstep, lerpColor, Easing } from "/core/runtime/motion.js";
+
+// ---------------- Timeline from the measured narration ----------------
+const TL = {
+ "duration": 65.26,
+ "scenes": [
+  {
+   "scene": "hook",
+   "start": 0.5,
+   "end": 6.663
+  },
+  {
+   "scene": "cube",
+   "start": 7.113,
+   "end": 14.596
+  },
+  {
+   "scene": "mouse",
+   "start": 15.046,
+   "end": 20.935
+  },
+  {
+   "scene": "legs",
+   "start": 21.385,
+   "end": 31.137
+  },
+  {
+   "scene": "bones",
+   "start": 31.587,
+   "end": 36.217
+  },
+  {
+   "scene": "feet",
+   "start": 36.667,
+   "end": 43.866
+  },
+  {
+   "scene": "skull",
+   "start": 44.316,
+   "end": 49.601
+  },
+  {
+   "scene": "move",
+   "start": 50.051,
+   "end": 55.785
+  },
+  {
+   "scene": "whale",
+   "start": 56.235,
+   "end": 63.21
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.5,
+   "end": 1.889,
+   "text": "An African elephant can"
+  },
+  {
+   "start": 1.889,
+   "end": 2.688,
+   "text": "weigh six tonnes."
+  },
+  {
+   "start": 2.908,
+   "end": 3.84,
+   "text": "That's about as much"
+  },
+  {
+   "start": 3.84,
+   "end": 4.697,
+   "text": "as five cars."
+  },
+  {
+   "start": 4.917,
+   "end": 5.789,
+   "text": "So why don't its"
+  },
+  {
+   "start": 5.789,
+   "end": 6.443,
+   "text": "legs just snap?"
+  },
+  {
+   "start": 7.113,
+   "end": 8.125,
+   "text": "Here's the problem."
+  },
+  {
+   "start": 8.345,
+   "end": 9.821,
+   "text": "Make an animal twice"
+  },
+  {
+   "start": 9.821,
+   "end": 10.3,
+   "text": "as big,"
+  },
+  {
+   "start": 10.3,
+   "end": 11.038,
+   "text": "and its weight goes"
+  },
+  {
+   "start": 11.038,
+   "end": 11.887,
+   "text": "up eight times."
+  },
+  {
+   "start": 12.107,
+   "end": 13.187,
+   "text": "But its bones only"
+  },
+  {
+   "start": 13.187,
+   "end": 14.376,
+   "text": "get four times stronger."
+  },
+  {
+   "start": 15.046,
+   "end": 15.712,
+   "text": "That's why you can't"
+  },
+  {
+   "start": 15.712,
+   "end": 16.977,
+   "text": "just scale up a mouse."
+  },
+  {
+   "start": 17.197,
+   "end": 18.222,
+   "text": "A mouse the size"
+  },
+  {
+   "start": 18.222,
+   "end": 19.247,
+   "text": "of an elephant would"
+  },
+  {
+   "start": 19.247,
+   "end": 20.715,
+   "text": "collapse under its own weight."
+  },
+  {
+   "start": 21.385,
+   "end": 22.675,
+   "text": "Elephants solve this with"
+  },
+  {
+   "start": 22.675,
+   "end": 23.707,
+   "text": "legs like pillars."
+  },
+  {
+   "start": 23.927,
+   "end": 24.951,
+   "text": "The bones stack straight"
+  },
+  {
+   "start": 24.951,
+   "end": 25.279,
+   "text": "down,"
+  },
+  {
+   "start": 25.279,
+   "end": 26.303,
+   "text": "so the weight presses"
+  },
+  {
+   "start": 26.303,
+   "end": 27.449,
+   "text": "along each bone,"
+  },
+  {
+   "start": 27.449,
+   "end": 29.006,
+   "text": "where bone is strongest."
+  },
+  {
+   "start": 29.226,
+   "end": 30.917,
+   "text": "Standing takes very little effort."
+  },
+  {
+   "start": 31.587,
+   "end": 32.837,
+   "text": "Those bones are thick,"
+  },
+  {
+   "start": 32.837,
+   "end": 33.66,
+   "text": "and instead of a"
+  },
+  {
+   "start": 33.66,
+   "end": 34.417,
+   "text": "hollow middle,"
+  },
+  {
+   "start": 34.417,
+   "end": 35.997,
+   "text": "they're packed with spongy bone."
+  },
+  {
+   "start": 36.667,
+   "end": 38.261,
+   "text": "And an elephant actually"
+  },
+  {
+   "start": 38.261,
+   "end": 39.177,
+   "text": "stands on tiptoe,"
+  },
+  {
+   "start": 39.177,
+   "end": 40.174,
+   "text": "on a big cushion"
+  },
+  {
+   "start": 40.174,
+   "end": 41.09,
+   "text": "of springy fat."
+  },
+  {
+   "start": 41.31,
+   "end": 42.116,
+   "text": "It spreads the weight"
+  },
+  {
+   "start": 42.116,
+   "end": 43.646,
+   "text": "and soaks up every step."
+  },
+  {
+   "start": 44.316,
+   "end": 45.407,
+   "text": "Even that huge head"
+  },
+  {
+   "start": 45.407,
+   "end": 46.608,
+   "text": "is lighter than it looks."
+  },
+  {
+   "start": 46.828,
+   "end": 47.5,
+   "text": "The skull is full"
+  },
+  {
+   "start": 47.5,
+   "end": 48.273,
+   "text": "of air pockets,"
+  },
+  {
+   "start": 48.273,
+   "end": 49.381,
+   "text": "like a honeycomb."
+  },
+  {
+   "start": 50.051,
+   "end": 51.52,
+   "text": "Elephants also never jump"
+  },
+  {
+   "start": 51.52,
+   "end": 52.18,
+   "text": "or gallop."
+  },
+  {
+   "start": 52.4,
+   "end": 53.69,
+   "text": "Even when they hurry,"
+  },
+  {
+   "start": 53.69,
+   "end": 54.667,
+   "text": "at least one foot"
+  },
+  {
+   "start": 54.667,
+   "end": 55.565,
+   "text": "stays on the ground."
+  },
+  {
+   "start": 56.235,
+   "end": 57.299,
+   "text": "Six tonnes is close"
+  },
+  {
+   "start": 57.299,
+   "end": 58.185,
+   "text": "to the limit for"
+  },
+  {
+   "start": 58.185,
+   "end": 59.0,
+   "text": "land animals."
+  },
+  {
+   "start": 59.22,
+   "end": 60.235,
+   "text": "To grow much bigger,"
+  },
+  {
+   "start": 60.235,
+   "end": 61.431,
+   "text": "like a blue whale,"
+  },
+  {
+   "start": 61.431,
+   "end": 62.337,
+   "text": "you need water to"
+  },
+  {
+   "start": 62.337,
+   "end": 62.99,
+   "text": "hold you up."
+  }
+ ]
+};
+const VO = 0.25;                       // mixer's voice offset
+const DUR = TL.duration + VO;
+const lines = TL.scenes.map(s => ({...s, start: s.start + VO, end: s.end + VO}));
+const CAPTIONS = TL.captions.map(c => ({...c, start: c.start + VO, end: c.end + VO}));
+const cuts = [0];
+for (let i = 1; i < lines.length; i++) cuts.push((lines[i-1].end + lines[i].start) / 2);
+const SCENES = lines.map((l, i) => ({ kind: l.scene, start: cuts[i], end: cuts[i+1] ?? DUR }));
+const sceneAt = t => SCENES[Math.max(0, SCENES.findLastIndex(s => s.start <= t))];
+const S = k => SCENES.find(s => s.kind === k);
+const cueTime = (kind, needle) => {
+  const s = S(kind);
+  const c = CAPTIONS.find(c => c.start >= s.start - .01 && c.start < s.end && c.text.toLowerCase().includes(needle));
+  if (!c) throw new Error(`cue "${needle}" not found in ${kind}`);
+  return c.start;
+};
+
+// ---------------- Palette (bold flat vector) ----------------
+const C = {
+  skyTop: "#364085", skyMid: "#C692C6", skyLow: "#FFBC84", sun: "#FFE7A8",
+  hillFar: "#B07BB4", hillNear: "#8E5F9E", ground: "#F2B35A", groundDeep: "#D98A3D", grass: "#C46F2E",
+  tree: "#4A3A7A",
+  ele: "#8E98C2", eleFar: "#6F79A6", eleEar: "#7F89B5", earIn: "#B98AB9", nail: "#EDE3CD", eye: "#262D63",
+  bone: "#FFF4DA", boneLine: "#D9C49A", xray: "#2F3A78",
+  coral: "#FF5770", gold: "#FFD349", mint: "#A5D6BE", cyan: "#56FFE8", indigo: "#262D63", white: "#FFFFFF"
+};
+const FONT = 'Inter, "Liberation Sans", Arial, sans-serif';
+
+// ---------------- Walking gait (lateral sequence, every foot spends 65% on the ground) ----------------
+const SWING = .35, LEG = 215, AMP = .2;
+const GAIT = { RL: 0, FL: .25, RR: .5, FR: .75 };
+function legPose(phase, key) {
+  if (phase === null) return { a: 0, lift: 0, down: true };
+  const f = ((phase + GAIT[key]) % 1 + 1) % 1;
+  if (f < SWING) {
+    const u = f / SWING;
+    return { a: lerp(-AMP, AMP, Easing.easeInOutSine ? Easing.easeInOutSine(u) : smoothstep(0,1,u)), lift: Math.sin(Math.PI*u)*22, down: false };
+  }
+  const u = (f - SWING) / (1 - SWING);
+  return { a: lerp(AMP, -AMP, u), lift: 0, down: true };
+}
+// Ground speed that keeps planted feet from sliding: (px per second at scale s, cycle T)
+const groundSpeed = (s, T) => 2*LEG*s*Math.sin(AMP) / ((1-SWING)*T);
+
+// ---------------- The elephant (local units, facing right, ground at y = 0) ----------------
+function elephant(ctx, x, y, s, o = {}) {
+  const xr = o.xray ?? 0, sk = o.skull ?? 0;
+  const col = c => xr > 0 ? lerpColor(c, C.xray, .78*xr) : c;
+  const phase = o.phase ?? null;
+  const t = o.t ?? 0;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  // ground shadow
+  ctx.fillStyle = "rgba(60,30,60,.22)";
+  ctx.beginPath(); ctx.ellipse(-20, 4, 300, 22, 0, 0, TAU); ctx.fill();
+  const bob = phase === null ? 0 : -4*Math.sin(phase*TAU*2);
+  ctx.translate(0, bob);
+
+  const leg = (hx, key, w, color, near) => {
+    const p = legPose(phase, key);
+    ctx.save();
+    ctx.translate(hx, -LEG - p.lift);
+    ctx.rotate(-p.a);
+    ctx.fillStyle = col(color);
+    ctx.beginPath();
+    ctx.moveTo(-w*.56, -40);
+    ctx.lineTo(w*.56, -40);
+    ctx.bezierCurveTo(w*.52, LEG*.5, w*.5, LEG*.8, w*.6, LEG-14);
+    ctx.quadraticCurveTo(w*.62, LEG, w*.4, LEG);
+    ctx.lineTo(-w*.42, LEG);
+    ctx.quadraticCurveTo(-w*.62, LEG, -w*.58, LEG-16);
+    ctx.bezierCurveTo(-w*.5, LEG*.8, -w*.52, LEG*.5, -w*.56, -40);
+    ctx.fill();
+    if (near) {
+      ctx.fillStyle = col(C.nail);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(w*(.05 + i*.18), LEG-4, w*.085, 9, 0, Math.PI, TAU);
+        ctx.fill();
+      }
+    }
+    if (xr > 0 && near && o.legBones !== false) {
+      ctx.globalAlpha = xr;
+      boneShape(ctx, 0, 4, LEG*.46, w*.3);
+      boneShape(ctx, 0, LEG*.5, LEG*.36, w*.26);
+      ctx.fillStyle = C.bone;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(w*(-.18+i*.16), LEG-22, w*.07, 10, 0, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    return p;
+  };
+  // far legs
+  const fr = leg(95, "FR", 66, C.eleFar, false);
+  const rr = leg(-195, "RR", 70, C.eleFar, false);
+  // tail
+  ctx.strokeStyle = col(C.eleFar); ctx.lineWidth = 7; ctx.lineCap = "round";
+  const tw = Math.sin(t*2.2)*8;
+  ctx.beginPath(); ctx.moveTo(-232,-262); ctx.quadraticCurveTo(-258+tw,-210,-252+tw,-150); ctx.stroke();
+  ctx.fillStyle = col(C.eye); ctx.beginPath(); ctx.ellipse(-252+tw,-142,7,14,0,0,TAU); ctx.fill();
+  // body
+  ctx.fillStyle = col(C.ele);
+  ctx.beginPath();
+  ctx.moveTo(-235,-250);
+  ctx.bezierCurveTo(-242,-330,-120,-352,0,-346);
+  ctx.bezierCurveTo(90,-344,150,-340,178,-300);
+  ctx.lineTo(188,-205);
+  ctx.bezierCurveTo(182,-160,122,-142,60,-142);
+  ctx.bezierCurveTo(-40,-132,-150,-140,-205,-165);
+  ctx.bezierCurveTo(-236,-180,-240,-215,-235,-250);
+  ctx.fill();
+  // a soft belly shade
+  ctx.fillStyle = col("#7C86B3");
+  ctx.beginPath();
+  ctx.moveTo(-205,-175); ctx.bezierCurveTo(-120,-150,40,-145,170,-170);
+  ctx.bezierCurveTo(130,-145,40,-140,-40,-138); ctx.bezierCurveTo(-120,-140,-180,-150,-205,-175); ctx.fill();
+  // near legs
+  const fl = leg(138, "FL", 76, C.ele, true);
+  const rl = leg(-160, "RL", 80, C.ele, true);
+  // head
+  ctx.fillStyle = col(C.ele);
+  ctx.beginPath(); ctx.ellipse(228,-308,80,86,0,0,TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(244,-346,56,0,TAU); ctx.fill();
+  // trunk: tapered tube along a swaying curve
+  const sway = Math.sin(t*1.3)*.5 + (o.trunkSway ?? 0);
+  const P = [[284,-300],[330,-238],[300+sway*30,-150],[318+sway*55,-62]];
+  const bez = (u) => {
+    const v = 1-u;
+    const bx = v*v*v*P[0][0] + 3*v*v*u*P[1][0] + 3*v*u*u*P[2][0] + u*u*u*P[3][0];
+    const by = v*v*v*P[0][1] + 3*v*v*u*P[1][1] + 3*v*u*u*P[2][1] + u*u*u*P[3][1];
+    return [bx, by];
+  };
+  const left = [], right = [];
+  for (let i = 0; i <= 24; i++) {
+    const u = i/24, [px,py] = bez(u), [qx,qy] = bez(Math.min(1,u+.01)), [rx,ry] = bez(Math.max(0,u-.01));
+    let nx = -(qy-ry), ny = qx-rx; const nl = Math.hypot(nx,ny) || 1; nx/=nl; ny/=nl;
+    const w = lerp(34, 13, u);
+    left.push([px+nx*w, py+ny*w]); right.push([px-nx*w, py-ny*w]);
+  }
+  ctx.beginPath();
+  ctx.moveTo(...left[0]); for (const p of left) ctx.lineTo(...p);
+  const tip = bez(1); ctx.arc(tip[0], tip[1], 13, 0, Math.PI);
+  for (const p of right.reverse()) ctx.lineTo(...p);
+  ctx.closePath(); ctx.fill();
+  // trunk wrinkles
+  ctx.strokeStyle = col("#7A84B0"); ctx.lineWidth = 3;
+  for (let i = 4; i < 22; i += 3) {
+    const [px,py] = bez(i/24); const w = lerp(30,11,i/24);
+    ctx.beginPath(); ctx.moveTo(px-w*.8,py); ctx.lineTo(px+w*.8,py+3); ctx.stroke();
+  }
+  // tusk
+  ctx.fillStyle = col(C.nail);
+  ctx.beginPath(); ctx.moveTo(266,-256); ctx.quadraticCurveTo(326,-226,356,-250);
+  ctx.quadraticCurveTo(330,-206,262,-232); ctx.closePath(); ctx.fill();
+  // ear (big African ear, gently flapping)
+  const flap = 1 - .07*(.5+.5*Math.sin(t*1.6));
+  ctx.save(); ctx.translate(188,-300); ctx.scale(flap,1); ctx.translate(-188,300);
+  ctx.fillStyle = col(C.eleEar);
+  ctx.beginPath(); ctx.moveTo(196,-382);
+  ctx.bezierCurveTo(110,-412,52,-336,72,-262);
+  ctx.bezierCurveTo(84,-196,150,-176,196,-214); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = col(C.earIn); ctx.globalAlpha = .55;
+  ctx.beginPath(); ctx.moveTo(186,-362);
+  ctx.bezierCurveTo(124,-380,86,-330,98,-272);
+  ctx.bezierCurveTo(108,-224,150,-208,184,-232); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // eye
+  ctx.fillStyle = col(C.eye);
+  ctx.beginPath(); ctx.ellipse(262,-322,7,8,0,0,TAU); ctx.fill();
+  ctx.strokeStyle = col("#6F79A6"); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(262,-322,13,Math.PI*1.1,Math.PI*1.75); ctx.stroke();
+
+  // Honeycomb skull
+  if (sk > 0) {
+    ctx.save();
+    ctx.globalAlpha = sk;
+    const skull = new Path2D();
+    skull.ellipse(232,-312,66,72,0,0,TAU);
+    skull.arc(248,-346,46,0,TAU);
+    skull.ellipse(276,-266,30,40,-.4,0,TAU);
+    ctx.fillStyle = C.bone;
+    ctx.fill(skull);
+    ctx.clip(skull);
+    const r = 9, hx = r*Math.sqrt(3);
+    for (let row = 0; row < 22; row++) {
+      for (let c = 0; c < 18; c++) {
+        const cx = 150 + c*hx + (row%2)*hx/2, cy = -410 + row*r*1.5;
+        const grow = smoothstep(0, 1, sk*1.6 - (Math.hypot(cx-240, cy+320)/130)*.6);
+        if (grow <= 0) continue;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = Math.PI/6 + k*Math.PI/3;
+          const px = cx + Math.cos(a)*r*.78*grow, py = cy + Math.sin(a)*r*.78*grow;
+          k ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = C.xray; ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  return { FL: fl, FR: fr, RL: rl, RR: rr };
+}
+function boneShape(ctx, x, y, len, w) {
+  ctx.fillStyle = C.bone;
+  ctx.beginPath();
+  ctx.ellipse(x-w*.32, y+w*.3, w*.42, w*.38, 0, 0, TAU);
+  ctx.ellipse(x+w*.32, y+w*.3, w*.42, w*.38, 0, 0, TAU);
+  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x-w*.3, y+len-w*.3, w*.4, w*.36, 0, 0, TAU);
+  ctx.ellipse(x+w*.3, y+len-w*.3, w*.4, w*.36, 0, 0, TAU); ctx.fill();
+  ctx.fillRect(x-w*.38, y+w*.3, w*.76, len-w*.6);
+}
+
+// ---------------- Mouse ----------------
+function mouse(ctx, x, y, s, o = {}) {
+  const d = o.drop ?? 0, t = o.t ?? 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = "rgba(60,30,60,.2)";
+  ctx.beginPath(); ctx.ellipse(0, 3, 140 + 30*d, 12, 0, 0, TAU); ctx.fill();
+  // legs: thin, splaying outward as they fail
+  ctx.strokeStyle = "#B08F80"; ctx.lineCap = "round"; ctx.lineWidth = 10;
+  for (const [lx, side] of [[-62,-1],[-30,-1],[44,1],[74,1]]) {
+    ctx.save(); ctx.translate(lx, -42 + 30*d);
+    ctx.rotate(side * 1.25 * d);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, 42 - 8*d); ctx.lineTo(side*12, 42 - 8*d); ctx.stroke();
+    ctx.restore();
+  }
+  const by = -78 + 44*d;
+  // tail
+  ctx.strokeStyle = "#F4A3B4"; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(-104, by+10);
+  ctx.bezierCurveTo(-170, by+20 + 10*Math.sin(t*3), -190, -10, -240, -14 + 6*Math.sin(t*3+1)); ctx.stroke();
+  // body
+  ctx.fillStyle = "#C9B6A6";
+  ctx.beginPath(); ctx.ellipse(0, by, 112, 56 - 10*d, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#E4D6CA";
+  ctx.beginPath(); ctx.ellipse(10, by+22 - 4*d, 80, 22, 0, 0, TAU); ctx.fill();
+  // head
+  ctx.fillStyle = "#C9B6A6";
+  ctx.beginPath(); ctx.moveTo(84, by-42); ctx.quadraticCurveTo(160, by-30, 176, by+6); ctx.quadraticCurveTo(140, by+28, 90, by+24); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(102, by-10, 40, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#F4A3B4"; ctx.beginPath(); ctx.arc(178, by+4, 9, 0, TAU); ctx.fill();
+  // ears
+  ctx.fillStyle = "#C9B6A6"; ctx.beginPath(); ctx.arc(84, by-52, 30, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#F4A3B4"; ctx.beginPath(); ctx.arc(84, by-52, 19, 0, TAU); ctx.fill();
+  // eye (squints when it collapses)
+  ctx.fillStyle = C.eye;
+  if (d < .5) { ctx.beginPath(); ctx.arc(126, by-16, 7, 0, TAU); ctx.fill(); }
+  else { ctx.strokeStyle = C.eye; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(118,by-22); ctx.lineTo(132,by-14); ctx.lineTo(118,by-8); ctx.stroke(); }
+  // whiskers
+  ctx.strokeStyle = "rgba(38,45,99,.5)"; ctx.lineWidth = 2;
+  for (const k of [-1,0,1]) { ctx.beginPath(); ctx.moveTo(160, by+2); ctx.lineTo(205, by + k*12 - 4); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---------------- Blue whale ----------------
+function whale(ctx, x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const sw = Math.sin(t*1.1)*10;
+  ctx.fillStyle = "#3E6FA3";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(10,-70,140,-92,360,-86);
+  ctx.bezierCurveTo(620,-78,820,-40,960,-6+sw*.3);
+  ctx.lineTo(1000,-50+sw); ctx.quadraticCurveTo(1030,-10+sw,1100,-40+sw);
+  ctx.quadraticCurveTo(1060,10+sw,1100,60+sw); ctx.quadraticCurveTo(1030,30+sw,1000,40+sw);
+  ctx.lineTo(960,12+sw*.3);
+  ctx.bezierCurveTo(820,46,560,80,340,82);
+  ctx.bezierCurveTo(130,84,8,62,0,0);
+  ctx.fill();
+  ctx.fillStyle = "#9CC3DA";
+  ctx.beginPath(); ctx.moveTo(14,22); ctx.bezierCurveTo(120,70,300,80,520,62); ctx.bezierCurveTo(330,96,110,90,14,22); ctx.fill();
+  ctx.strokeStyle = "rgba(62,111,163,.6)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(40+i*12, 34+i*5); ctx.quadraticCurveTo(200, 62+i*4, 330, 66+i*3); ctx.stroke(); }
+  ctx.fillStyle = "#2F5888";
+  ctx.beginPath(); ctx.moveTo(300,40); ctx.quadraticCurveTo(360,120,420,130); ctx.quadraticCurveTo(380,80,370,44); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(700,-50); ctx.lineTo(735,-78); ctx.lineTo(745,-46); ctx.fill();
+  ctx.fillStyle = C.indigo; ctx.beginPath(); ctx.arc(120,8,7,0,TAU); ctx.fill();
+  ctx.restore();
+}
+
+// ---------------- Backdrops ----------------
+function hash(n) { const s = Math.sin(n*127.1 + 311.7)*43758.5453; return s - Math.floor(s); }
+function savanna(st, t, scroll, groundY) {
+  const {ctx, W, H} = st;
+  const g = ctx.createLinearGradient(0, 0, 0, groundY);
+  g.addColorStop(0, C.skyTop); g.addColorStop(.55, C.skyMid); g.addColorStop(1, C.skyLow);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, groundY + 2);
+  // sun
+  const sx = W*.76, sy = groundY - 250;
+  const sg = ctx.createRadialGradient(sx, sy, 60, sx, sy, 330);
+  sg.addColorStop(0, "rgba(255,231,168,.75)"); sg.addColorStop(1, "rgba(255,188,132,0)");
+  ctx.fillStyle = sg; ctx.fillRect(sx-330, sy-330, 660, 660);
+  ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(sx, sy, 105, 0, TAU); ctx.fill();
+  // flat clouds
+  ctx.fillStyle = "rgba(255,226,236,.55)";
+  for (let i = 0; i < 5; i++) {
+    const cx = ((hash(i)*W*1.4 - scroll*.05 - t*8) % (W*1.4) + W*1.4) % (W*1.4) - W*.2;
+    const cy = groundY - 590 + hash(i+9)*200;
+    ctx.beginPath(); ctx.roundRect(cx, cy, 160 + hash(i+3)*220, 26, 13); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(cx + 50, cy - 20, 110, 24, 12); ctx.fill();
+  }
+  // hills
+  const hills = (amp, base, color, par, seed) => {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, groundY);
+    for (let x = 0; x <= W; x += 24) {
+      const wx = x + scroll*par;
+      ctx.lineTo(x, base - amp*(.5 + .3*Math.sin(wx*.0021 + seed) + .2*Math.sin(wx*.0053 + seed*2)));
+    }
+    ctx.lineTo(W, groundY); ctx.fill();
+  };
+  hills(120, groundY - 40, C.hillFar, .12, 1);
+  hills(70, groundY - 6, C.hillNear, .25, 4);
+  // acacia trees
+  const tree = (x, base, s) => {
+    ctx.fillStyle = C.tree;
+    ctx.beginPath(); ctx.moveTo(x-6*s, base); ctx.lineTo(x-2*s, base-90*s); ctx.lineTo(x-30*s, base-128*s);
+    ctx.lineTo(x-24*s, base-132*s); ctx.lineTo(x+2*s, base-104*s); ctx.lineTo(x+26*s, base-134*s);
+    ctx.lineTo(x+32*s, base-128*s); ctx.lineTo(x+8*s, base-92*s); ctx.lineTo(x+8*s, base); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, base-140*s, 92*s, 20*s, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x-34*s, base-150*s, 50*s, 16*s, 0, 0, TAU); ctx.fill();
+  };
+  const span = W + 600;
+  for (let i = 0; i < 4; i++) {
+    const tx = (((i*560 + hash(i+20)*200 - scroll*.4) % span) + span) % span - 300;
+    tree(tx, groundY + 4, .9 + hash(i+30)*.5);
+  }
+  // ground
+  const gg = ctx.createLinearGradient(0, groundY, 0, H);
+  gg.addColorStop(0, C.ground); gg.addColorStop(1, C.groundDeep);
+  ctx.fillStyle = gg; ctx.fillRect(0, groundY, W, H - groundY);
+  ctx.fillStyle = C.grass;
+  for (let i = 0; i < 40; i++) {
+    const gx = (((hash(i+50)*W*1.2 - scroll) % (W*1.2)) + W*1.2) % (W*1.2) - W*.1;
+    const gy = groundY + 30 + hash(i+70)*(H-groundY-50);
+    const h = 14 + hash(i+90)*16;
+    ctx.beginPath(); ctx.moveTo(gx-8, gy); ctx.lineTo(gx-3, gy-h); ctx.lineTo(gx, gy-h*.4); ctx.lineTo(gx+4, gy-h*1.1); ctx.lineTo(gx+9, gy); ctx.fill();
+  }
+}
+function studio(st, top = "#3D4A99", bottom = "#262D63") {
+  const {ctx, W, H} = st;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, top); g.addColorStop(1, bottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 2;
+  for (let x = 0; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+}
+
+// ---------------- Type ----------------
+const fadeWin = (t, a, b, fi = .35, fo = .3) => smoothstep(a, a+fi, t) * (1 - smoothstep(b-fo, b, t));
+function headline(st, text, alpha, opts = {}) {
+  if (alpha <= 0) return;
+  const lift = (1 - alpha) * 18;
+  const words = text.split(" ");
+  if (st.isPortrait && words.length >= 3 && text.length > 15 && !opts.single) {
+    let best = 1, diff = 1e9;
+    for (let i = 1; i < words.length; i++) {
+      const d = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length);
+      if (d < diff) { diff = d; best = i; }
+    }
+    const size = opts.size ?? 84, y = (opts.y ?? st.safe.top + 70) + lift;
+    [words.slice(0, best).join(" "), words.slice(best).join(" ")].forEach((ln, k) =>
+      st.drawText(ln, opts.x ?? st.W/2, y + k*size*1.12, {
+        size, weight: 800, family: FONT, color: opts.color ?? C.white, align: "center",
+        baseline: "middle", alpha, maxWidth: st.safe.w, role: "headline",
+        shadowBlur: 16, shadowColor: "rgba(20,16,60,.55)"
+      }));
+    return;
+  }
+  st.drawText(text, opts.x ?? st.W/2, (opts.y ?? st.safe.top + 70) + lift, {
+    size: opts.size ?? (st.isPortrait ? 84 : 76), weight: 800, family: FONT, color: opts.color ?? C.white, align: opts.align ?? "center",
+    baseline: "middle", alpha, maxWidth: opts.maxWidth ?? st.safe.w*.9, role: "headline",
+    shadowBlur: 16, shadowColor: "rgba(20,16,60,.55)"
+  });
+}
+function tag(st, text, x, y, alpha, opts = {}) {
+  if (alpha <= 0) return;
+  st.drawText(text, x, y, {
+    size: opts.size ?? 46, weight: 800, family: FONT, color: opts.color ?? C.white, align: opts.align ?? "center",
+    baseline: "middle", alpha, maxWidth: opts.maxWidth ?? 640, role: "feature",
+    shadowBlur: 12, shadowColor: "rgba(20,16,60,.6)"
+  });
+}
+function leader(st, tx, ty, lx, ly, text, appear, alpha, align = "left") {
+  if (alpha <= 0) return;
+  const {ctx} = st;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  const knee = align === "left" ? lx - 30 : lx + 30;
+  const e = clamp(appear / .7, 0, 1);
+  ctx.strokeStyle = C.white; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lerp(tx, knee, e), lerp(ty, ly, e)); ctx.stroke();
+  ctx.fillStyle = C.white; ctx.beginPath(); ctx.arc(tx, ty, 9*e, 0, TAU); ctx.fill();
+  ctx.restore();
+  tag(st, text, lx, ly, alpha*smoothstep(.5, 1, appear), { align, size: 48 });
+}
+function arrow(ctx, x0, y0, x1, y1, color, w = 10, alpha = 1) {
+  if (alpha <= 0) return;
+  const a = Math.atan2(y1-y0, x1-x0), h = w*2.4;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(a)*h*.7, y1 - Math.sin(a)*h*.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - Math.cos(a-.5)*h, y1 - Math.sin(a-.5)*h);
+  ctx.lineTo(x1 - Math.cos(a+.5)*h, y1 - Math.sin(a+.5)*h); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function car(ctx, x, y, s, color) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(-60, -34, 120, 30, 12); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-36,-34); ctx.lineTo(-20,-58); ctx.lineTo(24,-58); ctx.lineTo(42,-34); ctx.fill();
+  ctx.fillStyle = "#BFEFFF"; ctx.beginPath(); ctx.moveTo(-26,-36); ctx.lineTo(-15,-52); ctx.lineTo(0,-52); ctx.lineTo(0,-36); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(6,-36); ctx.lineTo(6,-52); ctx.lineTo(20,-52); ctx.lineTo(32,-36); ctx.fill();
+  ctx.fillStyle = C.indigo;
+  ctx.beginPath(); ctx.arc(-34,-4,14,0,TAU); ctx.arc(34,-4,14,0,TAU); ctx.fill();
+  ctx.restore();
+}
+function pop(t, t0, d = .45) {
+  const u = clamp((t - t0)/d, 0, 1);
+  if (u <= 0) return 0;
+  return 1 + Math.sin(u*Math.PI)*.18*(1-u) - (1-Easing.easeOutCubic(u));
+}
+
+// ---------------- Scenes ----------------
+const GYL = 840, GYP = 1270; // ground line on savanna scenes
+const gyOf = st => st.isPortrait ? GYP : GYL;
+
+function sceneHook(st, t, sc) {
+  const {ctx, W} = st, P = st.isPortrait, GY = gyOf(st);
+  const e = t - sc.start, T = 2.4, s = P ? 1.25 : 1.0;
+  const scroll = e * groundSpeed(s, T) + 400;
+  savanna(st, t, scroll, GY);
+  elephant(ctx, W*(P ? .44 : .47), GY, s, { phase: e/T, t });
+  const tSix = cueTime("hook","six"), tCars = cueTime("hook","five"), tWhy = cueTime("hook","why");
+  headline(st, "6 tonnes", fadeWin(t, tSix - .1, tWhy - .1), { size: P ? 140 : 120, y: P ? 250 : 150 });
+  for (let i = 0; i < 5; i++) {
+    const k = pop(t, tCars + i*.16) * (1 - smoothstep(tWhy - .4, tWhy - .1, t));
+    if (k <= 0) continue;
+    car(ctx, W/2 + (i-2)*(P ? 175 : 150), P ? 450 : 300, (P ? 1.15 : .95)*k, [C.coral, C.gold, C.mint, "#FF9DB0", C.cyan][i]);
+  }
+  headline(st, "Why don't its legs snap?", fadeWin(t, tWhy, sc.end + .2), { size: P ? 100 : 84, y: P ? 250 : 160 });
+}
+
+function isoCube(ctx, x, y, a, i, j, k, colors) {
+  const X = x + (i - j)*a*.866, Y = y + (i + j)*a*.5 - k*a;
+  ctx.strokeStyle = "rgba(38,45,99,.75)"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  ctx.fillStyle = colors[0];
+  ctx.beginPath(); ctx.moveTo(X, Y - a); ctx.lineTo(X + a*.866, Y - a*.5); ctx.lineTo(X, Y); ctx.lineTo(X - a*.866, Y - a*.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = colors[1];
+  ctx.beginPath(); ctx.moveTo(X - a*.866, Y - a*.5); ctx.lineTo(X, Y); ctx.lineTo(X, Y + a); ctx.lineTo(X - a*.866, Y + a*.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = colors[2];
+  ctx.beginPath(); ctx.moveTo(X + a*.866, Y - a*.5); ctx.lineTo(X, Y); ctx.lineTo(X, Y + a); ctx.lineTo(X + a*.866, Y + a*.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+function sceneCube(st, t, sc) {
+  const {ctx, W, H} = st, P = st.isPortrait;
+  studio(st);
+  const tTwice = cueTime("cube","twice"), tEight = cueTime("cube","eight"), tFour = cueTime("cube","four");
+  const tBones = cueTime("cube","but its");
+  headline(st, "The size problem", fadeWin(t, sc.start + .2, tTwice + .2));
+  headline(st, "Twice as big", fadeWin(t, tTwice + .2, sc.end + .2));
+  // Left: volume (weight). One cube, then eight.
+  const lx = P ? W*.58 : W*.31, ly = P ? H*.33 : H*.52, a = 92;
+  const cubeCols = [C.gold, C.coral, "#C93E63"];
+  const grown = t >= tTwice;
+  // the original cube slides left to make room, and stays for comparison
+  const slide = Easing.easeInOutCubic(smoothstep(tTwice - .4, tTwice, t));
+  const k0 = pop(t, sc.start + .3);
+  if (k0 > 0) { ctx.save(); ctx.translate(lx - 330*slide, ly + 40*slide); ctx.scale(k0, k0); isoCube(ctx, 0, 0, a, 0, 0, 0, cubeCols); ctx.restore(); }
+  if (grown) {
+    const order = [];
+    for (let k = 0; k < 2; k++) for (let s2 = 0; s2 <= 2; s2++) for (let i = 0; i < 2; i++) { const j = s2 - i; if (j >= 0 && j < 2) order.push([i, j, k]); }
+    order.forEach(([i, j, k], n) => {
+      const p = pop(t, tTwice + .05 + n*.11, .35);
+      if (p <= 0) return;
+      ctx.save();
+      const X = lx + 70 + (i - j)*a*.866, Y = ly + (i + j)*a*.5 - k*a - a*.5;
+      ctx.translate(X, Y); ctx.scale(p, p); ctx.translate(-X, -Y);
+      isoCube(ctx, lx + 70, ly - a*.5, a, i, j, k, cubeCols);
+      ctx.restore();
+    });
+  }
+  tag(st, "Weight ×8", P ? W*.5 : lx, P ? H*.47 : H*.83, fadeWin(t, tEight - .1, sc.end + .2), { size: 64, color: C.gold });
+  // Right: bone cross-section (strength). One square, then four.
+  const rx = P ? W*.5 : W*.71, ry = P ? H*.63 : H*.5, b = 120;
+  const boneSq = (x, y, s, k) => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = C.bone; ctx.beginPath(); ctx.roundRect(-s/2, -s/2, s, s, 16); ctx.fill();
+    ctx.fillStyle = C.boneLine;
+    for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(-s*.3 + (i%3)*s*.3, -s*.3 + Math.floor(i/3)*s*.3, s*.06, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  };
+  const ka = pop(t, tBones);
+  if (ka > 0) {
+    if (t < tFour - .1) boneSq(rx, ry, b, ka);
+    else for (let i = 0; i < 4; i++) boneSq(rx + (i%2 - .5)*(b + 10), ry + (Math.floor(i/2) - .5)*(b + 10), b, pop(t, tFour - .1 + i*.12, .35));
+  }
+  tag(st, "Bone cross-section", rx, ry - (P ? 180 : 230), fadeWin(t, tBones, tFour - .1), { size: 40, color: C.mint });
+  tag(st, "Strength ×4", rx, P ? H*.75 : H*.83, fadeWin(t, tFour, sc.end + .2), { size: 64, color: C.mint });
+  // divider
+  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 3; ctx.setLineDash([12, 14]);
+  ctx.beginPath(); if (P) { ctx.moveTo(W*.12, H*.505); ctx.lineTo(W*.88, H*.505); } else { ctx.moveTo(W/2, H*.3); ctx.lineTo(W/2, H*.88); } ctx.stroke(); ctx.setLineDash([]);
+}
+
+function sceneMouse(st, t, sc) {
+  const {ctx, W} = st, P = st.isPortrait, GY = gyOf(st);
+  savanna(st, t, 900, GY);
+  elephant(ctx, W*(P ? .2 : .26), GY, P ? .52 : .78, { t });
+  const tSize = cueTime("mouse","size"), tCol = cueTime("mouse","collapse");
+  const grow = Easing.easeInOutCubic(smoothstep(tSize - .6, tCol - .2, t));
+  const s = lerp(P ? .25 : .32, P ? 1.3 : 1.95, grow);
+  const drop = Easing.easeOutCubic(smoothstep(tCol + .05, tCol + .45, t));
+  const shake = drop > 0 && drop < 1 ? Math.sin(t*90)*6*(1-drop) : 0;
+  const mx = W*(P ? .62 : .66);
+  mouse(ctx, mx + shake, GY, s, { drop, t });
+  if (drop > 0) {
+    ctx.save(); ctx.globalAlpha = (1 - smoothstep(.6, 1.6, t - tCol))*.8; ctx.fillStyle = "#F7D9A8";
+    for (let i = 0; i < 9; i++) {
+      const k = t - tCol, a = Math.PI + (i/8)*Math.PI;
+      ctx.beginPath(); ctx.arc(mx + Math.cos(a)*((P ? 130 : 200) + 120*k), GY - 10 + Math.sin(a)*40*k, 26 + 14*k, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  headline(st, "Scale up a mouse…", fadeWin(t, sc.start + .3, tCol + .1));
+  headline(st, "…and it collapses", fadeWin(t, tCol + .1, sc.end + .2), { color: C.gold });
+}
+
+function sceneLegs(st, t, sc) {
+  const {ctx, W, H} = st, P = st.isPortrait, GY = gyOf(st);
+  savanna(st, t, 1300, GY);
+  const tPil = cueTime("legs","pillars"), tStraight = cueTime("legs","straight"), tStand = cueTime("legs","standing");
+  const xr = smoothstep(sc.start + .3, sc.start + 1.4, t);
+  const ex = P ? W*.42 : W*.34, s = P ? 1.15 : 1.22;
+  elephant(ctx, ex, GY, s, { t, xray: xr });
+  headline(st, "Legs like pillars", fadeWin(t, sc.start + .3, tStraight));
+  headline(st, "Weight runs down the bone", fadeWin(t, tStraight, tStand));
+  headline(st, "Standing is easy", fadeWin(t, tStand, sc.end + .2));
+  // Weight arrows running down each near leg
+  const aA = smoothstep(tStraight, tStraight + .4, t) * (1 - smoothstep(sc.end - .4, sc.end - .1, t));
+  for (const lx of [138, -160]) {
+    const x = ex + lx*s, y0 = GY - (LEG + 120)*s, y1 = GY - 12;
+    const flow = ((t - tStraight)*1.2) % 1;
+    arrow(ctx, x, y0, x, lerp(y0, y1, clamp((t - tStraight)/.6, 0, 1)), C.gold, 12, aA);
+    ctx.save(); ctx.globalAlpha = aA; ctx.fillStyle = C.white;
+    ctx.beginPath(); ctx.arc(x, lerp(y0, y1, flow), 9, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  // Inset: bent leg vs pillar
+  const ia = smoothstep(tPil + .2, tPil + .7, t) * (1 - smoothstep(sc.end - .4, sc.end - .1, t));
+  if (ia > 0) {
+    const px = P ? W*.5 : W*.79, py = P ? H*.29 : H*.5, k = P ? .78 : 1;
+    ctx.save(); ctx.globalAlpha = ia;
+    ctx.translate(px, py); ctx.scale(k, k); ctx.translate(-px, -py);
+    ctx.fillStyle = "rgba(38,45,99,.82)"; ctx.beginPath(); ctx.roundRect(px - 300, py - 230, 600, 470, 28); ctx.fill();
+    // bent leg (like a dog's): thigh, shin, foot
+    const bx = px - 140, top = py - 160;
+    const strain = .5 + .5*Math.sin(t*9);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "#C9B6A6"; ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.moveTo(bx, top); ctx.lineTo(bx + 60, top + 120); ctx.lineTo(bx - 10, top + 230); ctx.lineTo(bx + 50, top + 290); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,87,112,${.55 + .45*strain})`; ctx.lineWidth = 16;
+    ctx.beginPath(); ctx.moveTo(bx + 8, top + 20); ctx.lineTo(bx + 52, top + 110); ctx.stroke();
+    // pillar leg
+    const qx = px + 140;
+    ctx.fillStyle = C.ele; ctx.beginPath(); ctx.roundRect(qx - 40, top, 80, 290, 22); ctx.fill();
+    ctx.fillStyle = C.bone; ctx.beginPath(); ctx.roundRect(qx - 12, top + 14, 24, 120, 12); ctx.roundRect(qx - 12, top + 145, 24, 110, 12); ctx.fill();
+    ctx.restore();
+    arrow(ctx, qx, top - 40, qx, top + 270, C.gold, 8, ia*.0); // (kept for timing symmetry)
+    const map = (x, y) => [px + (x - px)*k, py + (y - py)*k];
+    tag(st, "Bent", ...map(bx + 20, py + 190), ia, { size: 44, color: C.coral });
+    tag(st, "Pillar", ...map(qx, py + 190), ia, { size: 44, color: C.gold });
+  }
+}
+
+function sceneBones(st, t, sc) {
+  const {ctx, W, H} = st, P = st.isPortrait;
+  studio(st, "#5A3E8C", "#2E2466");
+  const tPacked = cueTime("bones","packed"), tHollow = cueTime("bones","hollow");
+  headline(st, "Thick and spongy", fadeWin(t, sc.start + .3, sc.end + .2));
+  const R = P ? 175 : 190, cy = H*.5;
+  const c1 = P ? [W*.5, H*.3] : [W*.3, cy], c2 = P ? [W*.5, H*.61] : [W*.68, cy];
+  // typical (hollow) bone
+  const k1 = pop(t, tHollow - .2);
+  if (k1 > 0) {
+    ctx.save(); ctx.translate(c1[0], c1[1]); ctx.scale(k1, k1);
+    ctx.fillStyle = C.bone; ctx.beginPath(); ctx.arc(0, 0, R*.72, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#E06A7E"; ctx.beginPath(); ctx.arc(0, 0, R*.48, 0, TAU); ctx.fill();
+    ctx.restore();
+    tag(st, "Hollow middle", c1[0], c1[1] + R*(P ? .72 : 1) + (P ? 60 : 70), fadeWin(t, tHollow, sc.end + .2), { size: 46 });
+  }
+  // elephant bone: bigger, filled with spongy bone
+  const k2 = pop(t, tPacked - .1);
+  if (k2 > 0) {
+    ctx.save(); ctx.translate(c2[0], c2[1]); ctx.scale(k2, k2);
+    ctx.fillStyle = C.bone; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R*.8, 0, TAU); ctx.clip();
+    ctx.fillStyle = C.boneLine;
+    for (let i = 0; i < 160; i++) {
+      const a = hash(i)*TAU, r = Math.sqrt(hash(i+500))*R*.8;
+      const grow = smoothstep(0, 1, (t - tPacked)*2 - r/R);
+      if (grow <= 0) continue;
+      ctx.beginPath(); ctx.ellipse(Math.cos(a)*r, Math.sin(a)*r, (8 + hash(i+900)*12)*grow, (6 + hash(i+700)*9)*grow, hash(i+300)*3, 0, TAU); ctx.fill();
+    }
+    ctx.restore(); ctx.restore();
+    tag(st, P ? "Elephant: spongy inside" : "Elephant: packed with spongy bone", c2[0], c2[1] + R + 70, fadeWin(t, tPacked, sc.end + .2), { size: 46, color: C.gold, maxWidth: 760 });
+  }
+}
+
+function sceneFeet(st, t, sc) {
+  const {ctx, W, H} = st, P = st.isPortrait;
+  studio(st, "#3D4A99", "#262D63");
+  const gy = P ? H*.62 : H*.86, fx = P ? W*.3 : W*.34;
+  ctx.fillStyle = C.groundDeep; ctx.fillRect(0, gy, W, H - gy);
+  ctx.fillStyle = C.ground; ctx.fillRect(0, gy, W, 14);
+  const tTip = cueTime("feet","tiptoe"), tCush = cueTime("feet","cushion"), tSpread = cueTime("feet","spreads");
+  // step cycle: lift and land every 1.8 s
+  const e = t - sc.start, cyc = 1.8, ph = (e % cyc) / cyc;
+  const lift = ph < .3 ? Math.sin(ph/.3*Math.PI)*46 : 0;
+  const since = ph >= .3 ? (ph - .3)*cyc : 99;
+  const squash = Math.exp(-since*5) * (ph >= .3 ? 1 : 0);
+  ctx.save();
+  ctx.translate(fx, gy - lift);
+  // pressure arrows on landing
+  if (lift === 0 && t > tSpread - .3) {
+    const a = squash*1.4;
+    for (const dir of [-1, 1]) {
+      arrow(ctx, dir*60, 10, dir*(260 + 60*(1-squash)), 34, C.mint, 10, Math.min(1, a + .25));
+    }
+  }
+  // leg + foot skin
+  ctx.fillStyle = C.ele;
+  ctx.beginPath();
+  ctx.moveTo(-150, -gy - 20);
+  ctx.lineTo(-150, -300);
+  ctx.bezierCurveTo(-160, -200, -230*(1 + .05*squash), -80, -220*(1 + .05*squash), -16);
+  ctx.quadraticCurveTo(-218, 0, -190, 0);
+  ctx.lineTo(230*(1 + .04*squash), 0);
+  ctx.quadraticCurveTo(262, 0, 250, -30);
+  ctx.bezierCurveTo(230, -140, 160, -230, 150, -300);
+  ctx.lineTo(150, -gy - 20);
+  ctx.closePath(); ctx.fill();
+  // cutaway window
+  ctx.fillStyle = C.xray;
+  ctx.beginPath();
+  ctx.moveTo(-120, -gy);
+  ctx.lineTo(-120, -300);
+  ctx.bezierCurveTo(-130, -200, -195*(1 + .05*squash), -80, -186*(1 + .05*squash), -30);
+  ctx.lineTo(214, -30);
+  ctx.bezierCurveTo(196, -140, 132, -220, 122, -300);
+  ctx.lineTo(122, -gy);
+  ctx.closePath(); ctx.fill();
+  // fat pad (squashes on landing)
+  const pa = smoothstep(tCush - .2, tCush + .3, t);
+  ctx.save(); ctx.scale(1 + .07*squash, 1 - .1*squash);
+  ctx.fillStyle = lerpColor("#4A4F8F", C.skyLow, pa);
+  ctx.beginPath();
+  ctx.moveTo(-180, -34); ctx.bezierCurveTo(-170, -150, -110, -240, -40, -250);
+  ctx.bezierCurveTo(20, -200, 120, -90, 200, -34); ctx.closePath(); ctx.fill();
+  if (pa > 0) {
+    ctx.globalAlpha = pa; ctx.fillStyle = C.gold;
+    for (let i = 0; i < 26; i++) { const dx = -150 + hash(i)*320, dy = -50 - hash(i+40)*110; if (dy < -50 - (dx < -40 ? (dx + 180)*1.3 : (200 - dx)*.7)) continue; ctx.beginPath(); ctx.arc(dx, dy, 9, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  // bones: leg bone, ankle, toe bones sloping down to the front (tiptoe)
+  const ba = smoothstep(sc.start + .2, sc.start + .9, t);
+  ctx.globalAlpha = ba;
+  ctx.fillStyle = C.bone;
+  ctx.beginPath(); ctx.roundRect(-46, -gy, 92, gy - 330, 30); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-10, -305, 62, 34, 0, 0, TAU); ctx.fill();
+  const toe = [[30,-280],[90,-205],[140,-130],[182,-62]];
+  ctx.strokeStyle = C.bone; ctx.lineCap = "round";
+  for (let i = 0; i < toe.length - 1; i++) {
+    ctx.lineWidth = 34 - i*5;
+    ctx.beginPath(); ctx.moveTo(toe[i][0], toe[i][1]); ctx.lineTo(toe[i+1][0] - 8, toe[i+1][1] - 8); ctx.stroke();
+  }
+  ctx.fillStyle = C.nail; ctx.beginPath(); ctx.ellipse(222, -18, 26, 16, 0, Math.PI, TAU); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // labels on the right
+  const ta = window01(t, tTip, sc.end);
+  leader(st, fx + 75, gy - lift - 235, W*(P ? .57 : .6), H*(P ? .3 : .2), P ? "On tiptoe" : "Standing on tiptoe", ta.appear, ta.alpha);
+  const ca = window01(t, tCush, sc.end);
+  leader(st, fx - 70, gy - lift - 90, W*(P ? .57 : .6), H*(P ? .45 : .6), P ? "Fat cushion" : "Cushion of fat", ca.appear, ca.alpha);
+  const sa = fadeWin(t, tSpread + .2, sc.end + .2);
+  tag(st, "Spreads the weight", P ? W*.5 : W*.62, P ? H*.7 : H*.74, sa, { align: P ? "center" : "left", size: P ? 54 : 44, color: C.mint });
+}
+function window01(t, t0, end, fi = .5) {
+  const appear = smoothstep(t0, t0 + fi, t);
+  return { appear, alpha: appear * (1 - smoothstep(end - .35, end - .05, t)) };
+}
+
+function sceneSkull(st, t, sc) {
+  const {ctx, W, H} = st, P = st.isPortrait;
+  const e = t - sc.start;
+  savanna(st, t, 1700, gyOf(st) + 300);
+  const tLight = cueTime("skull","lighter"), tAir = cueTime("skull","air");
+  const s = lerp(P ? 1.9 : 2.15, P ? 2.05 : 2.35, smoothstep(0, sc.end - sc.start, e));
+  const hx = P ? W*.42 : W*.46, hy = P ? H*.44 : H*.53;
+  const x0 = hx - 236*s, y0 = hy + 318*s;
+  const xr = smoothstep(tLight + .4, tLight + 1.4, t);
+  const sk = smoothstep(tLight + 1.0, tAir + .9, t);
+  elephant(ctx, x0, y0, s, { t, xray: xr, skull: sk, legBones: false });
+  headline(st, "Lighter than it looks", fadeWin(t, tLight, sc.end + .2));
+  const w = window01(t, tAir, sc.end);
+  leader(st, x0 + 210*s, y0 - 330*s, P ? W*.1 : W*.72, P ? H*.68 : H*.6, "Air pockets", w.appear, w.alpha, "left");
+}
+
+function sceneMove(st, t, sc) {
+  const {ctx, W, H} = st, P = st.isPortrait, GY = gyOf(st);
+  const e = t - sc.start, T = 1.35, s = P ? 1.05 : .95;
+  const scroll = e * groundSpeed(s, T) + 2200;
+  savanna(st, t, scroll, GY);
+  const ex = W*(P ? .46 : .42);
+  const legs = elephant(ctx, ex, GY, s, { phase: e/T, t, trunkSway: Math.sin(t*4)*.4 });
+  // dust kicked up behind
+  ctx.fillStyle = "rgba(247,217,168,.7)";
+  for (let i = 0; i < 6; i++) {
+    const k = ((e*1.5 + i/6) % 1);
+    ctx.globalAlpha = .7*(1-k);
+    ctx.beginPath(); ctx.arc(ex - 260*s - k*260, GY - 10 - k*30, 18 + k*30, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const tLeast = cueTime("move","at least");
+  headline(st, "No jumping, no galloping", fadeWin(t, sc.start + .3, tLeast));
+  headline(st, "Always a foot on the ground", fadeWin(t, tLeast, sc.end + .2));
+  // footfall panel: four feet, lit while planted
+  const pa = fadeWin(t, tLeast - .2, sc.end + .2);
+  if (pa > 0) {
+    const px = P ? W*.5 : W*.8, py = P ? H*.31 : H*.45;
+    ctx.save(); ctx.globalAlpha = pa;
+    ctx.fillStyle = "rgba(38,45,99,.82)"; ctx.beginPath(); ctx.roundRect(px - 170, py - 150, 340, 300, 26); ctx.fill();
+    const spots = { FL: [55, -70], FR: [-55, -70], RL: [55, 70], RR: [-55, 70] };
+    for (const k of Object.keys(spots)) {
+      const [dx, dy] = spots[k];
+      const down = legs[k].down;
+      ctx.fillStyle = down ? C.gold : "rgba(255,255,255,.16)";
+      ctx.beginPath(); ctx.ellipse(px + dx, py + dy, 40, 46, 0, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function sceneWhale(st, t, sc) {
+  const {ctx, W, H} = st;
+  const e = t - sc.start;
+  const P = st.isPortrait;
+  const horizon = H*(P ? .42 : .5);
+  const landX = P ? W*.42 : W*.27, landY = H*(P ? .5 : .62);
+  const g = ctx.createLinearGradient(0, 0, 0, horizon);
+  g.addColorStop(0, "#5B6FC4"); g.addColorStop(1, "#C9E9F5");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, horizon);
+  const sea = ctx.createLinearGradient(0, horizon, 0, H);
+  sea.addColorStop(0, "#56D8E8"); sea.addColorStop(.25, "#2C8DB5"); sea.addColorStop(1, "#12547A");
+  ctx.fillStyle = sea; ctx.fillRect(0, horizon, W, H - horizon);
+  // land on the left
+  ctx.fillStyle = C.ground;
+  ctx.beginPath(); ctx.moveTo(0, landY); ctx.lineTo(landX, landY);
+  ctx.bezierCurveTo(landX + W*.06, landY + H*.02, landX + W*.08, landY + H*.1, landX + W*.03, landY + H*.16); ctx.lineTo(0, landY + H*.16); ctx.fill();
+  ctx.fillStyle = C.groundDeep; ctx.fillRect(0, landY, landX, 10);
+  const elx = P ? W*.2 : W*.14, els = P ? .34 : .42;
+  elephant(ctx, elx, landY, els, { t });
+  // whale under the surface
+  const wy = H*(P ? .74 : .8) + Math.sin(t*.9)*6;
+  whale(ctx, P ? W*.05 : W*.42, wy, P ? .88 : 1.0, t);
+  // surface ripples
+  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 4;
+  for (let i = 0; i < 8; i++) { const x = (P ? W*.45 : W*.38) + ((i*190 + t*30) % (W*(P ? .55 : .62))); ctx.beginPath(); ctx.moveTo(x, horizon + 30 + (i%3)*30); ctx.lineTo(x + 70, horizon + 30 + (i%3)*30); ctx.stroke(); }
+  const tSix = cueTime("whale","six"), tBlue = cueTime("whale","blue"), tWater = cueTime("whale","water");
+  headline(st, "Close to the limit on land", fadeWin(t, sc.start + .3, tWater - .1));
+  headline(st, "Water holds it up", fadeWin(t, tWater - .1, DUR - .6));
+  tag(st, "≈ 6 t", elx, landY - 480*els - 40, fadeWin(t, tSix, DUR - .6), { size: 54, color: C.gold });
+  tag(st, "Blue whale ≈ 150 t", P ? W*.5 : W*.68, P ? H*.64 : horizon + 90, fadeWin(t, tBlue, DUR - .6), { size: 58 });
+  // buoyancy arrows
+  const ba = fadeWin(t, tWater, DUR - .6);
+  for (let i = 0; i < 5; i++) {
+    const x = P ? W*.12 + i*200 : W*.47 + i*190, k = ((t*.8 + i*.23) % 1), by = P ? wy + 160 : H - 10;
+    arrow(ctx, x, by - k*30, x, by - 60 - k*30, C.cyan, 10, ba*(.6 + .4*Math.sin(k*Math.PI)));
+  }
+}
+
+// ---------------- Stage ----------------
+const footfalls = [];
+{ const sc = S("feet"); for (let tt = sc.start + .3*1.8; tt < sc.end; tt += 1.8) footfalls.push({ t: tt, sfx: "stomp", gain: .35 }); }
+const stage = new ExplainerStage({
+  id: "elephant-weight", title: document.title, duration: DUR, fps: 30, bg: C.skyTop,
+  chapters: SCENES.map(s => ({ start: s.start, title: s.kind })),
+  captions: CAPTIONS,
+  events: [
+    { t: .2, sfx: "whoosh", gain: .5 },
+    { t: cueTime("hook","six"), sfx: "stamp", gain: .7 },
+    ...[0,1,2,3,4].map(i => ({ t: cueTime("hook","five") + i*.16, sfx: "pop", gain: .4 })),
+    { t: S("cube").start, sfx: "paper_flip", gain: .5 },
+    { t: cueTime("cube","twice"), sfx: "pop", gain: .5 },
+    { t: cueTime("cube","eight"), sfx: "chime", gain: .4 },
+    { t: cueTime("cube","four"), sfx: "chime", gain: .35 },
+    { t: S("mouse").start, sfx: "whoosh", gain: .5 },
+    { t: cueTime("mouse","collapse") - 1.2, sfx: "riser", gain: .45 },
+    { t: cueTime("mouse","collapse") + .1, sfx: "impact", gain: .9 },
+    { t: S("legs").start + .3, sfx: "shutter", gain: .5 },
+    { t: cueTime("legs","straight"), sfx: "whoosh", gain: .4 },
+    { t: S("bones").start, sfx: "paper_flip", gain: .5 },
+    { t: cueTime("bones","packed"), sfx: "pop", gain: .45 },
+    ...footfalls,
+    { t: S("skull").start, sfx: "whoosh", gain: .45 },
+    { t: cueTime("skull","air"), sfx: "radar_ping", gain: .4 },
+    { t: S("move").start, sfx: "whoosh", gain: .5 },
+    { t: S("whale").start, sfx: "riser", gain: .35 },
+    { t: cueTime("whale","water"), sfx: "chime", gain: .45 }
+  ]
+});
+stage.meta.bgm = "bento_warm";
+
+const DRAW = { hook: sceneHook, cube: sceneCube, mouse: sceneMouse, legs: sceneLegs, bones: sceneBones,
+  feet: sceneFeet, skull: sceneSkull, move: sceneMove, whale: sceneWhale };
+
+function dips(st, t) {
+  let a = 0;
+  for (const c of cuts.slice(1)) a = Math.max(a, 1 - Math.abs(t - c)/.14);
+  a = Math.max(a, smoothstep(DUR - .8, DUR - .05, t));
+  if (a <= 0) return;
+  st.ctx.fillStyle = `rgba(20,16,50,${clamp(a, 0, 1)})`;
+  st.ctx.fillRect(0, 0, st.W, st.H);
+}
+
+stage.start((t, st) => {
+  const sc = sceneAt(t);
+  st.ctx.save();
+  DRAW[sc.kind](st, t, sc);
+  st.ctx.restore();
+  drawStyledCaptions(st, t, CAPTIONS, "kinetic_pop", { accent: C.gold, size: st.isPortrait ? 56 : 42, y: st.isPortrait ? st.H - 300 : st.H - 74 });
+  dips(st, t);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[
+  {"scene":"hook",   "text":"An African elephant can weigh six tonnes. That's about as much as five cars. So why don't its legs just snap?"},
+  {"scene":"cube",   "text":"Here's the problem. Make an animal twice as big, and its weight goes up eight times. But its bones only get four times stronger."},
+  {"scene":"mouse",  "text":"That's why you can't just scale up a mouse. A mouse the size of an elephant would collapse under its own weight."},
+  {"scene":"legs",   "text":"Elephants solve this with legs like pillars. The bones stack straight down, so the weight presses along each bone, where bone is strongest. Standing takes very little effort."},
+  {"scene":"bones",  "text":"Those bones are thick, and instead of a hollow middle, they're packed with spongy bone."},
+  {"scene":"feet",   "text":"And an elephant actually stands on tiptoe, on a big cushion of springy fat. It spreads the weight and soaks up every step."},
+  {"scene":"skull",  "text":"Even that huge head is lighter than it looks. The skull is full of air pockets, like a honeycomb."},
+  {"scene":"move",   "text":"Elephants also never jump or gallop. Even when they hurry, at least one foot stays on the ground."},
+  {"scene":"whale",  "text":"Six tonnes is close to the limit for land animals. To grow much bigger, like a blue whale, you need water to hold you up."}
+]
