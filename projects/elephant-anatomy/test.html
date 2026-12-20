@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><title>test</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import * as W3 from "./world.js";
+const { THREE } = W3;
+const M = await W3.loadModels("./models/");
+const mats = W3.makeMaterials();
+const stage = new ExplainerStage({ id: "t", duration: 10, fps: 30 });
+const Q = new URLSearchParams(location.search);
+const renderer = W3.makeRenderer(stage.W, stage.H, { aa: Q.get("aa") !== "0" });
+if (Q.get("sm")) { }
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xdfe9ea, 40, 260);
+const sav = W3.buildSavanna(mats, { grass: +(Q.get("grass") ?? 70000) });
+scene.add(sav.world);
+const L = W3.makeLights(scene);
+if (Q.get("sm")) L.sun.shadow.mapSize.set(+Q.get("sm"), +Q.get("sm"));
+if (Q.get("noele")) {}
+const kind = new URLSearchParams(location.search).get("kind") || "anatomy";
+const ele = W3.buildElephant(M, mats, kind);
+scene.add(ele.root);
+const cam = new THREE.PerspectiveCamera(stage.isPortrait ? 52 : 30, stage.W / stage.H, .1, 800);
+window.TIMES = [];
+stage.start((t, st) => {
+  const t0 = performance.now();
+  const T = 1.8, x = t * W3.walkSpeed(T);
+  ele.root.position.x = x;
+  ele.pose(t, t / T);
+  sav.time.value = t;
+  L.aim(x, 1.5, 0);
+  cam.position.set(x + .9, 2.2, stage.isPortrait ? 10.5 : 12);
+  cam.lookAt(x + .3, 1.75, 0);
+  const horizonY = st.H * (stage.isPortrait ? .52 : .45);
+  const P = [performance.now()];
+  if (!Q.get("nosky")) W3.paintSky(st.ctx, st.W, st.H, t, horizonY); P.push(performance.now());
+  ele.pose(t, t / T); P.push(performance.now());
+  renderer.render(scene, cam); P.push(performance.now());
+  st.ctx.drawImage(renderer.domElement, 0, 0); P.push(performance.now());
+  W3.paintRays(st.ctx, st.W, st.H, t); P.push(performance.now());
+  if (!Q.get("nofg")) W3.paintForegroundGrass(st.ctx, st.W, st.H, t); P.push(performance.now());
+  window.PROF = P.slice(1).map((v,i)=>Math.round(v-P[i]));
+  window.TIMES.push(performance.now() - t0);
+});
+</script></body></html>
