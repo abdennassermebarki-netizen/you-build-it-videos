@@ -1,0 +1,297 @@
+{
+ "duration": 54.72,
+ "scenes": [
+  {
+   "scene": "hook",
+   "start": 0.3,
+   "end": 4.185
+  },
+  {
+   "scene": "legs",
+   "start": 4.435,
+   "end": 11.92
+  },
+  {
+   "scene": "feet",
+   "start": 12.17,
+   "end": 17.887
+  },
+  {
+   "scene": "hump",
+   "start": 18.137,
+   "end": 24.449
+  },
+  {
+   "scene": "storm",
+   "start": 24.699,
+   "end": 33.053
+  },
+  {
+   "scene": "drink",
+   "start": 33.303,
+   "end": 40.713
+  },
+  {
+   "scene": "ask",
+   "start": 40.963,
+   "end": 42.803
+  },
+  {
+   "scene": "cells",
+   "start": 43.053,
+   "end": 48.504
+  },
+  {
+   "scene": "built",
+   "start": 48.754,
+   "end": 50.131
+  },
+  {
+   "scene": "no",
+   "start": 50.481,
+   "end": 51.079
+  },
+  {
+   "scene": "god",
+   "start": 51.429,
+   "end": 52.272
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.3,
+   "end": 1.453,
+   "text": "You build an animal"
+  },
+  {
+   "start": 1.453,
+   "end": 2.221,
+   "text": "that can cross a"
+  },
+  {
+   "start": 2.221,
+   "end": 3.181,
+   "text": "desert for two weeks"
+  },
+  {
+   "start": 3.181,
+   "end": 4.065,
+   "text": "without a drink."
+  },
+  {
+   "start": 4.435,
+   "end": 5.483,
+   "text": "So you give it"
+  },
+  {
+   "start": 5.483,
+   "end": 6.027,
+   "text": "long legs,"
+  },
+  {
+   "start": 6.027,
+   "end": 7.075,
+   "text": "to keep its body"
+  },
+  {
+   "start": 7.075,
+   "end": 8.458,
+   "text": "far from the burning sand."
+  },
+  {
+   "start": 8.578,
+   "end": 9.802,
+   "text": "But now its feet sink."
+  },
+  {
+   "start": 9.922,
+   "end": 10.63,
+   "text": "And the sand is"
+  },
+  {
+   "start": 10.63,
+   "end": 11.8,
+   "text": "hot enough to cook them."
+  },
+  {
+   "start": 12.17,
+   "end": 13.219,
+   "text": "So you give it"
+  },
+  {
+   "start": 13.219,
+   "end": 13.975,
+   "text": "giant flat feet,"
+  },
+  {
+   "start": 13.975,
+   "end": 14.94,
+   "text": "like snowshoes,"
+  },
+  {
+   "start": 14.94,
+   "end": 16.115,
+   "text": "with thick leather pads."
+  },
+  {
+   "start": 16.235,
+   "end": 17.243,
+   "text": "Now it floats over"
+  },
+  {
+   "start": 17.243,
+   "end": 17.767,
+   "text": "the sand."
+  },
+  {
+   "start": 18.137,
+   "end": 19.133,
+   "text": "But now there's no"
+  },
+  {
+   "start": 19.133,
+   "end": 20.447,
+   "text": "food out here for days."
+  },
+  {
+   "start": 20.567,
+   "end": 21.303,
+   "text": "So you pack fat"
+  },
+  {
+   "start": 21.303,
+   "end": 22.223,
+   "text": "into a big hump"
+  },
+  {
+   "start": 22.223,
+   "end": 22.886,
+   "text": "on its back."
+  },
+  {
+   "start": 23.006,
+   "end": 24.329,
+   "text": "A lunchbox for the trip."
+  },
+  {
+   "start": 24.699,
+   "end": 26.189,
+   "text": "But now a sandstorm hits."
+  },
+  {
+   "start": 26.309,
+   "end": 27.414,
+   "text": "Sand in the eyes."
+  },
+  {
+   "start": 27.534,
+   "end": 28.614,
+   "text": "Sand up the nose."
+  },
+  {
+   "start": 28.734,
+   "end": 29.827,
+   "text": "So you give it"
+  },
+  {
+   "start": 29.827,
+   "end": 30.702,
+   "text": "two rows of long"
+  },
+  {
+   "start": 30.702,
+   "end": 31.49,
+   "text": "eyelashes,"
+  },
+  {
+   "start": 31.49,
+   "end": 32.933,
+   "text": "and nostrils that slam shut."
+  },
+  {
+   "start": 33.303,
+   "end": 33.823,
+   "text": "But now,"
+  },
+  {
+   "start": 33.823,
+   "end": 34.743,
+   "text": "after two weeks,"
+  },
+  {
+   "start": 34.743,
+   "end": 36.062,
+   "text": "it's totally dried out."
+  },
+  {
+   "start": 36.182,
+   "end": 36.87,
+   "text": "So it drinks a"
+  },
+  {
+   "start": 36.87,
+   "end": 38.073,
+   "text": "hundred litres of water"
+  },
+  {
+   "start": 38.073,
+   "end": 39.036,
+   "text": "in ten minutes."
+  },
+  {
+   "start": 39.156,
+   "end": 40.593,
+   "text": "Almost a whole bathtub."
+  },
+  {
+   "start": 40.963,
+   "end": 42.109,
+   "text": "So why doesn't its"
+  },
+  {
+   "start": 42.109,
+   "end": 42.683,
+   "text": "blood burst?"
+  },
+  {
+   "start": 43.053,
+   "end": 44.029,
+   "text": "Because its blood cells"
+  },
+  {
+   "start": 44.029,
+   "end": 45.428,
+   "text": "are shaped like ovals."
+  },
+  {
+   "start": 45.548,
+   "end": 46.746,
+   "text": "They stretch like water"
+  },
+  {
+   "start": 46.746,
+   "end": 47.266,
+   "text": "balloons,"
+  },
+  {
+   "start": 47.266,
+   "end": 48.384,
+   "text": "instead of popping."
+  },
+  {
+   "start": 48.754,
+   "end": 50.011,
+   "text": "You just built a camel."
+  },
+  {
+   "start": 50.481,
+   "end": 50.959,
+   "text": "No."
+  },
+  {
+   "start": 51.429,
+   "end": 52.152,
+   "text": "God did."
+  }
+ ]
+}
