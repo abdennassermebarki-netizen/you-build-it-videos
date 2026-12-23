@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How does an elephant carry its own weight?</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import * as W3 from "./world.js";
+const { THREE, hash } = W3;
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOut = u => 1 - Math.pow(1 - clamp(u), 3);
+const inOut = u => { u = clamp(u); return u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2; };
+
+// ---------------- Timeline ----------------
+const TL = /*TIMELINE*/;
+const WORDS0 = /*WORDS*/;
+const VO = .25;
+const DUR = TL.duration + VO;
+const lines = TL.scenes.map(s => ({ ...s, start: s.start + VO, end: s.end + VO }));
+const WORDS = WORDS0.map(w => ({ ...w, start: w.start + VO, end: w.end + VO }));
+const cuts = [0];
+for (let i = 1; i < lines.length; i++) cuts.push((lines[i - 1].end + lines[i].start) / 2);
+const SCENES = lines.map((l, i) => ({ kind: l.scene, start: cuts[i], end: cuts[i + 1] ?? DUR }));
+const sceneAt = t => SCENES[Math.max(0, SCENES.findLastIndex(s => s.start <= t))];
+const S = k => SCENES.find(s => s.kind === k);
+const clean = w => w.toLowerCase().replace(/[^a-z']/g, "");
+function cue(kind, word, nth = 0) {
+  const s = S(kind);
+  const hits = WORDS.filter(w => w.start >= s.start - .01 && w.start < s.end && clean(w.w) === word);
+  if (!hits[nth]) throw new Error(`word "${word}" not in ${kind}`);
+  return hits[nth].start;
+}
+const EMPH = new Set(["six","tonnes","five","cars","snap","twice","eight","four","mouse","collapse","pillars","straight","strongest","thick","hollow","spongy","tiptoe","cushion","fat","lighter","honeycomb","air","jump","gallop","one","limit","whale","water","bones","weight"]);
+
+// ---------------- Assets ----------------
+const M = await W3.loadModels("./models/");
+const mats = W3.makeMaterials();
+const stage = new ExplainerStage({
+  id: "elephant-anatomy", title: document.title, duration: DUR, fps: 30, bg: "#79b6e6",
+  chapters: SCENES.map(s => ({ start: s.start, title: s.kind }))
+});
+const P = () => stage.isPortrait;
+const renderer = W3.makeRenderer(stage.W, stage.H);
+stage.onResize((w, h) => renderer.setSize(w, h, false));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xdfe9ea, 45, 280);
+const sav = W3.buildSavanna(mats, {
+  grass: 90000, area: [-34, 84, -14, 14],
+  clear: [[40, 0, 4.2, 0], [62, 0, 6.5, .25], [1, .4, 4.5, .3], [-12, 0, 3, .35]]
+});
+scene.add(sav.world);
+const L = W3.makeLights(scene);
+const ana = W3.buildElephant(M, mats, "anatomy"); scene.add(ana.root);
+const ana2 = W3.buildElephant(M, mats, "anatomy"); scene.add(ana2.root);   // the reference elephant beside the mouse
+const skin = W3.buildElephant(M, mats, "skin"); scene.add(skin.root);
+const mouse = W3.buildMouse(M, mats); scene.add(mouse.root);
+const cam = new THREE.PerspectiveCamera(50, stage.W / stage.H, .05, 900);
+
+// Scaling blocks and bone slices (scene 2)
+const blocks = new THREE.Group(); scene.add(blocks);
+const cubeGeo = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2);
+const smallCube = new THREE.Mesh(cubeGeo, mats.stone); smallCube.castShadow = smallCube.receiveShadow = true; blocks.add(smallCube);
+const bigCubes = [];
+for (let k = 0; k < 8; k++) { const c = new THREE.Mesh(cubeGeo, mats.stone); c.castShadow = c.receiveShadow = true; blocks.add(c); bigCubes.push(c); }
+const sliceGeo = new THREE.CylinderGeometry(1, 1, .12, 48);
+const smallSlice = new THREE.Mesh(sliceGeo, mats.bone); smallSlice.castShadow = true; blocks.add(smallSlice);
+const bigSlices = [];
+for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(sliceGeo, mats.bone); c.castShadow = true; blocks.add(c); bigSlices.push(c); }
+
+// Bone cross-sections (scene 5)
+const sections = new THREE.Group(); scene.add(sections);
+const hollow = new THREE.Group(); sections.add(hollow);
+{
+  const ring = new THREE.Mesh(new THREE.LatheGeometry([[.55, -.16], [1, -.16], [1.02, 0], [1, .16], [.55, .16], [.53, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 64), mats.bone);
+  ring.castShadow = true; hollow.add(ring);
+  const mar = new THREE.Mesh(new THREE.CylinderGeometry(.54, .54, .3, 48), mats.marrow); hollow.add(mar);
+}
+const spongy = new THREE.Mesh(M.geos.spongyDisk, mats.bone); spongy.castShadow = true; sections.add(spongy);
+
+// Honeycomb skull (scene 7)
+const skullCut = new THREE.Mesh(M.geos.skull, mats.bone); skullCut.castShadow = true; scene.add(skullCut);
+const skullInner = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshStandardMaterial({ color: 0x8a5a48, roughness: .9 }));
+
+// Weight arrows (scene 4)
+const arrowMat = new THREE.MeshStandardMaterial({ color: 0xffc928, emissive: 0xffa000, emissiveIntensity: .55, roughness: .4 });
+const arrows = new THREE.Group(); scene.add(arrows);
+function makeArrow() {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 1, 16), arrowMat); shaft.position.y = .5; g.add(shaft);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(.17, .36, 20), arrowMat); head.rotation.z = Math.PI; head.position.y = -.12; g.add(head);
+  g.userData.shaft = shaft; g.userData.head = head;
+  return g;
+}
+const arrowList = [makeArrow(), makeArrow()]; arrowList.forEach(a => arrows.add(a));
+
+// Underwater world for the whale (scene 9)
+const sea = new THREE.Scene();
+sea.fog = new THREE.FogExp2(0x1f6f9e, .022);
+sea.add(new THREE.HemisphereLight(0x9fe3ff, 0x0d3550, 1.6));
+const seaSun = new THREE.DirectionalLight(0xe8fbff, 2.4); seaSun.position.set(-10, 40, 15); sea.add(seaSun);
+M.geos.whale.computeBoundingBox();
+{ const c = M.geos.whale.boundingBox.getCenter(new THREE.Vector3()); M.geos.whale.translate(-c.x, -c.y, -c.z); M.geos.whale.computeBoundingBox(); }
+const WHALE_SIZE = M.geos.whale.boundingBox.getSize(new THREE.Vector3());
+const whale = new THREE.Mesh(M.geos.whale, mats.whale); sea.add(whale);
+
+// ---------------- 2D overlay helpers ----------------
+const FONT = 'Inter, "Liberation Sans", Arial, sans-serif';
+function outlined(text, x, y, size, opts = {}) {
+  stage.drawText(text, x, y, {
+    size, weight: 900, family: FONT, color: opts.color ?? "#FFFFFF", align: opts.align ?? "center", baseline: "middle",
+    alpha: opts.alpha ?? 1, maxWidth: opts.maxWidth ?? stage.safe.w, strokeColor: "#17120e", strokeWidth: Math.max(8, size * .16),
+    shadowBlur: 12, shadowColor: "rgba(0,0,0,.45)", role: opts.role ?? "headline", decorative: opts.decorative ?? false
+  });
+}
+const win = (t, a, b, fi = .22, fo = .2) => ss(a, a + fi, t) * (1 - ss(b - fo, b, t));
+const popScale = (t, a) => { const u = clamp((t - a) / .18); return u <= 0 ? 0 : 1 + .22 * Math.sin(u * Math.PI) * (1 - u); };
+// Big top headline: one or two lines, the second can be yellow.
+function headline(t, a, b, l1, l2 = null, o = {}) {
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const k = popScale(t, a) || 1;
+  const size = (o.size ?? (P() ? 104 : 88)) * k;
+  const y = o.y ?? (P() ? stage.safe.top + 90 : stage.safe.top + 70);
+  outlined(l1, stage.W / 2, y, size, { alpha: al, color: o.c1 ?? (l2 ? "#FFFFFF" : "#FFD23F") });
+  if (l2) outlined(l2, stage.W / 2, y + size * 1.08, size, { alpha: al, color: o.c2 ?? "#FFD23F" });
+}
+// One spoken word at a time, emphasis words in yellow.
+function wordCaption(t) {
+  const i = WORDS.findLastIndex(w => w.start <= t);
+  if (i < 0) return;
+  const w = WORDS[i], next = WORDS[i + 1];
+  const end = Math.min(next ? next.start : w.end + .5, w.end + .45);
+  if (t > end) return;
+  const raw = w.w.replace(/[^A-Za-z0-9'×]/g, "");
+  const em = EMPH.has(clean(w.w));
+  const k = 1 + .14 * Math.sin(clamp((t - w.start) / .14) * Math.PI);
+  const size = (P() ? (em ? 108 : 96) : (em ? 84 : 74)) * k;
+  outlined(em ? raw.toUpperCase() : raw, stage.W / 2, P() ? stage.H * .755 : stage.H * .86, size, { color: em ? "#FFD23F" : "#FFFFFF", role: "caption" });
+}
+function project(v) {
+  const p = v.clone().project(cam);
+  return [(p.x * .5 + .5) * stage.W, (-p.y * .5 + .5) * stage.H, p.z];
+}
+// dust where a foot lands
+function dust(ctx, rig, phase, T, t, scale = 1) {
+  if (phase === null) return;
+  for (const key of ["FL", "FR", "RL", "RR"]) {
+    const g = rig.legs[key].lower;
+    const f = ((phase + { RL: 0, FL: .25, RR: .5, FR: .75 }[key]) % 1 + 1) % 1;
+    const since = (f - W3.SWING) * T;               // seconds since touchdown
+    if (since < 0 || since > 1.1) continue;
+    const foot = new THREE.Vector3(.05, -1, 0); g.localToWorld(foot);
+    const [x, y, z] = project(foot);
+    if (z > 1) continue;
+    const dist = cam.position.distanceTo(foot);
+    const R = 900 / dist * scale * (P() ? 1 : .8);
+    for (let k = 0; k < 7; k++) {
+      const a = Math.PI + (k / 6) * Math.PI;
+      const spread = R * (.25 + .9 * easeOut(since / 1.1));
+      const px = x + Math.cos(a) * spread * (1.1 + hash(k + 3) * .4), py = y + Math.sin(a) * spread * .28 - R * .05;
+      const r = R * (.16 + .2 * since + .06 * hash(k));
+      const al = .55 * (1 - since / 1.1);
+      const g2 = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g2.addColorStop(0, `rgba(222,196,150,${al})`); g2.addColorStop(1, "rgba(222,196,150,0)");
+      ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
+    }
+  }
+}
+function leaderLabel(ctx, v3, lx, ly, text, al, side = 1) {
+  if (al <= 0) return;
+  const [tx, ty] = project(v3);
+  ctx.save(); ctx.globalAlpha = al; ctx.lineCap = "round";
+  ctx.strokeStyle = "#17120e"; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.stroke();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(tx, ty, 11, 0, TAU); ctx.fill();
+  ctx.restore();
+  outlined(text, lx + side * 14, ly, P() ? 64 : 54, { align: side > 0 ? "left" : "right", alpha: al, role: "feature", maxWidth: stage.safe.w * .6 });
+}
+
+// ---------------- Visibility per scene ----------------
+function show(list) {
+  for (const [o, v] of [[ana.root, "ana"], [ana2.root, "ana2"], [skin.root, "skin"], [mouse.root, "mouse"], [blocks, "blocks"], [sections, "sections"], [skullCut, "skull"], [arrows, "arrows"]])
+    o.visible = list.includes(v);
+}
+function savannaFrame(st, t, opts = {}) {
+  const horizon = st.H * (opts.horizon ?? (P() ? .5 : .46));
+  W3.paintSky(st.ctx, st.W, st.H, t, horizon, opts);
+  sav.time.value = t;
+  renderer.render(scene, cam);
+  st.ctx.drawImage(renderer.domElement, 0, 0, st.W, st.H);
+  W3.paintRays(st.ctx, st.W, st.H, t, opts);
+}
+const fovFor = (portrait, landscape) => { cam.fov = P() ? portrait : landscape; cam.aspect = stage.W / stage.H; cam.updateProjectionMatrix(); };
+
+// ---------------- Scenes ----------------
+function sHook(st, t, sc) {
+  show(["ana"]);
+  const e = t - sc.start, T = 1.9, ph = e / T, x = -9 + e * W3.walkSpeed(T);
+  ana.root.position.set(x, 0, 0); ana.root.rotation.y = 0;
+  ana.pose(t, ph);
+  fovFor(50, 30);
+  const d = P() ? 13.5 : 15;
+  cam.position.set(x + lerp(1.8, .6, e / 7), 2.3, d); cam.lookAt(x + .4, 1.8, 0);
+  L.aim(x, 1.5, 0);
+  savannaFrame(st, t);
+  dust(st.ctx, ana, ph, T, t);
+  W3.paintForegroundGrass(st.ctx, st.W, st.H, t);
+  const tSix = cue("hook", "six"), tFive = cue("hook", "five"), tWhy = cue("hook", "why");
+  headline(t, tSix - .05, tFive - .05, "6 TONNES");
+  headline(t, tFive - .05, tWhy - .1, "6 TONNES", "≈ 5 CARS", { c1: "#FFD23F", c2: "#FFFFFF" });
+  headline(t, tWhy - .1, sc.end + .1, "WHY DON'T ITS", "LEGS SNAP?");
+}
+
+function sCube(st, t, sc) {
+  show(["blocks", "ana"]);
+  const cx = 40;
+  ana.root.position.set(cx - 2, 0, -7.5); ana.root.rotation.y = .5; ana.pose(t, null);
+  const tTwice = cue("cube", "twice"), tEight = cue("cube", "eight"), tBut = cue("cube", "but"), tFour = cue("cube", "four");
+  // blocks: a 0.6 m cube, then a cube twice as big built from eight of them
+  const a = .6, k0 = popScale(t, sc.start + .25);
+  const slide = inOut((t - tTwice + .2) / .5);
+  smallCube.scale.setScalar(a * (k0 || .0001));
+  smallCube.position.set(cx - lerp(0, 1.0, slide) - .2, a / 2 * (k0 || 0), .9);
+  let n = 0;
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) {
+    const c = bigCubes[n];
+    const p = popScale(t, tTwice + .05 + n * .09) || 0;
+    const fall = 1 - easeOut((t - tTwice - n * .09) / .3);
+    c.scale.setScalar(a * .985 * (p || .0001));
+    c.position.set(cx + .3 + (i - .5) * a, a / 2 + j * a + fall * .8 * (p > 0 ? 1 : 0), .4 + (k - .5) * a);
+    c.visible = p > 0;
+    n++;
+  }
+  // bone slices: one, then four
+  const bk = popScale(t, tBut) || 0;
+  smallSlice.visible = bk > 0 && t < tFour;
+  smallSlice.scale.set(.28 * bk, 1, .28 * bk); smallSlice.position.set(cx + 2.0, .06, 1.4);
+  bigSlices.forEach((c, i) => {
+    const p = popScale(t, tFour + i * .1) || 0;
+    c.visible = p > 0;
+    c.scale.set(.28 * p, 1, .28 * p);
+    c.position.set(cx + 2.0 + ((i % 2) - .5) * .6, .06, 1.4 + (Math.floor(i / 2) - .5) * .6);
+  });
+  fovFor(46, 34);
+  const panU = inOut((t - tBut + .3) / .8);
+  const lookX = lerp(cx + .1, cx + 1.4, panU);
+  cam.position.set(lookX + .2, P() ? 2.6 : 2.3, P() ? 6.4 : 6.0); cam.lookAt(lookX, .55, .6);
+  L.aim(cx + 1, .5, 0);
+  savannaFrame(st, t, { horizon: P() ? .44 : .4 });
+  const lx = P() ? st.W * .5 : st.W * .5;
+  headline(t, sc.start + .2, tTwice - .1, "THE SIZE", "PROBLEM");
+  headline(t, tTwice - .1, tBut - .1, "2× BIGGER", "= ×8 WEIGHT");
+  headline(t, tBut - .1, sc.end + .1, "BONES ONLY", "×4 STRONGER");
+}
+
+function sMouse(st, t, sc) {
+  show(["mouse", "ana2"]);
+  const cx = 62;
+  ana2.root.position.set(cx - 3.2, 0, -1.6); ana2.root.rotation.y = .35; ana2.pose(t, null);
+  const tSize = cue("mouse", "size"), tCol = cue("mouse", "collapse");
+  const grow = inOut((t - (tSize - .9)) / (tCol - tSize + .5));
+  const s = lerp(.08, 2.6, grow);
+  const drop = easeOut((t - tCol - .05) / .35);
+  const shake = drop > 0 && drop < 1 ? Math.sin(t * 80) * .03 * (1 - drop) : 0;
+  mouse.root.position.set(cx + 1.6 + shake, 0, 1.2); mouse.root.scale.setScalar(s); mouse.root.rotation.y = -.25;
+  mouse.pose(t, drop);
+  fovFor(50, 34);
+  const zoom = lerp(4.2, 13, inOut((t - sc.start) / (tCol - sc.start + .2)));
+  cam.position.set(cx + 1.2, lerp(.6, 2.6, inOut((t - sc.start) / (tCol - sc.start))), 1.2 + zoom);
+  cam.lookAt(cx + .9, lerp(.15, 1.4, grow), 0);
+  L.aim(cx, 1, 0);
+  savannaFrame(st, t);
+  // snap: bone shards and dust
+  if (t > tCol) {
+    const k = t - tCol, ctx = st.ctx;
+    const [fx, fy] = project(new THREE.Vector3(cx + 1.6, .1, 1.2));
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI * (.1 + .8 * hash(i)), sp = (260 + 260 * hash(i + 4)) * (P() ? 1 : .8);
+      const px = fx + Math.cos(a) * sp * k + (hash(i + 9) - .5) * 200, py = fy + Math.sin(a) * sp * k + 900 * k * k;
+      ctx.save(); ctx.globalAlpha = clamp(1 - k / 1.4); ctx.translate(px, py); ctx.rotate(k * 9 * (hash(i) - .5));
+      ctx.fillStyle = "#f3e9d2"; ctx.strokeStyle = "#3a2a1c"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-14, -5); ctx.lineTo(16, -8); ctx.lineTo(10, 6); ctx.lineTo(-12, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI + i / 9 * Math.PI, r = (120 + 160 * k) * (P() ? 1 : .8);
+      const px = fx + Math.cos(a) * r * 2.2, py = fy + Math.sin(a) * r * .35;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, `rgba(222,196,150,${.6 * clamp(1 - k / 1.8)})`); g.addColorStop(1, "rgba(222,196,150,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
+    }
+  }
+  W3.paintForegroundGrass(st.ctx, st.W, st.H, t, { alpha: .9 });
+  headline(t, sc.start + .2, tCol, "SCALE UP", "A MOUSE...");
+  headline(t, tCol, sc.end + .1, "SNAP!", null, { size: P() ? 150 : 120 });
+}
+
+function sLegs(st, t, sc) {
+  show(["ana", "arrows"]);
+  const x = 1;
+  ana.root.position.set(x, 0, 0); ana.root.rotation.y = 0; ana.pose(t, null);
+  const tPil = cue("legs", "pillars"), tStr = cue("legs", "straight"), tStand = cue("legs", "standing");
+  const e = t - sc.start, u = inOut(e / (sc.end - sc.start));
+  fovFor(48, 32);
+  cam.position.set(x + lerp(2.6, 1.4, u), lerp(1.6, 1.25, u), P() ? lerp(7.2, 5.6, u) : lerp(8, 6.4, u));
+  cam.lookAt(x + lerp(.6, .3, u), 1.4, .3);
+  // arrows run from the top of each near leg straight to the ground
+  const grow = easeOut((t - tStr) / .6), al = t > tStr ? 1 : 0;
+  arrows.visible = al > 0;
+  const tops = [[x + 1.05, 3.25, .95], [x - 1.3, 3.3, .95]];
+  arrowList.forEach((a, i) => {
+    const L0 = 3.1 * grow;
+    a.position.set(tops[i][0], tops[i][1] - L0, tops[i][2]);
+    a.userData.shaft.scale.y = Math.max(.001, L0); a.userData.shaft.position.y = L0 / 2;
+    a.userData.head.position.y = -.1;
+    a.visible = grow > .02;
+  });
+  L.aim(x, 1.5, 0);
+  savannaFrame(st, t, { horizon: P() ? .55 : .5 });
+  W3.paintForegroundGrass(st.ctx, st.W, st.H, t, { alpha: .8 });
+  headline(t, sc.start + .2, tStr - .1, "LEGS LIKE", "PILLARS");
+  headline(t, tStr - .1, tStand - .1, "WEIGHT GOES", "STRAIGHT DOWN");
+  headline(t, tStand - .1, sc.end + .1, "STANDING =", "ALMOST NO EFFORT");
+}
+
+function sBones(st, t, sc) {
+  show(["sections"]);
+  const cx = 40;
+  const tHol = cue("bones", "hollow"), tSpo = cue("bones", "spongy");
+  const k1 = popScale(t, tHol - .25) || 0, k2 = popScale(t, tSpo - .3) || 0;
+  hollow.visible = k1 > 0; spongy.visible = k2 > 0;
+  const sp = P() ? 0 : 1.35;
+  hollow.position.set(cx - sp, P() ? 2.55 : 1.45, 0); hollow.scale.setScalar(.75 * k1);
+  spongy.position.set(cx + sp, P() ? 1.0 : 1.45, 0); spongy.scale.setScalar(.75 * k2);
+  for (const o of [hollow, spongy]) { o.rotation.set(1.15, 0, .15 * Math.sin(t * .6)); o.rotation.y = .25 * Math.sin(t * .5); }
+  fovFor(46, 32);
+  cam.position.set(cx + .2, 1.8, P() ? 6.8 : 6.0); cam.lookAt(cx, 1.75, 0);
+  L.aim(cx, 1.5, 0);
+  savannaFrame(st, t, { horizon: P() ? .62 : .55 });
+  const al1 = win(t, tHol, sc.end + .1), al2 = win(t, tSpo, sc.end + .1);
+  if (P()) {
+    outlined("HOLLOW", st.W * .5, st.H * .2, 76, { alpha: al1, role: "feature" });
+    outlined("ELEPHANT: SPONGY", st.W * .5, st.H * .62, 76, { alpha: al2, color: "#FFD23F", role: "feature" });
+  } else {
+    outlined("HOLLOW", st.W * .3, st.H * .2, 64, { alpha: al1, role: "feature" });
+    outlined("ELEPHANT: SPONGY", st.W * .7, st.H * .2, 64, { alpha: al2, color: "#FFD23F", role: "feature" });
+  }
+  headline(t, sc.start + .1, tHol - .3, "THICK", "BONES");
+}
+
+function sFeet(st, t, sc) {
+  show(["ana"]);
+  const e = t - sc.start, T = 2.6, ph = e / T + .62;
+  const x0 = -.8, x = x0 + e * W3.walkSpeed(T);
+  ana.root.position.set(x, 0, 0); ana.root.rotation.y = 0;
+  ana.pose(t, ph);
+  // fat pads squash when their foot is planted
+  for (const key of ["FL", "FR", "RL", "RR"]) {
+    const f = ((ph + { RL: 0, FL: .25, RR: .5, FR: .75 }[key]) % 1 + 1) % 1;
+    const since = (f - W3.SWING) * T;
+    const sq = since >= 0 ? Math.exp(-since * 4) * .35 + .12 : 0;
+    ana.parts["pad" + key].scale.set(1 + sq * .25, 1 - sq, 1 + sq * .25);
+  }
+  const foot = new THREE.Vector3(); ana.legs.FL.lower.localToWorld(foot.set(.05, -.9, 0));
+  fovFor(44, 30);
+  cam.position.set(foot.x + .9, .95, foot.z + (P() ? 3.4 : 3.6)); cam.lookAt(foot.x + .2, .62, foot.z);
+  L.aim(x, 1, 0);
+  savannaFrame(st, t, { horizon: P() ? .6 : .56 });
+  dust(st.ctx, ana, ph, T, t, .5);
+  const tTip = cue("feet", "tiptoe"), tCu = cue("feet", "cushion"), tSp = cue("feet", "spreads");
+  const toe = new THREE.Vector3(); ana.legs.FL.lower.localToWorld(toe.set(.28, -.9, .1));
+  const pad = new THREE.Vector3(); ana.legs.FL.lower.localToWorld(pad.set(-.12, -.95, .2));
+  const lx = P() ? st.W * .54 : st.W * .64;
+  leaderLabel(st.ctx, toe, lx, P() ? st.H * .3 : st.H * .22, "TIPTOE", win(t, tTip, sc.end + .1));
+  leaderLabel(st.ctx, pad, P() ? st.W * .1 : st.W * .2, P() ? st.H * .62 : st.H * .66, "FAT CUSHION", win(t, tCu, sc.end + .1), 1);
+  headline(t, sc.start + .1, tTip - .1, "STANDS ON", "TIPTOE");
+  headline(t, tSp - .1, sc.end + .1, "SOAKS UP", "EVERY STEP");
+}
+
+function sSkull(st, t, sc) {
+  show(["skull"]);
+  const cx = 40;
+  const tLi = cue("skull", "lighter"), tAir = cue("skull", "air");
+  const turn = inOut((t - (tAir - .9)) / 1.2);
+  skullCut.position.set(cx, 1.9, 0);
+  skullCut.rotation.set(.05, lerp(Math.PI * .95, .15, turn) + .05 * Math.sin(t), 0);
+  skullCut.scale.setScalar(1.25);
+  fovFor(44, 30);
+  cam.position.set(cx + .15, 2.05, P() ? 5.6 : 4.8); cam.lookAt(cx, 1.85, 0);
+  L.aim(cx, 1.5, 0);
+  savannaFrame(st, t, { horizon: P() ? .7 : .62 });
+  headline(t, sc.start + .1, tAir - .1, "LIGHTER THAN", "IT LOOKS");
+  headline(t, tAir - .1, sc.end + .1, "AIR POCKETS", "LIKE A HONEYCOMB", { c1: "#FFD23F", c2: "#FFFFFF" });
+}
+
+function sMove(st, t, sc) {
+  show(["ana"]);
+  const e = t - sc.start, T = 1.25, ph = e / T, x = -20 + e * W3.walkSpeed(T);
+  ana.root.position.set(x, 0, 0); ana.root.rotation.y = 0;
+  const poseRes = ana.pose(t, ph, { trunkSway: Math.sin(t * 3) * .5 });
+  fovFor(50, 32);
+  cam.position.set(x + 5.5, 1.5, P() ? 9.5 : 10.5); cam.lookAt(x + 1.2, 1.7, 0);
+  L.aim(x, 1.5, 0);
+  savannaFrame(st, t);
+  dust(st.ctx, ana, ph, T, t);
+  W3.paintForegroundGrass(st.ctx, st.W, st.H, t);
+  const tLeast = cue("move", "least");
+  headline(t, sc.start + .1, tLeast - .2, "NEVER JUMPS", "NEVER GALLOPS");
+  headline(t, tLeast - .2, sc.end + .1, "ALWAYS ONE", "FOOT DOWN");
+  // foot contact lights
+  const al = win(t, tLeast - .2, sc.end + .1);
+  if (al > 0) {
+    const ctx = st.ctx, cy = P() ? stage.safe.top + 360 : stage.safe.top + 250, gap = P() ? 120 : 100;
+    ["RL", "FL", "RR", "FR"].forEach((k, i) => {
+      const on = poseRes[k].down;
+      ctx.save(); ctx.globalAlpha = al;
+      ctx.fillStyle = on ? "#FFD23F" : "rgba(255,255,255,.25)"; ctx.strokeStyle = "#17120e"; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.ellipse(st.W / 2 + (i - 1.5) * gap, cy, 38, 44, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+  }
+}
+
+function sWhale(st, t, sc) {
+  const tBlue = cue("whale", "blue"), tWater = cue("whale", "water");
+  const split = tBlue - .35;
+  if (t < split) {
+    show(["skin"]); sav.trees[0].visible = false;
+    const e = t - sc.start;
+    skin.root.position.set(-12, 0, 0); skin.root.rotation.y = .45; skin.pose(t, null);
+    fovFor(48, 30);
+    cam.position.set(-12 + 4.2, 1.7, lerp(14, 12.5, e / 4)); cam.lookAt(P() ? -10.6 : -11.4, 1.9, 0);
+    L.aim(-12, 1.5, 0);
+    savannaFrame(st, t);
+    W3.paintForegroundGrass(st.ctx, st.W, st.H, t, { alpha: .85 });
+    headline(t, sc.start + .2, split + .05, "6 TONNES =", "NEAR THE LIMIT");
+    return;
+  }
+  // under the sea
+  const ctx = st.ctx, W = st.W, H = st.H;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#5fc7e6"); g.addColorStop(.35, "#2486b5"); g.addColorStop(1, "#0b3554");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < 10; i++) {
+    const x0 = W * (hash(i * 3.1) * 1.2 - .1) + Math.sin(t * .5 + i) * 40, w = W * (.03 + .05 * hash(i));
+    const gr = ctx.createLinearGradient(0, 0, 0, H * .9);
+    gr.addColorStop(0, "rgba(220,250,255,.22)"); gr.addColorStop(1, "rgba(220,250,255,0)");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + w, 0); ctx.lineTo(x0 + w * 3 + W * .1, H * .9); ctx.lineTo(x0 + W * .1, H * .9); ctx.fill();
+  }
+  ctx.restore();
+  const e = t - split;
+  whale.position.set(P() ? lerp(-2.5, 2.5, e / 8) : lerp(-6, 4, e / 8), Math.sin(t * .6) * .3, -4);
+  whale.rotation.set(0, Math.PI + .25, .04 * Math.sin(t * .8));
+  fovFor(60, 42);
+  cam.position.set(0, 1.5, (P() ? 1.0 : .75) * WHALE_SIZE.x + 6); cam.lookAt(0, 0, -4);
+  renderer.render(sea, cam);
+  ctx.drawImage(renderer.domElement, 0, 0, W, H);
+  // bubbles and buoyancy arrows
+  for (let i = 0; i < 24; i++) {
+    const bx = W * hash(i * 7.7), by = H - ((t * 60 * (1 + hash(i)) + hash(i * 3) * H) % (H * 1.1));
+    ctx.fillStyle = "rgba(230,250,255,.35)"; ctx.beginPath(); ctx.arc(bx, by, 4 + 8 * hash(i * 5), 0, TAU); ctx.fill();
+  }
+  const aw = win(t, tWater - .1, DUR - .4);
+  if (aw > 0) for (let i = 0; i < 5; i++) {
+    const x = W * (.14 + i * .18), k = (t * .9 + i * .21) % 1, y0 = H * .72 - k * 60;
+    ctx.save(); ctx.globalAlpha = aw * (.5 + .5 * Math.sin(k * Math.PI));
+    ctx.strokeStyle = "#FFD23F"; ctx.fillStyle = "#FFD23F"; ctx.lineWidth = 14; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 - 110); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 30, y0 - 100); ctx.lineTo(x + 30, y0 - 100); ctx.lineTo(x, y0 - 150); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  headline(t, split + .1, tWater - .1, "BLUE WHALE", "150 TONNES");
+  headline(t, tWater - .1, DUR - .3, "WATER", "HOLDS IT UP");
+}
+
+const DRAW = { hook: sHook, cube: sCube, mouse: sMouse, legs: sLegs, bones: sBones, feet: sFeet, skull: sSkull, move: sMove, whale: sWhale };
+
+// sound cues
+const events = [
+  { t: .1, sfx: "whoosh", gain: .5 },
+  { t: cue("hook", "six"), sfx: "stamp", gain: .7 },
+  { t: cue("hook", "five"), sfx: "pop", gain: .5 },
+  { t: cue("hook", "why"), sfx: "riser", gain: .4 },
+  { t: cue("cube", "twice"), sfx: "pop", gain: .5 },
+  ...[1, 2, 3, 4, 5, 6, 7].map(i => ({ t: cue("cube", "twice") + .05 + i * .09, sfx: "click", gain: .3 })),
+  { t: cue("cube", "eight"), sfx: "stamp", gain: .55 },
+  { t: cue("cube", "four"), sfx: "stamp", gain: .5 },
+  { t: cue("mouse", "collapse") - 1.2, sfx: "riser", gain: .5 },
+  { t: cue("mouse", "collapse"), sfx: "impact", gain: 1 },
+  { t: cue("mouse", "collapse") + .03, sfx: "glitch", gain: .5 },
+  { t: cue("legs", "straight"), sfx: "whoosh", gain: .5 },
+  { t: cue("bones", "hollow") - .25, sfx: "pop", gain: .45 },
+  { t: cue("bones", "spongy") - .3, sfx: "pop", gain: .45 },
+  { t: cue("feet", "tiptoe"), sfx: "marker", gain: .4 },
+  { t: cue("skull", "air") - .9, sfx: "whoosh", gain: .45 },
+  { t: cue("skull", "air"), sfx: "chime", gain: .45 },
+  { t: cue("move", "least"), sfx: "stamp", gain: .5 },
+  { t: cue("whale", "blue") - .35, sfx: "sub_drop", gain: .7 },
+  { t: cue("whale", "water"), sfx: "chime", gain: .5 }
+];
+// footfalls in the walking scenes
+for (const [kind, T, off] of [["hook", 1.9, 0], ["feet", 2.6, .62], ["move", 1.25, 0]]) {
+  const sc = S(kind);
+  for (const key of ["RL", "FL", "RR", "FR"]) {
+    const g = { RL: 0, FL: .25, RR: .5, FR: .75 }[key];
+    for (let n = -2; n < 12; n++) {
+      const tt = sc.start + (n + W3.SWING - g - off) * T;
+      if (tt > sc.start + .1 && tt < sc.end - .1) events.push({ t: tt, sfx: "stomp", gain: kind === "feet" ? .5 : .3 });
+    }
+  }
+}
+stage.meta.events = events;
+stage.meta.bgm = "docu_drone";
+
+function dips(st, t) {
+  let a = 0;
+  for (const c of cuts.slice(1)) a = Math.max(a, 1 - Math.abs(t - c) / .12);
+  const ws = cue("whale", "blue") - .35;
+  a = Math.max(a, 1 - Math.abs(t - ws) / .12, ss(DUR - .7, DUR - .05, t));
+  if (a <= 0) return;
+  st.ctx.fillStyle = `rgba(255,255,255,${clamp(a) * .85})`;
+  st.ctx.fillRect(0, 0, st.W, st.H);
+}
+
+stage.start((t, st) => {
+  const sc = sceneAt(t);
+  st.ctx.save();
+  sav.trees.forEach(tr => tr.visible = true);
+  DRAW[sc.kind](st, t, sc);
+  st.ctx.restore();
+  wordCaption(t);
+  dips(st, t);
+});
+</script>
+</body>
+</html>

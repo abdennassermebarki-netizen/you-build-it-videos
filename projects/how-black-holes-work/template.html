@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How black holes work</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { drawStyledCaptions } from "/core/runtime/cinema.js";
+import { TAU, lerp, smoothstep, clamp } from "/core/runtime/motion.js";
+
+// Voice timing measured from the synthesized narration (shifted by the
+// mixer's 0.25 s voice offset). Scene cuts sit in the pauses between lines.
+const TL = /*TIMELINE*/;
+const VO = 0.25;
+const DUR = TL.duration + VO;
+const lines = TL.scenes.map(s => ({...s, start: s.start + VO, end: s.end + VO}));
+const CAPTIONS = TL.captions.map(c => ({...c, start: c.start + VO, end: c.end + VO}));
+const cuts = [0];
+for (let i = 1; i < lines.length; i++) cuts.push((lines[i-1].end + lines[i].start) / 2);
+const SCENES = lines.map((l, i) => ({
+  kind: l.scene, start: cuts[i], end: cuts[i+1] ?? DUR, voiceStart: l.start, voiceEnd: l.end
+}));
+// Map each scene to a shot code used by the shared camera + suit code.
+const SHOT = { hook:0, lensing:1, disk:2, shadow:3, fall:4, horizon:5, collapse:6 };
+
+const sceneAt = t => SCENES[Math.max(0, SCENES.findLastIndex(s => s.start <= t))];
+const S = k => SCENES.find(s => s.kind === k);
+// Time at which a word fraction of a scene's narration is spoken.
+const cueTime = (kind, needle) => {
+  const s = S(kind);
+  const c = CAPTIONS.find(c => c.start >= s.start - .01 && c.start < s.end && c.text.toLowerCase().includes(needle));
+  return c ? c.start : s.start;
+};
+
+const stage = new ExplainerStage({
+  id: "how-black-holes-work", title: document.title, duration: DUR, fps: 30,
+  bg: "#090519",
+  chapters: SCENES.map(s => ({ start: s.start, title: s.kind })),
+  captions: CAPTIONS,
+  events: [
+    { t: 0, sfx: "sub_drop", gain: .9 },
+    { t: .35, sfx: "whoosh", gain: .5 },
+    { t: S("collapse").start, sfx: "whoosh", gain: .6 },
+    { t: cueTime("collapse","core") - 1.3, sfx: "riser", gain: .55 },
+    { t: cueTime("collapse","core") + .1, sfx: "impact", gain: .9 },
+    { t: S("horizon").start, sfx: "whoosh", gain: .5 },
+    { t: cueTime("horizon","event") + .2, sfx: "radar_ping", gain: .45 },
+    { t: S("disk").start, sfx: "riser", gain: .4 },
+    { t: S("disk").start + 2.2, sfx: "chime", gain: .35 },
+    { t: S("lensing").start, sfx: "shutter", gain: .55 },
+    { t: S("shadow").start, sfx: "sub_drop", gain: .7 },
+    { t: S("fall").start - 1.0, sfx: "riser", gain: .55 },
+    { t: S("fall").start, sfx: "impact", gain: .8 }
+  ]
+});
+stage.meta.bgm = "minimal_pad";
+
+/*SHARED*/
+
+// ---------------- Camera framing for the ray-traced shots ----------------
+function framing(t, portrait) {
+  const sc = sceneAt(t);
+  const shot = SHOT[sc.kind];
+  const elapsed = t - sc.start;
+  const dur = sc.end - sc.start;
+  const p = clamp(elapsed / dur, 0, 1);
+  const u = lerp(p, smoothstep(0, 1, p), .38);
+  const move = (a,b) => lerp(a,b,u);
+  let x=.5, y=.45, radius=.3, R=12, pitch=0, roll=0, yaw=0, diskGain=1;
+  if (shot === 0 || shot === 4) {
+    const last = shot === 4;
+    const plunge = p*(.21+.79*p);
+    const arc = Math.sin(p*Math.PI);
+    x = portrait ? move(.545,.49) : last ? move(.626,.67) : move(.674,.598);
+    y = portrait ? move(.412,.373) : last ? move(.428,.355) : move(.373,.429);
+    x += (last ? -.028 : .012)*arc;
+    R = last ? lerp(9.2,4.6,plunge) : move(11.6,9.4);
+    radius = last ? lerp(.485,1.25,plunge) : .51+.165*plunge;
+    if (portrait) radius *= last ? .90 : .884;
+    pitch = last ? move(-.159,-.436) : move(-.207,-.105);
+    roll = (last ? move(.225,.86) : move(.698,.288)) + .028*Math.sin(t*1.45);
+    yaw = last ? 2.7 + .89*plunge : .47*p;
+  } else if (shot === 1) {
+    x = .5;
+    y = portrait ? .44 : move(.516,.506);
+    radius = move(.211,.269) * (portrait ? 1.14 : 1);
+    R = move(19,15);
+    pitch = move(.069,.247);
+    roll = move(-.212,.052);
+    yaw = move(.5,1.32);
+  } else if (shot === 2) {
+    x = portrait ? move(.545,.455) : move(.579,.419);
+    y = portrait ? .44 : move(.484,.452);
+    radius = portrait ? move(.249,.306) : move(.288,.343);
+    R = move(14,12.5);
+    pitch = move(.56,.29);
+    roll = move(.306,.057);
+    yaw = move(1.48,2.25);
+    // The disk forms as the narrator describes infalling gas.
+    diskGain = smoothstep(.2, 2.6, elapsed);
+  } else if (shot === 3) {
+    x = portrait ? .5 : move(.578,.527);
+    y = portrait ? .44 : move(.528,.484);
+    radius = (.348+.128*p*(.46+.54*p)) * (portrait ? .94 : 1);
+    R = move(12,9.5);
+    pitch = move(-.32,-.22);
+    roll = move(-.357,.031);
+    yaw = move(2.4,2.7);
+  } else if (shot === 5) {
+    // Bare black hole against the stars: only lensing, no gas yet.
+    x = .5;
+    y = portrait ? .43 : .48;
+    radius = move(.1,.215) * (portrait ? 1.1 : 1);
+    R = move(40,22);
+    pitch = .12;
+    roll = 0;
+    yaw = .3 + .5*p;
+    diskGain = 0;
+  }
+  return {shot, kind: sc.kind, scene: sc, elapsed, dur, p, x, y, radius, R, pitch, roll, yaw, diskGain};
+}
+
+// ---------------- Type and leaders ----------------
+function label(st,text,x,y,align,size,maxWidth,alpha,role="feature") {
+  st.drawText(text,x,y,{
+    family:'Arial, Helvetica, sans-serif', weight:700, size,
+    color:"#fff", align, baseline:"middle", maxWidth, alpha, role,
+    shadowColor:"rgba(3,0,15,.95)", shadowBlur:13, strokeWidth:3, strokeColor:"rgba(7,4,18,.45)"
+  });
+}
+function leader(st, tx, ty, text, side, top, appear, alpha, kneeOffset) {
+  const {ctx,safe,isPortrait} = st;
+  if (alpha <= 0) return;
+  const x = side<0 ? safe.left+24 : safe.right-24;
+  const y = top ? safe.top+(isPortrait ? 150 : 62) : safe.bottom-(isPortrait ? 150 : 52);
+  const lineY = y+(top ? 1 : -1)*(isPortrait ? 57 : 49);
+  const kneeX = x-side*(kneeOffset ?? (isPortrait ? 105 : 155));
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  ctx.shadowColor = "#060110";
+  ctx.shadowBlur = 7;
+  ctx.beginPath();
+  const extend = Math.min(1,appear/.74);
+  ctx.moveTo(tx,ty);
+  ctx.lineTo(lerp(tx,kneeX,extend),lerp(ty,lineY,extend));
+  if (appear>.74) ctx.lineTo(lerp(kneeX,x,(appear-.74)/.26),lineY);
+  ctx.strokeStyle = "rgba(4,2,15,.56)";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(tx,ty,8*appear,0,TAU);
+  ctx.strokeStyle = "rgba(6,3,19,.8)";
+  ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  ctx.restore();
+  label(st,text,x,y,side<0?"left":"right",isPortrait?61:50,st.safe.w*(isPortrait ? .88 : .37),alpha);
+}
+function window01(f, startAbs, fadeIn=.42) {
+  const appear = smoothstep(startAbs, startAbs+fadeIn, f.scene.start + f.elapsed);
+  const alpha = appear * (1-smoothstep(f.dur-.32, f.dur-.05, f.elapsed));
+  return {appear, alpha};
+}
+function diskAnnotation(st,f,text,side,top,direction,startAbs) {
+  const {W,H} = st;
+  const {appear, alpha} = window01(f, startAbs);
+  if (alpha<=0) return;
+  const [dx,dy] = diskPoint(f,direction,3.65);
+  const tx = W*f.x+dx*f.radius*Math.min(W,H);
+  const ty = H*f.y+dy*f.radius*Math.min(W,H);
+  leader(st,tx,ty,text,side,top,appear,alpha);
+}
+
+// Shoot a ray back to a known radius on the disk (from the style demo).
+function diskPoint(f, direction, r) {
+  const dy = Math.sin(direction);
+  const angle = Math.atan2(Math.sin(f.pitch), -dy*Math.cos(f.pitch));
+  const u0 = 1/f.R;
+  const h = angle/64;
+  const accel = u => 1.5*u*u-u;
+  let low = 0, high = 1 + 1/angle;
+  for (let i=0;i<18;i++) {
+    let u = u0, v = (low+high)/2;
+    for (let j=0;j<64 && u<1;j++) {
+      v += .5*h*accel(u);
+      u += h*v;
+      v += .5*h*accel(u);
+    }
+    if (u<1/r) low = (low+high)/2;
+    else high = (low+high)/2;
+  }
+  const rho = Math.sqrt(1/6.75-u0*u0*(1-u0)) / ((low+high)/2);
+  return [rho*Math.cos(direction-f.roll),-rho*Math.sin(direction-f.roll)];
+}
+
+// The horizon is a schematic circle: 1/2.598 of the shadow's radius.
+function horizonRing(st, f, alpha, pulse=0) {
+  const {ctx,W,H} = st;
+  const cx = W*f.x, cy = H*f.y, r = f.radius*Math.min(W,H)/2.598;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.setLineDash([16,12]);
+  ctx.lineDashOffset = -f.elapsed*30;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#8EEBFF";
+  ctx.shadowColor = "#3865FC";
+  ctx.shadowBlur = 18 + 10*pulse;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,TAU);
+  ctx.stroke();
+  ctx.restore();
+  return {cx, cy, r};
+}
+
+// A pulse of light leaves from just inside the horizon, slows, and falls back.
+function trappedLight(st, ring, tl, alpha) {
+  if (tl <= 0 || alpha <= 0) return;
+  const {ctx} = st;
+  const ang = -1.05;
+  const k = tl % 2.4 / 2.4;
+  const out = Math.sin(Math.PI*k);                // goes up and comes back
+  const d = ring.r*(.35 + .55*out);
+  const x = ring.cx + Math.cos(ang)*d, y = ring.cy + Math.sin(ang)*d;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(x,y,0,x,y,34);
+  g.addColorStop(0,"rgba(255,253,235,1)");
+  g.addColorStop(.25,"rgba(255,191,82,.8)");
+  g.addColorStop(1,"rgba(255,83,33,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x,y,34,0,TAU); ctx.fill();
+  // Its trail
+  ctx.strokeStyle = "rgba(255,191,82,.55)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([2,9]);
+  ctx.beginPath();
+  ctx.moveTo(ring.cx + Math.cos(ang)*ring.r*.35, ring.cy + Math.sin(ang)*ring.r*.35);
+  ctx.lineTo(ring.cx + Math.cos(ang)*ring.r*.9, ring.cy + Math.sin(ang)*ring.r*.9);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------------- 2D scene: a giant star collapses ----------------
+function hash(n) { const s = Math.sin(n*127.1 + 311.7)*43758.5453; return s - Math.floor(s); }
+const STARS = Array.from({length: 420}, (_, i) => ({
+  x: hash(i), y: hash(i+1000), m: Math.pow(hash(i+2000), 3), c: hash(i+3000)
+}));
+function starfield(st, drift, alpha=1) {
+  const {ctx,W,H} = st;
+  const bg = ctx.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,H*.75);
+  bg.addColorStop(0,"#1a0d33");
+  bg.addColorStop(.55,"#0d0722");
+  bg.addColorStop(1,"#05030f");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+  // a faint nebula band
+  ctx.save();
+  ctx.globalAlpha = .35*alpha;
+  const nb = ctx.createLinearGradient(0,H*.2,W,H*.8);
+  nb.addColorStop(0,"rgba(56,101,252,0)");
+  nb.addColorStop(.45,"rgba(86,36,94,.55)");
+  nb.addColorStop(.6,"rgba(56,101,252,.35)");
+  nb.addColorStop(1,"rgba(56,101,252,0)");
+  ctx.fillStyle = nb;
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  for (const s of STARS) {
+    const x = ((s.x + drift*(.3+s.m)) % 1)*W, y = s.y*H;
+    const r = .7 + 2.6*s.m;
+    ctx.globalAlpha = (.35 + .65*s.m)*alpha;
+    ctx.fillStyle = s.c > .7 ? "#ffe2b0" : s.c > .35 ? "#cfe0ff" : "#ffffff";
+    ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function giantStar(st, cx, cy, R, heat, t) {
+  const {ctx} = st;
+  // Corona
+  const glow = ctx.createRadialGradient(cx,cy,R*.6,cx,cy,R*2.3);
+  glow.addColorStop(0,`rgba(255,${Math.round(120+90*heat)},60,.55)`);
+  glow.addColorStop(.4,`rgba(255,83,33,.18)`);
+  glow.addColorStop(1,"rgba(255,40,20,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(cx,cy,R*2.3,0,TAU); ctx.fill();
+  // Body with limb darkening
+  const body = ctx.createRadialGradient(cx-R*.18,cy-R*.2,0,cx,cy,R);
+  body.addColorStop(0, heat > .5 ? "#fffdeb" : "#ffe2a8");
+  body.addColorStop(.45,`rgb(255,${Math.round(150+60*heat)},${Math.round(60+40*heat)})`);
+  body.addColorStop(.85,"#e8481c");
+  body.addColorStop(1,"#a8200f");
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.fill();
+  // Boiling granulation, deterministic in t
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,R*.985,0,TAU); ctx.clip();
+  ctx.globalCompositeOperation = "soft-light";
+  for (let i=0;i<160;i++) {
+    const a = hash(i*3.1)*TAU, rr = Math.sqrt(hash(i*7.7))*R;
+    const wob = Math.sin(t*1.3 + i)*.04*R;
+    const gx = cx + Math.cos(a)*(rr+wob), gy = cy + Math.sin(a)*(rr-wob);
+    const gr = R*(.06+.09*hash(i*1.9));
+    const lum = .5+.5*Math.sin(t*2.1 + i*1.7);
+    const g = ctx.createRadialGradient(gx,gy,0,gx,gy,gr);
+    g.addColorStop(0,`rgba(255,255,220,${.55*lum})`);
+    g.addColorStop(1,"rgba(120,20,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(gx-gr,gy-gr,gr*2,gr*2);
+  }
+  ctx.restore();
+}
+function collapseScene(st, t) {
+  const {ctx,W,H,safe,isPortrait} = st;
+  const sc = S("collapse");
+  const e = t - sc.start;
+  const tCore = cueTime("collapse","core") + .1;   // collapse begins on "The core"
+  const tFuel = cueTime("collapse","fuel") - .3;
+  const k = t - tCore;                              // time since collapse
+  const cx = W*.5, cy = H*(isPortrait ? .47 : .5);
+  const base = Math.min(W,H)*(isPortrait ? .36 : .34);
+  starfield(st, e*.004);
+  // Fuel runs out: the star reddens and swells as fusion falters.
+  const falter = smoothstep(tFuel, tCore, t);
+  const breathe = 1 + .015*Math.sin(e*2.2) + .05*falter + .03*falter*Math.sin(e*13);
+  let R = base*breathe*(1 + .05*smoothstep(0, sc.end-sc.start, e));
+  const shrink = smoothstep(0, .55, k);
+  R = lerp(R, base*.012, Math.pow(shrink,.6));
+  if (k < .55) giantStar(st, cx, cy, Math.max(R, 2), 1 - falter*.8 + shrink, t);
+  // Flash and expanding shell of blown-off gas
+  if (k > 0) {
+    const fl = Math.exp(-Math.max(0,k-.45)*2.4) * smoothstep(.3,.5,k);
+    const shell = base*(.2 + 2.4*smoothstep(.45, 3.2, k));
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const ring = ctx.createRadialGradient(cx,cy,shell*.7,cx,cy,shell);
+    ring.addColorStop(0,"rgba(255,83,33,0)");
+    ring.addColorStop(.75,`rgba(255,140,60,${.45*Math.exp(-k*.5)})`);
+    ring.addColorStop(.92,`rgba(142,235,255,${.5*Math.exp(-k*.45)})`);
+    ring.addColorStop(1,"rgba(56,101,252,0)");
+    ctx.fillStyle = ring;
+    ctx.beginPath(); ctx.arc(cx,cy,shell,0,TAU); ctx.fill();
+    const fg = ctx.createRadialGradient(cx,cy,0,cx,cy,base*1.6);
+    fg.addColorStop(0,`rgba(255,253,235,${fl})`);
+    fg.addColorStop(.3,`rgba(255,191,82,${.6*fl})`);
+    fg.addColorStop(1,"rgba(255,83,33,0)");
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(cx,cy,base*1.6,0,TAU); ctx.fill();
+    ctx.restore();
+    // The remnant: a tiny, dense point that ends dark with a thin rim of light.
+    const dark = smoothstep(.9, 2.2, k);
+    const pr = 10 + 26*dark;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const rim = ctx.createRadialGradient(cx,cy,pr*.8,cx,cy,pr*2.4);
+    rim.addColorStop(0,`rgba(255,253,235,${.9})`);
+    rim.addColorStop(.25,`rgba(142,235,255,.5)`);
+    rim.addColorStop(1,"rgba(56,101,252,0)");
+    ctx.fillStyle = rim;
+    ctx.beginPath(); ctx.arc(cx,cy,pr*2.4,0,TAU); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = `rgba(9,5,25,${dark})`;
+    ctx.beginPath(); ctx.arc(cx,cy,pr*.95,0,TAU); ctx.fill();
+  }
+  // One phrase at a time.
+  const y = safe.top + (isPortrait ? 130 : 60);
+  const size = isPortrait ? 92 : 72;
+  const fade = (a,b) => smoothstep(a,a+.35,t)*(1-smoothstep(b-.3,b,t));
+  label(st, "A giant star", W*.5, y, "center", size, safe.w*.9, fade(sc.start+.2, tFuel+.2), "headline");
+  label(st, "Fuel runs out", W*.5, y, "center", size, safe.w*.9, fade(tFuel+.2, tCore+.1), "headline");
+  label(st, "Collapse!", W*.5, y, "center", size*1.1, safe.w*.9, fade(tCore+.1, tCore+1.6), "headline");
+  label(st, "A tiny, dense point", W*.5, y, "center", size, safe.w*.9, fade(tCore+1.6, sc.end+.2), "headline");
+}
+
+// ---------------- Overlays on the ray-traced shots ----------------
+function overlay(st,t,f) {
+  const {ctx,safe,W,H,isPortrait} = st;
+  if (f.shot===0) {
+    // Hook title
+    const a = smoothstep(.15,.6,t)*(1-smoothstep(f.dur-.5,f.dur-.1,f.elapsed));
+    const y = safe.top + (isPortrait ? 110 : 70);
+    const size = isPortrait ? 118 : 96;
+    ctx.save();
+    const shade = ctx.createLinearGradient(0,0,0,y+size*2.4);
+    shade.addColorStop(0,"rgba(5,2,19,.7)");
+    shade.addColorStop(1,"rgba(5,2,19,0)");
+    ctx.globalAlpha = a;
+    ctx.fillStyle = shade;
+    ctx.fillRect(0,0,W,y+size*2.4);
+    ctx.restore();
+    if (isPortrait) {
+      label(st,"How black", W*.5, y+20, "center", size, safe.w, a, "headline");
+      label(st,"holes work", W*.5, y+20+size*1.08, "center", size, safe.w, a, "headline");
+    } else {
+      label(st,"How black holes work", W*.5, y+20, "center", size, safe.w, a, "headline");
+    }
+  } else if (f.shot===4) {
+    const x = safe.left+31, y = safe.top+46;
+    ctx.save();
+    const shade = ctx.createRadialGradient(x+65,y,0,x+65,y,290);
+    shade.addColorStop(0,"rgba(10,1,12,.46)");
+    shade.addColorStop(1,"rgba(10,1,12,0)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0,0,x+360,y+290);
+    ctx.fillStyle = "#ff1015";
+    ctx.shadowColor = "#ff1600";
+    ctx.shadowBlur = 14+9*Math.sin(TAU*t);
+    ctx.beginPath();
+    ctx.arc(x,y,28,0,TAU);
+    ctx.fill();
+    ctx.restore();
+    label(st,"REC",x+43,y+3,"left",78,182,1,"recording");
+  } else if (f.shot===5) {
+    const tH = cueTime("horizon","event");
+    const {appear, alpha} = window01(f, tH);
+    const pulse = .5+.5*Math.sin(t*4);
+    const ring = horizonRing(st, f, alpha, pulse);
+    const tip = [ring.cx + Math.cos(-2.3)*ring.r, ring.cy + Math.sin(-2.3)*ring.r];
+    leader(st, tip[0], tip[1], "Event horizon", -1, true, appear, alpha, isPortrait ? 60 : 155);
+    const tEsc = cueTime("horizon","escape");
+    const tl = t - tEsc;
+    trappedLight(st, ring, tl, smoothstep(0,.3,tl)*(1-smoothstep(f.dur-.4,f.dur-.1,f.elapsed)));
+    const tNo = cueTime("horizon","nothing");
+    const a2 = smoothstep(tNo-.1, tNo+.3, t)*(1-smoothstep(f.dur-.4,f.dur-.1,f.elapsed));
+    label(st, "Light can't get out", W*.5, ring.cy + f.radius*Math.min(W,H) + (isPortrait ? 150 : 90),
+      "center", isPortrait ? 64 : 52, safe.w*.9, a2);
+  } else if (f.shot===2) {
+    const tSide = cueTime("disk","side");
+    const tHot = cueTime("disk","heats") - .2;
+    const a0 = smoothstep(tHot, tHot+.4, t)*(1-smoothstep(tSide-.4, tSide-.1, t));
+    label(st, "Hot, glowing gas", W*.5, safe.top + (isPortrait ? 150 : 62), "center",
+      isPortrait ? 64 : 52, safe.w*.9, a0);
+    diskAnnotation(st,f,"Moving away",-1,true,Math.PI+.395,tSide+.1);
+    diskAnnotation(st,f,"Toward us",1,false,-.412,tSide+.9);
+  } else if (f.shot===1) {
+    diskAnnotation(st,f,"Near side",-1,false,-2.17,f.scene.start+.4);
+    diskAnnotation(st,f,"Far side",1,true,isPortrait ? 1.04 : .67,cueTime("lensing","far"));
+  } else if (f.shot===3) {
+    const a = smoothstep(.12,.6,f.elapsed)*(1-smoothstep(f.dur-.4,f.dur-.1,f.elapsed));
+    label(st,"The shadow",W*f.x,H*f.y+f.radius*Math.min(W,H)*.62,"center",isPortrait?57:62,safe.w*.55,a);
+    const tH = cueTime("shadow","two");
+    const {appear, alpha} = window01(f, tH);
+    const ring = horizonRing(st, f, alpha*.9);
+    const tip = [ring.cx + Math.cos(-2.4)*ring.r, ring.cy + Math.sin(-2.4)*ring.r];
+    leader(st, tip[0], tip[1], "Horizon", -1, true, appear, alpha, isPortrait ? 60 : 155);
+  }
+}
+
+// Brief dip to black at each cut, and a fade out at the end.
+function dips(st,t) {
+  let a = 0;
+  for (const c of cuts.slice(1)) a = Math.max(a, 1 - Math.abs(t-c)/.16);
+  a = Math.max(a, smoothstep(DUR-.9, DUR-.1, t));
+  if (a <= 0) return;
+  st.ctx.fillStyle = `rgba(3,1,10,${clamp(a,0,1)})`;
+  st.ctx.fillRect(0,0,st.W,st.H);
+}
+
+stage.start((t,st)=>{
+  const f = framing(t,st.isPortrait);
+  if (f.shot === 6) collapseScene(st,t);
+  else { photograph(st,t,f); overlay(st,t,f); }
+  drawStyledCaptions(st, t, CAPTIONS, "kinetic_pop", { accent: "#FFBF52", size: st.isPortrait ? 56 : 40, y: st.isPortrait ? st.H - 300 : st.H - 80 });
+  dips(st,t);
+});
+</script>
+</body>
+</html>

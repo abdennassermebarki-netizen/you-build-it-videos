@@ -1,0 +1,13 @@
+[
+ {"scene":"hook",  "text":"You build an animal that can cross a desert for two weeks without a drink."},
+ {"scene":"legs",  "text":"So you give it long legs, to keep its body far from the burning sand. But now its feet sink. And the sand is hot enough to cook them."},
+ {"scene":"feet",  "text":"So you give it giant flat feet, like snowshoes, with thick leather pads. Now it floats over the sand."},
+ {"scene":"hump",  "text":"But now there's no food out here for days. So you pack fat into a big hump on its back. A lunchbox for the trip."},
+ {"scene":"storm", "text":"But now a sandstorm hits. Sand in the eyes. Sand up the nose. So you give it two rows of long eyelashes, and nostrils that slam shut."},
+ {"scene":"drink", "text":"But now, after two weeks, it's totally dried out. So it drinks a hundred litres of water in ten minutes. Almost a whole bathtub."},
+ {"scene":"ask",   "text":"So why doesn't its blood burst?"},
+ {"scene":"cells", "text":"Because its blood cells are shaped like ovals. They stretch like water balloons, instead of popping."},
+ {"scene":"built", "text":"You just built a camel.", "gap":0.35},
+ {"scene":"no",    "text":"No.", "gap":0.35},
+ {"scene":"god",   "text":"God did."}
+]

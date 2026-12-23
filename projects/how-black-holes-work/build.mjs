@@ -1,0 +1,14 @@
+import fs from "node:fs";
+const demo = fs.readFileSync("../../styles/blackhole-glsl/demo/index.html","utf8");
+let shared = demo.slice(demo.indexOf("const screenVertex"), demo.indexOf("// Shoot a ray back"));
+const rep = (a,b) => { if (!shared.includes(a)) throw new Error("missing: "+a); shared = shared.replace(a,b); };
+rep("uniform float radius, distanceRs, pitch, roll, yaw, time, glare;", "uniform float radius, distanceRs, pitch, roll, yaw, time, glare, diskGain;");
+rep("return vec4(color * emission * mix(1.67,.80,shift), edge*.94);", "return vec4(color * emission * mix(1.67,.80,shift) * diskGain, edge*.94*diskGain);");
+rep("light += mix(tint,vec3(1.),.78)*rim*(1.49+glare)*(.075+.925*foreground);", "light += mix(.16,1.,diskGain)*mix(tint,vec3(1.),.78)*rim*(1.49+glare)*(.075+.925*foreground);");
+rep("light += tint*(.095+.12*glare)*exp(-d*6.)*(.24+.76*foreground);", "light += mix(.2,1.,diskGain)*tint*(.095+.12*glare)*exp(-d*6.)*(.24+.76*foreground);");
+rep("yaw:{value:0}, time:{value:0}, glare:heat", "yaw:{value:0}, time:{value:0}, glare:heat, diskGain:{value:1}");
+rep("uniforms.yaw.value = f.yaw;", "uniforms.yaw.value = f.yaw;\n  uniforms.diskGain.value = f.diskGain ?? 1;");
+const tpl = fs.readFileSync("template.html","utf8");
+const tl = fs.readFileSync("timeline.json","utf8");
+fs.writeFileSync("index.html", tpl.replace("/*TIMELINE*/", tl.trim()).replace("/*SHARED*/", shared));
+console.log("ok");

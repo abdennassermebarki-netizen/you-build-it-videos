@@ -1,0 +1,9 @@
+[
+  {"scene":"hook",    "text":"A black hole is a place where gravity is so strong, not even light can escape."},
+  {"scene":"collapse","text":"It starts with a giant star. When its fuel runs out, nothing holds it up. The core collapses into a tiny, incredibly dense point."},
+  {"scene":"horizon", "text":"Around that point is a boundary called the event horizon. To escape from inside, you'd need to move faster than light. Nothing can."},
+  {"scene":"disk",    "text":"Gas falling in doesn't drop straight down. It swirls into a disk and heats up until it glows. The side spinning toward us looks brighter and bluer."},
+  {"scene":"lensing", "text":"Gravity bends light, too. Light from the far side of the disk curves up and over the top, so the disk seems to wrap around the hole."},
+  {"scene":"shadow",  "text":"In the middle is the shadow, about two and a half times wider than the horizon itself."},
+  {"scene":"fall",    "text":"Fall in, and the shadow swallows your whole sky."}
+]

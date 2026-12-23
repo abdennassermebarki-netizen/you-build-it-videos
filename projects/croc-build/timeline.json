@@ -1,0 +1,65 @@
+{
+ "duration": 47.4,
+ "scenes": [
+  {
+   "scene": "hook",
+   "start": 0.0,
+   "end": 3.16
+  },
+  {
+   "scene": "hide",
+   "start": 3.42,
+   "end": 7.38
+  },
+  {
+   "scene": "snorkel",
+   "start": 7.7,
+   "end": 11.22
+  },
+  {
+   "scene": "mouth",
+   "start": 11.68,
+   "end": 15.66
+  },
+  {
+   "scene": "flap",
+   "start": 15.96,
+   "end": 18.42
+  },
+  {
+   "scene": "bite",
+   "start": 18.82,
+   "end": 25.94
+  },
+  {
+   "scene": "ask",
+   "start": 26.46,
+   "end": 31.68
+  },
+  {
+   "scene": "heart",
+   "start": 32.26,
+   "end": 35.22
+  },
+  {
+   "scene": "teeth",
+   "start": 35.64,
+   "end": 41.38
+  },
+  {
+   "scene": "built",
+   "start": 41.88,
+   "end": 43.3
+  },
+  {
+   "scene": "no",
+   "start": 43.74,
+   "end": 44.1
+  },
+  {
+   "scene": "god",
+   "start": 44.68,
+   "end": 45.2
+  }
+ ]
+}

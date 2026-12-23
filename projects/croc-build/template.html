@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>You build an animal that can catch a zebra while it's drinking</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import * as W3 from "./common.js";
+import * as C from "./croc.js";
+const { THREE, hash, MURK } = W3;
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOut = u => 1 - Math.pow(1 - clamp(u), 3);
+const inOut = u => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const grow = u => { u = clamp(u); return 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); };
+
+// ---------------- Timeline ----------------
+const TL = /*TIMELINE*/;
+const WORDS0 = /*WORDS*/;
+const VO = .35;
+const DUR = TL.duration + VO;
+const lines = TL.scenes.map(s => ({ ...s, start: s.start + VO, end: s.end + VO }));
+const WORDS = WORDS0.map(w => ({ ...w, start: w.start + VO, end: w.end + VO }));
+const cuts = [0];
+for (let i = 1; i < lines.length; i++) cuts.push((lines[i - 1].end + lines[i].start) / 2);
+const SCENES = lines.map((l, i) => ({ kind: l.scene, start: cuts[i], end: cuts[i + 1] ?? DUR }));
+const sceneAt = t => SCENES[Math.max(0, SCENES.findLastIndex(s => s.start <= t))];
+const S = k => SCENES.find(s => s.kind === k);
+const clean = w => w.toLowerCase().replace(/[^a-z']/g, "");
+function cue(kind, word, nth = 0) {
+  const s = S(kind);
+  const hits = WORDS.filter(w => w.start >= s.start - .01 && w.start < s.end && clean(w.w) === word);
+  if (!hits[nth]) throw new Error(`word "${word}" not in ${kind}`);
+  return hits[nth].start;
+}
+const EMPH = new Set(["zebra","drinking","hide","underwater","see","breathe","eyes","nose","top","snorkel","mouth","river","throat","flap","slams","shut","strong","strongest","bite","crush","bone","wait","hour","heart","slow","few","beats","teeth","breaks","tooth","grow","fifty","crocodile","god"]);
+
+// ---------------- Assets ----------------
+const G = await C.loadGeos("./models/");
+const mats = C.crocMaterials(W3.makeMaterials());
+const stage = new ExplainerStage({
+  id: "croc-build", title: document.title, duration: DUR, fps: 30, bg: "#7fb8e4",
+  chapters: SCENES.map(s => ({ start: s.start, title: s.kind }))
+});
+const P = () => stage.isPortrait;
+const renderer = W3.makeRenderer(stage.W, stage.H);
+renderer.localClippingEnabled = true;
+stage.onResize((w, h) => renderer.setSize(w, h, false));
+
+const scene = new THREE.Scene();
+const AIRFOG = new THREE.Color(0xdde6e2), WATERFOG = new THREE.Color(0x3d5a36);
+scene.fog = new THREE.Fog(AIRFOG.clone(), 50, 320);
+const sav = W3.buildSavanna(W3.makeMaterials(), { grass: 1, trees: [] });
+const river = C.buildRiver(mats, sav, {
+  grass: 70000,
+  trees: [[11, -9, 1.0], [17, -15, 1.25], [-6, -38, 1.2], [8, -44, 1.4], [22, -40, 1.1], [-22, -42, 1.3], [34, -30, 1.2], [-38, -48, 1.1]]
+});
+scene.add(river.world);
+// layered blue mountains far away
+for (const [z, h, col, seed] of [[-260, 46, 0xa9b8c6, 1.3], [-200, 30, 0x95a7b2, 4.1]]) {
+  const N = 160, geo = new THREE.BufferGeometry(), v = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const x = -420 + i * 840 / N;
+    const y = h * (.45 + .3 * Math.sin(x * .013 + seed) + .18 * Math.sin(x * .037 + seed * 2) + .07 * Math.sin(x * .1 + seed * 3) + .05 * (hash(i + seed) - .5));
+    v.push(x, -5, z, x, Math.max(2, y), z);
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(idx);
+  scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, fog: false })));
+}
+const L = W3.makeLights(scene);
+const fill = new THREE.PointLight(0xfff0e0, 0, 8, 1.2); scene.add(fill);
+L.sun.intensity = 3.2; L.hemi.intensity = 1.2;
+const croc = C.buildCroc(G, mats); scene.add(croc.root);
+const zebra = C.buildZebra(G, mats); scene.add(zebra.root);
+const ZB = [C.bankX(0) + 1.55, 0, -.2];
+zebra.root.position.set(ZB[0], C.terrainH(ZB[0], ZB[2]), ZB[2]); zebra.root.rotation.y = Math.PI;
+// a bone to crush
+const boneProp = new THREE.Mesh(G.longBone, mats.bone); boneProp.castShadow = true; scene.add(boneProp);
+const shards = [];
+for (let i = 0; i < 18; i++) {
+  const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.008 + hash(i) * .01, 0), mats.bone);
+  s.userData = { d: new THREE.Vector3(hash(i * 3) - .5, hash(i * 5) * .8, hash(i * 7) - .5).normalize(), sp: 1 + hash(i * 11) * 1.5 };
+  scene.add(s); shards.push(s);
+}
+const cam = new THREE.PerspectiveCamera(40, stage.W / stage.H, .02, 1200);
+const fovFor = (p, l) => { cam.fov = P() ? p : l; cam.aspect = stage.W / stage.H; cam.updateProjectionMatrix(); };
+function orbit(target, yaw, pitch, dist) {
+  cam.position.set(target[0] + Math.sin(yaw) * Math.cos(pitch) * dist, target[1] + Math.sin(pitch) * dist, target[2] + Math.cos(yaw) * Math.cos(pitch) * dist);
+  cam.lookAt(...target);
+}
+
+// ---------------- 2D helpers ----------------
+const FONT = 'Inter, "Liberation Sans", Arial, sans-serif';
+function outlined(text, x, y, size, o = {}) {
+  stage.drawText(text, x, y, {
+    size, weight: 900, family: FONT, color: o.color ?? "#FFFFFF", align: o.align ?? "center", baseline: "middle",
+    alpha: o.alpha ?? 1, maxWidth: o.maxWidth ?? stage.safe.w, strokeColor: "#000000", strokeWidth: Math.max(9, size * .2),
+    shadowBlur: 10, shadowColor: "rgba(0,0,0,.4)", role: o.role ?? "headline", decorative: o.decorative ?? false
+  });
+}
+const win = (t, a, b, fi = .18, fo = .18) => ss(a, a + fi, t) * (1 - ss(b - fo, b, t));
+const popScale = (t, a) => { const u = clamp((t - a) / .18); return u <= 0 ? 0 : 1 + .22 * Math.sin(u * Math.PI) * (1 - u); };
+// small label near the top, like "6 TONS" in the references
+function tag(t, a, b, l1, l2 = null, o = {}) {
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const k = popScale(t, a) || 1, size = (o.size ?? (P() ? 92 : 76)) * k;
+  const y = o.y ?? (P() ? stage.safe.top + 90 : stage.safe.top + 60);
+  outlined(l1, stage.W / 2, y, size, { alpha: al, color: o.c1 ?? "#FFFFFF" });
+  if (l2) outlined(l2, stage.W / 2, y + size * 1.05, size * .62, { alpha: al, color: o.c2 ?? "#FFD23F" });
+}
+const CHUNKS = [];
+for (let i = 0; i < WORDS.length; i++) {
+  const w = WORDS[i], n = WORDS[i + 1];
+  const short = clean(w.w).length <= 3 && !/[.,?!]$/.test(w.w);
+  if (n && short && n.scene === w.scene && !EMPH.has(clean(w.w))) { CHUNKS.push([w, n]); i++; } else CHUNKS.push([w]);
+}
+const tNO = cue("no", "no"), tGOD = cue("god", "god");
+function caption(t) {
+  if (t >= tNO - .02) return;
+  const i = CHUNKS.findLastIndex(c => c[0].start <= t);
+  if (i < 0) return;
+  const c = CHUNKS[i], next = CHUNKS[i + 1];
+  const end = Math.min(next ? next[0].start : c.at(-1).end + .5, c.at(-1).end + .4);
+  if (t > end) return;
+  const words = c.map(w => w.w.replace(/[^A-Za-z0-9'?]/g, "").toUpperCase());
+  const k = 1 + .14 * Math.sin(clamp((t - c[0].start) / .13) * Math.PI);
+  const size = (P() ? 88 : 72) * k, y = P() ? stage.H * .74 : stage.H * .85;
+  // key word in yellow, the rest white
+  const ctx = stage.ctx; ctx.save(); ctx.font = `900 ${size}px ${FONT}`;
+  const widths = words.map(w => ctx.measureText(w + " ").width); ctx.restore();
+  let x = stage.W / 2 - widths.reduce((a, b) => a + b, 0) / 2 + size * .13;
+  words.forEach((w, j) => { outlined(w, x, y, size, { align: "left", color: EMPH.has(clean(c[j].w)) ? "#FFD23F" : "#FFFFFF", role: "caption" }); x += widths[j]; });
+}
+function project(v) { const p = v.clone().project(cam); return [(p.x * .5 + .5) * stage.W, (-p.y * .5 + .5) * stage.H, p.z]; }
+const pxPerM = (v) => stage.H / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.position.distanceTo(v));
+function ring(ctx, v, age, maxR = .5, col = "235,250,255") {
+  if (age < 0 || age > 1.4) return;
+  const [x, y, z] = project(v); if (z > 1) return;
+  const R = pxPerM(v) * maxR * easeOut(age / 1.4);
+  ctx.save(); ctx.strokeStyle = `rgba(${col},${.8 * (1 - age / 1.4)})`; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(x, y, R, R * .28, 0, 0, TAU); ctx.stroke(); ctx.restore();
+}
+function bubbles(ctx, v, t, amt, spread = .15, n = 10) {
+  if (amt <= 0) return;
+  const k = pxPerM(v);
+  for (let i = 0; i < n; i++) {
+    const life = (t * (.6 + hash(i) * .5) + hash(i * 3)) % 1;
+    const p = v.clone().add(new THREE.Vector3((hash(i * 5) - .5) * spread + Math.sin(life * 9 + i) * .02, life * .7, (hash(i * 7) - .5) * spread));
+    if (p.y > -.01) continue;
+    const [x, y, z] = project(p); if (z > 1) continue;
+    const r = k * (.008 + .012 * hash(i * 9)) * (1 + life);
+    ctx.save(); ctx.globalAlpha = amt * (1 - life * .6);
+    ctx.strokeStyle = "rgba(230,250,255,.9)"; ctx.lineWidth = Math.max(1.5, r * .25); ctx.fillStyle = "rgba(230,250,255,.25)";
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+}
+function splashDrops(ctx, v, age, amt = 1) {
+  if (age < 0 || age > .9) return;
+  const k = pxPerM(v);
+  for (let i = 0; i < 26; i++) {
+    const a = hash(i * 3.1) * TAU, sp = .6 + hash(i * 7.3) * 1.4;
+    const p = v.clone().add(new THREE.Vector3(Math.cos(a) * sp * age * .7, (2.2 * sp * age - 4.9 * age * age), Math.sin(a) * sp * age * .4));
+    if (p.y < v.y - .05) continue;
+    const [x, y, z] = project(p); if (z > 1) continue;
+    ctx.fillStyle = `rgba(235,248,255,${.85 * amt * (1 - age / .9)})`;
+    ctx.beginPath(); ctx.arc(x, y, k * (.012 + .012 * hash(i)), 0, TAU); ctx.fill();
+  }
+}
+// water rushing into the open mouth
+function inflow(ctx, pts, t, amt, spread = 40) {
+  if (amt <= 0) return;
+  const P2 = pts.map(project); if (P2.some(p => p[2] > 1)) return;
+  const seg = []; let tot = 0;
+  for (let i = 1; i < P2.length; i++) { const l = Math.hypot(P2[i][0] - P2[i - 1][0], P2[i][1] - P2[i - 1][1]); seg.push(l); tot += l; }
+  const at = (s) => { let d = s * tot; for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const u = Math.min(1, d / seg[i]); return [lerp(P2[i][0], P2[i + 1][0], u), lerp(P2[i][1], P2[i + 1][1], u)]; } d -= seg[i]; } };
+  ctx.save(); ctx.lineCap = "round";
+  for (let i = 0; i < 30; i++) {
+    const u = (t * 1.1 + hash(i * 3)) % 1, off = (hash(i * 7) - .5) * spread * (1 - u * .6), len = .09;
+    const [x0, y0] = at(u), [x1, y1] = at(Math.min(1, u + len));
+    ctx.strokeStyle = `rgba(190,235,255,${.8 * amt * Math.sin(Math.min(1, u * 1.4) * Math.PI * .5) * (1 - u * .3)})`; ctx.lineWidth = 6 + 6 * hash(i);
+    ctx.beginPath(); ctx.moveTo(x0, y0 + off); ctx.lineTo(x1, y1 + off * .9); ctx.stroke();
+  }
+  ctx.restore();
+}
+// side cutaway through the head: everything nearer than the croc's midline is cut away
+function headCut(r) { const c = W_(croc.head, .38, -.03, 0); mats.HOLE.uHoleC.value.set(c.x, c.y, croc.root.position.z + .004); mats.HOLE.uHoleR.value = r; return c; }
+function sideCam(c, d, dx = 0, dy = 0) { cam.position.set(c.x + dx, c.y + dy + d * .08, croc.root.position.z + d); cam.lookAt(c.x + dx, c.y + dy, croc.root.position.z); }
+// round inset with a ring, like the references
+function insetCircle(ctx, x, y, r, al, draw) {
+  if (al <= 0) return;
+  ctx.save(); ctx.globalAlpha = al;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.save(); ctx.clip(); draw(); ctx.restore();
+  ctx.lineWidth = 12; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+function stopwatch(ctx, x, y, r, frac, al) {
+  if (al <= 0) return;
+  ctx.save(); ctx.globalAlpha = al; ctx.lineWidth = r * .14; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#FFD23F"; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * .82, -Math.PI / 2, -Math.PI / 2 + frac * TAU); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = r * .1; ctx.beginPath(); ctx.moveTo(x, y); const a = -Math.PI / 2 + frac * TAU * 12; ctx.lineTo(x + Math.cos(a) * r * .75, y + Math.sin(a) * r * .75); ctx.stroke();
+  ctx.fillStyle = "#000"; ctx.fillRect(x - r * .18, y - r * 1.35, r * .36, r * .22);
+  ctx.restore();
+}
+
+// ---------------- Frame ----------------
+function frame(st, t, o = {}) {
+  const under = cam.position.y < 0;
+  MURK.uMurkOn.value = under ? .3 : 1;
+  mats.water.userData.uT && (mats.water.userData.uT.value = t);
+  waterT.value = t;
+  river.time.value = t;
+  if (under) {
+    scene.fog.color.copy(WATERFOG); scene.fog.near = .5; scene.fog.far = 9;
+    const g = st.ctx.createLinearGradient(0, 0, 0, st.H);
+    g.addColorStop(0, "#9fbf8a"); g.addColorStop(.35, "#557a48"); g.addColorStop(1, "#24361f");
+    st.ctx.fillStyle = g; st.ctx.fillRect(0, 0, st.W, st.H);
+  } else {
+    scene.fog.color.copy(AIRFOG); scene.fog.near = 50; scene.fog.far = 320;
+    W3.paintSky(st.ctx, st.W, st.H, t, st.H * (o.horizon ?? .5), { sunX: .78, sunY: .05 });
+  }
+  L.aim(croc.root.position.x + .5, 0, croc.root.position.z);
+  fill.position.copy(cam.position).add(new THREE.Vector3(0, .3, 0)); fill.intensity = o.fill ?? 0;
+  renderer.render(scene, cam);
+  st.ctx.drawImage(renderer.domElement, 0, 0, st.W, st.H);
+  if (under) {        // shafts of light from the surface
+    const ctx = st.ctx; ctx.save(); ctx.globalCompositeOperation = "screen";
+    for (let i = 0; i < 8; i++) {
+      const x0 = st.W * (hash(i * 3.1) * 1.2 - .1) + Math.sin(t * .5 + i) * 30, w = st.W * (.03 + .04 * hash(i));
+      const gr = ctx.createLinearGradient(0, 0, 0, st.H * .9);
+      gr.addColorStop(0, "rgba(230,255,210,.2)"); gr.addColorStop(1, "rgba(230,255,210,0)");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + w, 0); ctx.lineTo(x0 + w * 3 + st.W * .08, st.H * .9); ctx.lineTo(x0 + st.W * .08, st.H * .9); ctx.fill();
+    }
+    ctx.restore();
+  } else W3.paintRays(st.ctx, st.W, st.H, t, { sunX: .78, sunY: .05, strength: .8 });
+}
+const waterT = { value: 0 };
+{ const prev = mats.water.onBeforeCompile; mats.water.onBeforeCompile = (sh) => { prev(sh); sh.uniforms.uT = waterT; }; }
+
+const BASE = { swim: null, tuck: 1, jaw: 0, eyesTop: 0, noseTop: 0, flap: 0, bite: 0, beat: 0, tooth: 0, skin: 9, sway: .2, headUp: 0 };
+const CX = -1.3;        // where the croc waits, facing the zebra
+function zebraDrink(t, o = {}) { zebra.pose(t, { drink: 1, ...o }); }
+function hidePlates(v) { boneProp.visible = v; }
+hidePlates(false);
+// world points on the croc
+const W_ = (obj, x, y, z) => croc.world(obj, x, y, z);
+
+// ---------------- Scenes ----------------
+function sHook(st, t, sc) {
+  const e = t - sc.start;
+  croc.root.position.set(CX - .6 + e * .15, -.1, .4); croc.root.rotation.y = 0;
+  croc.pose(t, { ...BASE, sway: .35, swim: t * .55 });
+  zebraDrink(t);
+  fovFor(42, 32);
+  const hc = W_(croc.head, .2, 0, 0);
+  orbit([lerp(hc.x + .8, hc.x + 1.6, inOut(e / 3.4)), .35, .3], lerp(-1.0, -1.2, e / 3.4), lerp(.1, .06, e / 3.4), lerp(4.4, 4.0, inOut(e / 3.4)));
+  frame(st, t);
+  const mz = W_(zebra.head, .47, -.2, 0); mz.y = .02;
+  for (let k = 0; k < 3; k++) ring(st.ctx, mz, ((t * .9 + k / 3) % 1) * 1.4, .25);
+}
+function sHide(st, t, sc) {
+  const tHide = cue("hide", "hide"), tSee = cue("hide", "see"), tBreathe = cue("hide", "breathe");
+  const sink = inOut((t - tHide) / .8);
+  croc.root.position.set(CX - .2, lerp(-.12, -.62, sink), .4);
+  const struggle = ss(tBreathe - .3, tBreathe + .2, t);
+  croc.pose(t, { ...BASE, sway: .2 + .25 * struggle, swim: t * (.5 + 1.2 * struggle), headUp: .1 * struggle * Math.sin(t * 9) });
+  zebraDrink(t);
+  fovFor(42, 32);
+  const e = t - sc.start;
+  if (t < tSee - .3) orbit([CX + .4, lerp(.2, -.1, sink), .4], .45, lerp(.08, .02, sink), lerp(6.5, 5.5, e / 2));
+  else { const k = (t - tSee) / 2; orbit([CX + .9, -.42, .4], lerp(.5, .7, k), .05, lerp(2.6, 2.2, k)); }
+  frame(st, t);
+  const sv = new THREE.Vector3(CX - .2 + .3, .0, .4);
+  splashDrops(st.ctx, sv, t - tHide - .1);
+  ring(st.ctx, sv, t - tHide, 1.2);
+  // can't see: the view smears; can't breathe: bubbles escape
+  if (t > tSee - .2) { const a = win(t, tSee - .2, tBreathe - .1) * .5; st.ctx.fillStyle = `rgba(40,58,34,${a})`; st.ctx.fillRect(0, 0, st.W, st.H); }
+  bubbles(st.ctx, W_(croc.head, .84, .06, 0), t, ss(tBreathe - .3, tBreathe, t), .08, 14);
+  tag(t, tSee - .1, tBreathe - .1, "CAN'T SEE");
+  tag(t, tBreathe - .1, sc.end + .1, "CAN'T BREATHE", null, { c1: "#FF5A4A" });
+}
+function sSnorkel(st, t, sc) {
+  const tEyes = cue("snorkel", "eyes"), tNose = cue("snorkel", "nose"), tTop = cue("snorkel", "top"), tSnork = cue("snorkel", "snorkel");
+  const eyesTop = grow((t - tEyes) / .6), noseTop = grow((t - tNose) / .6);
+  const rise = inOut((t - tTop) / .6);
+  croc.root.position.set(CX - .2, lerp(-.62, -.36, rise), .4);
+  croc.pose(t, { ...BASE, eyesTop, noseTop, sway: .15, swim: t * .4 });
+  zebraDrink(t);
+  fovFor(42, 32);
+  const hc = W_(croc.head, .45, .08, 0);
+  if (t < tSnork - .2) { const k = (t - sc.start) / (tSnork - sc.start); orbit([hc.x - .02, hc.y, hc.z], lerp(.7, .45, k), lerp(.5, .55, k), lerp(1.6, 1.4, k)); }
+  else { const k = (t - tSnork) / 1.4; orbit([hc.x + .3, .05, hc.z], lerp(.4, .25, k), .03, lerp(3.5, 4.4, k)); }
+  frame(st, t);
+  if (rise > .5) for (const v of [W_(croc.head, .84, .09, 0), W_(croc.head, .14, .14, .08), W_(croc.head, .14, .14, -.08)]) { v.y = .01; for (let k = 0; k < 2; k++) ring(st.ctx, v, ((t - tTop) * .8 + k * .5) % 1.4, .18); }
+  tag(t, tEyes, tSnork - .1, "EYES + NOSE", "ON TOP");
+  tag(t, tSnork - .1, sc.end + .1, "LIKE A SNORKEL");
+}
+function sMouth(st, t, sc) {
+  const tOpen = cue("mouth", "opens"), tRiver = cue("mouth", "river");
+  const open = inOut((t - tOpen) / .45);
+  croc.root.position.set(CX - .2, -.38, .4);
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, jaw: open, sway: 0, swim: 0 });
+  zebraDrink(t);
+  fovFor(42, 32);
+  const k = (t - sc.start) / 4.2;
+  const hc = headCut(.55 * ss(sc.start, sc.start + .5, t));
+  sideCam(hc, lerp(2.5, 2.2, inOut(k)), 0, .02);
+  frame(st, t, { fill: 5 });
+  const flow = ss(tRiver - .2, tRiver + .3, t);
+  inflow(st.ctx, [W_(croc.head, 1.3, -.08, 0), W_(croc.head, .6, -.09, 0), W_(croc.head, .12, -.06, 0), W_(croc.head, -.55, -.06, 0)], t, flow);
+  tag(t, tRiver - .1, sc.end + .1, "WATER RUSHES IN", null, { c1: "#7fd3ff" });
+}
+function sFlap(st, t, sc) {
+  const tFlap = cue("flap", "flap"), tSlam = cue("flap", "slams");
+  const appear = grow((t - tFlap) / .5), shut = easeOut((t - tSlam) / .12);
+  croc.root.position.set(CX - .2, -.38, .4);
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, jaw: 1, flap: shut, sway: 0, swim: 0 });
+  zebraDrink(t);
+  fovFor(42, 32);
+  // look into the open mouth from the front, slightly to the side
+  const k = (t - sc.start) / 2.8;
+  const hc = headCut(.55);
+  sideCam(hc, lerp(1.7, 1.4, inOut(k)), -.18, 0);
+  frame(st, t, { fill: 5 });
+  inflow(st.ctx, [W_(croc.head, 1.3, -.08, 0), W_(croc.head, .6, -.09, 0), W_(croc.head, .12, -.06, 0), W_(croc.head, -.55, -.06, 0)], t, 1 - shut);
+  inflow(st.ctx, [W_(croc.head, 1.3, -.08, 0), W_(croc.head, .6, -.09, 0), W_(croc.head, .16, -.06, 0)], t, shut * (1 - ss(tSlam + .6, tSlam + 1.2, t)));
+  { const [x, y, z] = project(W_(croc.head, .1, -.06, 0)); const al = win(t, tFlap - .1, tSlam + .8); if (z < 1 && al > 0) { const ctx = st.ctx; ctx.save(); ctx.globalAlpha = al; ctx.lineWidth = 8; ctx.strokeStyle = "#FFD23F"; ctx.beginPath(); ctx.arc(x, y, pxPerM(hc) * .19 * (1 + .05 * Math.sin(t * 8)), 0, TAU); ctx.stroke(); ctx.restore(); } }
+  tag(t, tFlap, tSlam - .05, "THROAT FLAP");
+  tag(t, tSlam - .05, sc.end + .1, "SEALED", null, { c1: "#FFD23F" });
+}
+function sBite(st, t, sc) {
+  const tStrong = cue("bite", "strong"), tStrongest = cue("bite", "strongest"), tBite = cue("bite", "bite"), tCrush = cue("bite", "crush"), tBone = cue("bite", "bone");
+  const kick = ss(tStrong - .6, tStrong - .3, t) * (1 - ss(tStrongest - .3, tStrongest, t));
+  const swell = grow((t - tStrongest) / .8);
+  // jaws: open, snap shut on "bite", open for the bone, crush it
+  let jaw = 1;
+  if (t > tBite - .05) jaw = 1 - easeOut((t - tBite + .05) / .1);
+  if (t > tBite + .5) jaw = inOut((t - tBite - .5) / .4) * .55;
+  if (t > tCrush - .1) jaw = .55 * (1 - easeOut((t - tCrush + .1) / .12));
+  const bodyOut = t < tStrongest - .3;
+  croc.root.position.set(bodyOut ? CX + 3.2 : CX - .2, bodyOut ? -.2 : -.1, .4);
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, jaw, flap: 1, bite: swell, headUp: bodyOut ? .25 : 0, sway: .15, swim: t * .5 });
+  zebra.pose(t, { drink: 0, alarm: 1, kick });
+  zebra.root.position.x = ZB[0] + (bodyOut ? .2 * kick : 0);
+  fovFor(42, 32);
+  if (bodyOut) { const k = (t - sc.start) / 1.6; orbit([ZB[0] - 1.2, .8, 0], lerp(-.7, -.8, k), .08, lerp(6.0, 5.4, k)); }
+  else if (t < tCrush - .5) { const hc = W_(croc.head, .05, .05, 0), k = (t - tStrongest) / 2.5; orbit([hc.x, hc.y, hc.z], lerp(.25, .45, k), lerp(.15, .08, k), lerp(1.6, 1.4, k)); }
+  else { const hc = W_(croc.head, .55, -.02, 0), k = (t - tCrush) / 1.5; orbit([hc.x, hc.y, hc.z], lerp(.6, .45, k), .1, lerp(1.25, 1.4, k)); }
+  // the bone sits between the teeth, then shatters
+  const bv = t > tBite + .6 && t < tCrush + .08;
+  boneProp.visible = bv;
+  if (bv) { const p = W_(croc.head, .55, -.05, 0); boneProp.position.copy(p).add(new THREE.Vector3(0, .1, 0)); boneProp.rotation.set(Math.PI / 2, 0, 0); boneProp.scale.set(.5, .4, .5); boneProp.position.z -= .2; }
+  for (const s of shards) {
+    const a = t - tCrush - .02; s.visible = a > 0 && a < 1;
+    if (s.visible) { const p = W_(croc.head, .55, .02, 0); s.position.copy(p).addScaledVector(s.userData.d, a * s.userData.sp).add(new THREE.Vector3(0, -2.5 * a * a, 0)); s.rotation.set(a * 6, a * 4, 0); }
+  }
+  frame(st, t);
+  if (bodyOut) tag(t, tStrong - .3, tStrongest - .2, "ZEBRA: 300 KG", "KICKS HARD");
+  tag(t, tStrongest - .1, tCrush - .2, "STRONGEST BITE", "OF ANY ANIMAL");
+  tag(t, tCrush - .2, sc.end + .1, "CRUSHES BONE");
+}
+function sAsk(st, t, sc) {
+  const tWait = cue("ask", "wait"), tHow = cue("ask", "how");
+  croc.root.position.set(CX - .2, -1.05, .4);
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, sway: .05, swim: t * .2 });
+  zebraDrink(t);
+  fovFor(42, 32);
+  const e = t - sc.start;
+  orbit([CX + .2, -.85, .4], lerp(.2, .45, e / 5.5), lerp(.04, .1, e / 5.5), lerp(4.2, 3.2, inOut(e / 5.5)));
+  frame(st, t);
+  bubbles(st.ctx, W_(croc.head, .84, .1, 0), t, .5, .05, 4);
+  const sw = P() ? 100 : 80;
+  stopwatch(st.ctx, stage.W / 2, P() ? stage.safe.top + 330 : stage.safe.top + 250, sw, clamp((t - tWait) / 4.5), win(t, tWait - .1, tHow + .2));
+  tag(t, tWait - .1, tHow - .1, "WAITING...");
+  tag(t, tHow - .1, sc.end + .2, "HOW DOES IT HOLD", null, { size: P() ? 86 : 70 });
+  if (t > tHow - .1) outlined("ITS BREATH FOR AN HOUR?", stage.W / 2, (P() ? stage.safe.top + 90 : stage.safe.top + 60) + (P() ? 96 : 78), P() ? 72 : 60, { alpha: win(t, tHow - .1, sc.end + .2), color: "#FFD23F" });
+}
+// heart beat times: slowing from fast to a few beats a minute (sped up)
+const HB = [];
+{ const s = S("heart"); let tt = s.start - .1, gap = .42; while (tt < S("teeth").start + .3) { HB.push(tt); tt += gap; gap = Math.min(1.7, gap * 1.32); } }
+function beatAt(t) { let b = 0; for (const h of HB) { const a = t - h; if (a >= 0 && a < .5) b = Math.max(b, Math.exp(-a * 9) * Math.min(1, a * 40)); } return b; }
+function sHeart(st, t, sc) {
+  const tSlow = cue("heart", "slow"), tFew = cue("heart", "few");
+  croc.root.position.set(CX - .2, -.55, .4);
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, sway: 0, swim: 0, beat: beatAt(t) });
+  // cut a round window into the side over the heart
+  const hw = W_(croc.heartG, 0, 0, 0);
+  mats.HOLE.uHoleC.value.copy(hw).add(new THREE.Vector3(0, .02, .02));
+  croc.lungs.forEach(l => l.visible = false);
+  mats.HOLE.uHoleR.value = .3 * ss(sc.start, sc.start + .5, t);
+  fovFor(42, 32);
+  const k = (t - sc.start) / 3.4;
+  orbit([hw.x, hw.y + .02, hw.z], lerp(.12, .04, k), lerp(.1, .05, k), lerp(1.25, 1.0, k));
+  frame(st, t, { fill: 6 });
+  // a beat counter that slows
+  const bpm = Math.round(lerp(40, 3, ss(tSlow, tFew + .6, t)));
+  tag(t, tSlow - .1, sc.end + .1, `${bpm} BEATS`, "A MINUTE", { c1: "#FF5A4A" });
+}
+function sTeeth(st, t, sc) {
+  const tBreaks = cue("teeth", "breaks"), tGrow = cue("teeth", "grow"), tFifty = cue("teeth", "fifty");
+  mats.HOLE.uHoleR.value = 0;
+  croc.root.position.set(CX - .2, -.05, .4);
+  // the tooth breaks, then grows back; after "fifty" it cycles quickly
+  let tooth = 0;
+  if (t > tBreaks) tooth = clamp((t - tBreaks) / .7);
+  if (t > tGrow - .1) tooth = 1 + clamp((t - tGrow + .1) / .6);
+  if (t > tFifty - .1) tooth = 2 + ((t - tFifty + .1) / .45);
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, jaw: .7, flap: 1, sway: .05, swim: t * .2, tooth: tooth >= 2 ? (tooth % 2) : tooth });
+  zebra.pose(t, { drink: 0, alarm: 1 });
+  fovFor(42, 32);
+  const tc = W_(croc.head, .5, -.06, .06), k = (t - sc.start) / 5.6;
+  orbit([tc.x, tc.y, tc.z], lerp(.9, .75, k), lerp(.18, .12, k), lerp(1.1, .9, k));
+  frame(st, t);
+  { const [x, y, z] = project(W_(croc.head, .55, -.055, .088)); if (z < 1) { const ctx = st.ctx, r = pxPerM(tc) * .07, al = win(t, tBreaks - .4, sc.end);
+    ctx.save(); ctx.globalAlpha = al; ctx.lineWidth = 8; ctx.strokeStyle = "#FFD23F"; ctx.beginPath(); ctx.arc(x, y, r * (1 + .06 * Math.sin(t * 8)), 0, TAU); ctx.stroke(); ctx.restore(); } }
+  if (t > tFifty - .1) {
+    const n = Math.min(50, 1 + Math.floor((t - tFifty + .1) / .45) * 6);
+    tag(t, tFifty - .1, sc.end + .1, `×${n}`, "NEW TEETH", { c1: "#FFD23F", c2: "#FFFFFF" });
+  } else tag(t, tGrow - .1, tFifty - .1, "GROWS BACK");
+}
+function sEnd(st, t, sc) {
+  const tBuilt = cue("built", "built");
+  const e = t - S("built").start;
+  const sweep = lerp(2.0, -2.8, inOut((t - tBuilt + .3) / 1.6));
+  croc.root.position.set(C.bankX(.4) - .05, -.05, .4); croc.root.rotation.y = 0;
+  croc.pose(t, { ...BASE, eyesTop: 1, noseTop: 1, flap: 1, tuck: .15, sway: .12, swim: t * .3, skin: sweep, jaw: .12 + .05 * Math.sin(t) });
+  zebra.root.visible = false;
+  fovFor(42, 32);
+  orbit([croc.root.position.x + .35, .3, .4], lerp(.5, .65, e / 5), lerp(.22, .16, e / 5), lerp(4.6, 4.0, e / 5));
+  frame(st, t);
+  if (sweep < 1.95 && sweep > -2.75) for (let k = 0; k < 10; k++) {
+    const v = new THREE.Vector3(croc.root.position.x + sweep, .05 + k * .05, .4 + (hash(k * 3) - .5) * .6);
+    const [x, y, z] = project(v); if (z > 1) continue;
+    const r = 22 + 16 * hash(k + t), g = st.ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255,246,214,.7)"); g.addColorStop(1, "rgba(255,246,214,0)");
+    st.ctx.fillStyle = g; st.ctx.beginPath(); st.ctx.arc(x, y, r, 0, TAU); st.ctx.fill();
+  }
+  const y = P() ? stage.H * .74 : stage.H * .84;
+  if (t > tNO - .02 && t < tGOD - .05) outlined("NO.", stage.W / 2, y, (P() ? 140 : 110) * (popScale(t, tNO) || 1), { role: "caption" });
+  if (t > tGOD - .02) outlined("GOD DID.", stage.W / 2, y, (P() ? 140 : 110) * (popScale(t, tGOD) || 1), { color: "#FFD23F", role: "caption" });
+}
+const DRAW = { hook: sHook, hide: sHide, snorkel: sSnorkel, mouth: sMouth, flap: sFlap, bite: sBite, ask: sAsk, heart: sHeart, teeth: sTeeth, built: sEnd, no: sEnd, god: sEnd };
+
+// ---------------- Sound: every named thing makes its own sound ----------------
+const ev = (t, sfx, gain = 1) => ({ t, sfx, gain });
+const events = [];
+// zebra lapping water while it drinks
+for (let tt = .3; tt < S("bite").start + 1.2; tt += .62) if (tt < cue("bite", "strong") - .8) events.push(ev(tt, "lap", .55));
+events.push(
+  ev(cue("hide", "hide"), "splash_big", 1),
+  ev(cue("hide", "underwater") + .2, "submerge", .8),
+  ev(cue("hide", "see"), "murk", .6),
+  ev(cue("hide", "breathe") - .15, "bubbles_escape", 1),
+  ev(cue("snorkel", "eyes"), "squelch_slide", .9),
+  ev(cue("snorkel", "nose"), "squelch_slide", .8),
+  ev(cue("snorkel", "top") + .35, "surface_pop", .8),
+  ev(cue("snorkel", "snorkel") - .1, "snorkel_breath", 1),
+  ev(cue("mouth", "opens"), "jaw_creak", .9),
+  ev(cue("mouth", "river") - .1, "water_gush", 1),
+  ev(cue("mouth", "throat"), "gulp_big", .8),
+  ev(cue("flap", "flap"), "flesh_flap", .8),
+  ev(cue("flap", "slams") + .02, "door_slam", 1),
+  ev(cue("bite", "zebra"), "zebra_snort", .9),
+  ev(cue("bite", "strong") - .45, "hoof_kick", 1),
+  ev(cue("bite", "strong") - .2, "hoof_kick", .8),
+  ev(cue("bite", "strongest"), "muscle_grow", 1),
+  ev(cue("bite", "bite") + .02, "jaw_snap", 1),
+  ev(cue("bite", "crush") + .02, "bone_crunch", 1),
+  ev(cue("ask", "breath") - .1, "bubble_single", .7)
+);
+{ const a = cue("ask", "wait"), b = cue("ask", "how") + .2; for (let tt = a; tt < b; tt += .5) events.push(ev(tt, "tick", .55)); }
+for (const h of HB) if (h > S("heart").start - .2 && h < S("teeth").start + .2) { events.push(ev(h, "lub", 1)); events.push(ev(h + .16, "dub", .8)); }
+events.push(
+  ev(cue("teeth", "breaks") + .02, "tooth_crack", 1),
+  ev(cue("teeth", "breaks") + .45, "tooth_tink", .8),
+  ev(cue("teeth", "grow") - .05, "tooth_grow", .9)
+);
+for (let k = 0; k < 4; k++) events.push(ev(cue("teeth", "fifty") - .05 + k * .45, "tooth_pop", .75));
+events.push(
+  ev(cue("built", "built") - .3, "scale_rustle", 1),
+  ev(cue("built", "crocodile") + .3, "croc_hiss", .7),
+  ev(tNO, "thump", .6),
+  ev(tGOD, "thump_big", .9)
+);
+events.sort((a, b) => a.t - b.t);
+stage.meta.events = events;
+stage.meta.bgm = "none";
+
+stage.start((t, st) => {
+  const sc = sceneAt(t);
+  zebra.root.visible = true;
+  zebra.root.position.set(ZB[0], C.terrainH(ZB[0], ZB[2]), ZB[2]);
+  boneProp.visible = false; shards.forEach(s => s.visible = false);
+  mats.HOLE.uHoleR.value = 0; croc.lungs.forEach(l => l.visible = true);
+  st.ctx.save();
+  DRAW[sc.kind](st, t, sc);
+  st.ctx.restore();
+  caption(t);
+});
+</script>
+</body>
+</html>

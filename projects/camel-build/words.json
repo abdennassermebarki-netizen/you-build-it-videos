@@ -1,0 +1,1016 @@
+[
+{
+"scene": "hook",
+"w": "You",
+"start": 0.0,
+"end": 0.38
+},
+{
+"scene": "hook",
+"w": "build",
+"start": 0.38,
+"end": 0.58
+},
+{
+"scene": "hook",
+"w": "an",
+"start": 0.58,
+"end": 0.76
+},
+{
+"scene": "hook",
+"w": "animal",
+"start": 0.76,
+"end": 1.24
+},
+{
+"scene": "hook",
+"w": "that",
+"start": 1.24,
+"end": 1.5
+},
+{
+"scene": "hook",
+"w": "can",
+"start": 1.5,
+"end": 1.68
+},
+{
+"scene": "hook",
+"w": "cross",
+"start": 1.68,
+"end": 1.94
+},
+{
+"scene": "hook",
+"w": "a",
+"start": 1.94,
+"end": 2.14
+},
+{
+"scene": "hook",
+"w": "desert",
+"start": 2.14,
+"end": 2.42
+},
+{
+"scene": "hook",
+"w": "for",
+"start": 2.42,
+"end": 2.66
+},
+{
+"scene": "hook",
+"w": "two",
+"start": 2.66,
+"end": 2.88
+},
+{
+"scene": "hook",
+"w": "weeks",
+"start": 2.88,
+"end": 3.16
+},
+{
+"scene": "hook",
+"w": "without",
+"start": 3.16,
+"end": 3.52
+},
+{
+"scene": "hook",
+"w": "a",
+"start": 3.52,
+"end": 3.68
+},
+{
+"scene": "hook",
+"w": "drink.",
+"start": 3.68,
+"end": 3.94
+},
+{
+"scene": "legs",
+"w": "So",
+"start": 4.54,
+"end": 4.56
+},
+{
+"scene": "legs",
+"w": "you",
+"start": 4.56,
+"end": 4.7
+},
+{
+"scene": "legs",
+"w": "give",
+"start": 4.7,
+"end": 4.86
+},
+{
+"scene": "legs",
+"w": "it",
+"start": 4.86,
+"end": 5.0
+},
+{
+"scene": "legs",
+"w": "long",
+"start": 5.0,
+"end": 5.28
+},
+{
+"scene": "legs",
+"w": "legs,",
+"start": 5.28,
+"end": 5.7
+},
+{
+"scene": "legs",
+"w": "to",
+"start": 5.7,
+"end": 6.24
+},
+{
+"scene": "legs",
+"w": "keep",
+"start": 6.24,
+"end": 6.42
+},
+{
+"scene": "legs",
+"w": "its",
+"start": 6.42,
+"end": 6.62
+},
+{
+"scene": "legs",
+"w": "body",
+"start": 6.62,
+"end": 6.92
+},
+{
+"scene": "legs",
+"w": "far",
+"start": 6.92,
+"end": 7.26
+},
+{
+"scene": "legs",
+"w": "from",
+"start": 7.26,
+"end": 7.48
+},
+{
+"scene": "legs",
+"w": "the",
+"start": 7.48,
+"end": 7.62
+},
+{
+"scene": "legs",
+"w": "burning",
+"start": 7.62,
+"end": 7.9
+},
+{
+"scene": "legs",
+"w": "sand.",
+"start": 7.9,
+"end": 8.32
+},
+{
+"scene": "legs",
+"w": "But",
+"start": 8.6,
+"end": 8.68
+},
+{
+"scene": "legs",
+"w": "now",
+"start": 8.68,
+"end": 8.9
+},
+{
+"scene": "legs",
+"w": "its",
+"start": 8.9,
+"end": 9.1
+},
+{
+"scene": "legs",
+"w": "feet",
+"start": 9.1,
+"end": 9.3
+},
+{
+"scene": "legs",
+"w": "sink.",
+"start": 9.3,
+"end": 9.64
+},
+{
+"scene": "legs",
+"w": "And",
+"start": 9.64,
+"end": 10.0
+},
+{
+"scene": "legs",
+"w": "the",
+"start": 10.0,
+"end": 10.12
+},
+{
+"scene": "legs",
+"w": "sand",
+"start": 10.12,
+"end": 10.42
+},
+{
+"scene": "legs",
+"w": "is",
+"start": 10.42,
+"end": 10.6
+},
+{
+"scene": "legs",
+"w": "hot",
+"start": 10.6,
+"end": 10.84
+},
+{
+"scene": "legs",
+"w": "enough",
+"start": 10.84,
+"end": 11.06
+},
+{
+"scene": "legs",
+"w": "to",
+"start": 11.06,
+"end": 11.28
+},
+{
+"scene": "legs",
+"w": "cook",
+"start": 11.28,
+"end": 11.46
+},
+{
+"scene": "legs",
+"w": "them.",
+"start": 11.46,
+"end": 11.78
+},
+{
+"scene": "feet",
+"w": "So",
+"start": 12.18,
+"end": 12.28
+},
+{
+"scene": "feet",
+"w": "you",
+"start": 12.28,
+"end": 12.42
+},
+{
+"scene": "feet",
+"w": "give",
+"start": 12.42,
+"end": 12.56
+},
+{
+"scene": "feet",
+"w": "it",
+"start": 12.56,
+"end": 12.72
+},
+{
+"scene": "feet",
+"w": "giant",
+"start": 12.72,
+"end": 13.02
+},
+{
+"scene": "feet",
+"w": "flat",
+"start": 13.02,
+"end": 13.34
+},
+{
+"scene": "feet",
+"w": "feet,",
+"start": 13.34,
+"end": 13.64
+},
+{
+"scene": "feet",
+"w": "like",
+"start": 13.64,
+"end": 13.88
+},
+{
+"scene": "feet",
+"w": "snowshoes,",
+"start": 13.88,
+"end": 14.54
+},
+{
+"scene": "feet",
+"w": "with",
+"start": 14.54,
+"end": 14.98
+},
+{
+"scene": "feet",
+"w": "thick",
+"start": 14.98,
+"end": 15.26
+},
+{
+"scene": "feet",
+"w": "leather",
+"start": 15.26,
+"end": 15.48
+},
+{
+"scene": "feet",
+"w": "pads.",
+"start": 15.48,
+"end": 15.96
+},
+{
+"scene": "feet",
+"w": "Now",
+"start": 16.26,
+"end": 16.42
+},
+{
+"scene": "feet",
+"w": "it",
+"start": 16.42,
+"end": 16.58
+},
+{
+"scene": "feet",
+"w": "floats",
+"start": 16.58,
+"end": 16.84
+},
+{
+"scene": "feet",
+"w": "over",
+"start": 16.84,
+"end": 17.1
+},
+{
+"scene": "feet",
+"w": "the",
+"start": 17.1,
+"end": 17.26
+},
+{
+"scene": "feet",
+"w": "sand.",
+"start": 17.26,
+"end": 17.62
+},
+{
+"scene": "hump",
+"w": "But",
+"start": 18.06,
+"end": 18.22
+},
+{
+"scene": "hump",
+"w": "now",
+"start": 18.22,
+"end": 18.48
+},
+{
+"scene": "hump",
+"w": "there's",
+"start": 18.48,
+"end": 18.76
+},
+{
+"scene": "hump",
+"w": "no",
+"start": 18.76,
+"end": 18.96
+},
+{
+"scene": "hump",
+"w": "food",
+"start": 18.96,
+"end": 19.3
+},
+{
+"scene": "hump",
+"w": "out",
+"start": 19.3,
+"end": 19.5
+},
+{
+"scene": "hump",
+"w": "here",
+"start": 19.5,
+"end": 19.7
+},
+{
+"scene": "hump",
+"w": "for",
+"start": 19.7,
+"end": 19.9
+},
+{
+"scene": "hump",
+"w": "days.",
+"start": 19.9,
+"end": 20.2
+},
+{
+"scene": "hump",
+"w": "So",
+"start": 20.54,
+"end": 20.7
+},
+{
+"scene": "hump",
+"w": "you",
+"start": 20.7,
+"end": 20.82
+},
+{
+"scene": "hump",
+"w": "pack",
+"start": 20.82,
+"end": 21.04
+},
+{
+"scene": "hump",
+"w": "fat",
+"start": 21.04,
+"end": 21.34
+},
+{
+"scene": "hump",
+"w": "into",
+"start": 21.34,
+"end": 21.58
+},
+{
+"scene": "hump",
+"w": "a",
+"start": 21.58,
+"end": 21.76
+},
+{
+"scene": "hump",
+"w": "big",
+"start": 21.76,
+"end": 21.94
+},
+{
+"scene": "hump",
+"w": "hump",
+"start": 21.94,
+"end": 22.16
+},
+{
+"scene": "hump",
+"w": "on",
+"start": 22.16,
+"end": 22.32
+},
+{
+"scene": "hump",
+"w": "its",
+"start": 22.32,
+"end": 22.46
+},
+{
+"scene": "hump",
+"w": "back.",
+"start": 22.46,
+"end": 22.78
+},
+{
+"scene": "hump",
+"w": "A",
+"start": 23.0,
+"end": 23.12
+},
+{
+"scene": "hump",
+"w": "lunchbox",
+"start": 23.12,
+"end": 23.62
+},
+{
+"scene": "hump",
+"w": "for",
+"start": 23.62,
+"end": 23.86
+},
+{
+"scene": "hump",
+"w": "the",
+"start": 23.86,
+"end": 24.0
+},
+{
+"scene": "hump",
+"w": "trip.",
+"start": 24.0,
+"end": 24.3
+},
+{
+"scene": "storm",
+"w": "But",
+"start": 24.68,
+"end": 24.78
+},
+{
+"scene": "storm",
+"w": "now",
+"start": 24.78,
+"end": 25.02
+},
+{
+"scene": "storm",
+"w": "a",
+"start": 25.02,
+"end": 25.18
+},
+{
+"scene": "storm",
+"w": "sandstorm",
+"start": 25.18,
+"end": 25.64
+},
+{
+"scene": "storm",
+"w": "hits.",
+"start": 25.64,
+"end": 26.0
+},
+{
+"scene": "storm",
+"w": "Sand",
+"start": 26.54,
+"end": 26.6
+},
+{
+"scene": "storm",
+"w": "in",
+"start": 26.6,
+"end": 26.76
+},
+{
+"scene": "storm",
+"w": "the",
+"start": 26.76,
+"end": 26.88
+},
+{
+"scene": "storm",
+"w": "eyes.",
+"start": 26.88,
+"end": 27.28
+},
+{
+"scene": "storm",
+"w": "Sand",
+"start": 27.72,
+"end": 27.78
+},
+{
+"scene": "storm",
+"w": "up",
+"start": 27.78,
+"end": 27.92
+},
+{
+"scene": "storm",
+"w": "the",
+"start": 27.92,
+"end": 28.04
+},
+{
+"scene": "storm",
+"w": "nose.",
+"start": 28.04,
+"end": 28.42
+},
+{
+"scene": "storm",
+"w": "So",
+"start": 28.42,
+"end": 28.82
+},
+{
+"scene": "storm",
+"w": "you",
+"start": 28.82,
+"end": 28.96
+},
+{
+"scene": "storm",
+"w": "give",
+"start": 28.96,
+"end": 29.12
+},
+{
+"scene": "storm",
+"w": "it",
+"start": 29.12,
+"end": 29.26
+},
+{
+"scene": "storm",
+"w": "two",
+"start": 29.26,
+"end": 29.44
+},
+{
+"scene": "storm",
+"w": "rows",
+"start": 29.44,
+"end": 29.74
+},
+{
+"scene": "storm",
+"w": "of",
+"start": 29.74,
+"end": 29.96
+},
+{
+"scene": "storm",
+"w": "long",
+"start": 29.96,
+"end": 30.24
+},
+{
+"scene": "storm",
+"w": "eyelashes,",
+"start": 30.24,
+"end": 30.84
+},
+{
+"scene": "storm",
+"w": "and",
+"start": 30.84,
+"end": 31.4
+},
+{
+"scene": "storm",
+"w": "nostrils",
+"start": 31.4,
+"end": 31.92
+},
+{
+"scene": "storm",
+"w": "that",
+"start": 31.92,
+"end": 32.16
+},
+{
+"scene": "storm",
+"w": "slam",
+"start": 32.16,
+"end": 32.5
+},
+{
+"scene": "storm",
+"w": "shut.",
+"start": 32.5,
+"end": 32.92
+},
+{
+"scene": "drink",
+"w": "But",
+"start": 33.3,
+"end": 33.4
+},
+{
+"scene": "drink",
+"w": "now,",
+"start": 33.4,
+"end": 33.7
+},
+{
+"scene": "drink",
+"w": "after",
+"start": 33.7,
+"end": 34.02
+},
+{
+"scene": "drink",
+"w": "two",
+"start": 34.02,
+"end": 34.32
+},
+{
+"scene": "drink",
+"w": "weeks,",
+"start": 34.32,
+"end": 34.66
+},
+{
+"scene": "drink",
+"w": "it's",
+"start": 34.66,
+"end": 35.1
+},
+{
+"scene": "drink",
+"w": "totally",
+"start": 35.1,
+"end": 35.4
+},
+{
+"scene": "drink",
+"w": "dried",
+"start": 35.4,
+"end": 35.72
+},
+{
+"scene": "drink",
+"w": "out.",
+"start": 35.72,
+"end": 36.04
+},
+{
+"scene": "drink",
+"w": "So",
+"start": 36.1,
+"end": 36.3
+},
+{
+"scene": "drink",
+"w": "it",
+"start": 36.3,
+"end": 36.44
+},
+{
+"scene": "drink",
+"w": "drinks",
+"start": 36.44,
+"end": 36.64
+},
+{
+"scene": "drink",
+"w": "a",
+"start": 36.64,
+"end": 36.953
+},
+{
+"scene": "drink",
+"w": "hundred",
+"start": 36.953,
+"end": 37.267
+},
+{
+"scene": "drink",
+"w": "litres",
+"start": 37.267,
+"end": 37.58
+},
+{
+"scene": "drink",
+"w": "of",
+"start": 37.58,
+"end": 37.76
+},
+{
+"scene": "drink",
+"w": "water",
+"start": 37.76,
+"end": 38.02
+},
+{
+"scene": "drink",
+"w": "in",
+"start": 38.02,
+"end": 38.3
+},
+{
+"scene": "drink",
+"w": "ten",
+"start": 38.3,
+"end": 38.52
+},
+{
+"scene": "drink",
+"w": "minutes.",
+"start": 38.52,
+"end": 38.88
+},
+{
+"scene": "drink",
+"w": "Almost",
+"start": 39.18,
+"end": 39.42
+},
+{
+"scene": "drink",
+"w": "a",
+"start": 39.42,
+"end": 39.62
+},
+{
+"scene": "drink",
+"w": "whole",
+"start": 39.62,
+"end": 39.88
+},
+{
+"scene": "drink",
+"w": "bathtub.",
+"start": 39.88,
+"end": 40.44
+},
+{
+"scene": "ask",
+"w": "So",
+"start": 40.96,
+"end": 41.12
+},
+{
+"scene": "ask",
+"w": "why",
+"start": 41.12,
+"end": 41.38
+},
+{
+"scene": "ask",
+"w": "doesn't",
+"start": 41.38,
+"end": 41.68
+},
+{
+"scene": "ask",
+"w": "its",
+"start": 41.68,
+"end": 41.84
+},
+{
+"scene": "ask",
+"w": "blood",
+"start": 41.84,
+"end": 42.12
+},
+{
+"scene": "ask",
+"w": "burst?",
+"start": 42.12,
+"end": 42.5
+},
+{
+"scene": "cells",
+"w": "Because",
+"start": 43.06,
+"end": 43.22
+},
+{
+"scene": "cells",
+"w": "its",
+"start": 43.22,
+"end": 43.38
+},
+{
+"scene": "cells",
+"w": "blood",
+"start": 43.38,
+"end": 43.66
+},
+{
+"scene": "cells",
+"w": "cells",
+"start": 43.66,
+"end": 43.98
+},
+{
+"scene": "cells",
+"w": "are",
+"start": 43.98,
+"end": 44.24
+},
+{
+"scene": "cells",
+"w": "shaped",
+"start": 44.24,
+"end": 44.52
+},
+{
+"scene": "cells",
+"w": "like",
+"start": 44.52,
+"end": 44.8
+},
+{
+"scene": "cells",
+"w": "ovals.",
+"start": 44.8,
+"end": 45.26
+},
+{
+"scene": "cells",
+"w": "They",
+"start": 45.46,
+"end": 45.68
+},
+{
+"scene": "cells",
+"w": "stretch",
+"start": 45.68,
+"end": 45.94
+},
+{
+"scene": "cells",
+"w": "like",
+"start": 45.94,
+"end": 46.26
+},
+{
+"scene": "cells",
+"w": "water",
+"start": 46.26,
+"end": 46.6
+},
+{
+"scene": "cells",
+"w": "balloons,",
+"start": 46.6,
+"end": 47.08
+},
+{
+"scene": "cells",
+"w": "instead",
+"start": 47.08,
+"end": 47.76
+},
+{
+"scene": "cells",
+"w": "of",
+"start": 47.76,
+"end": 47.92
+},
+{
+"scene": "cells",
+"w": "popping.",
+"start": 47.92,
+"end": 48.24
+},
+{
+"scene": "built",
+"w": "You",
+"start": 48.72,
+"end": 48.86
+},
+{
+"scene": "built",
+"w": "just",
+"start": 48.86,
+"end": 49.08
+},
+{
+"scene": "built",
+"w": "built",
+"start": 49.08,
+"end": 49.34
+},
+{
+"scene": "built",
+"w": "a",
+"start": 49.34,
+"end": 49.52
+},
+{
+"scene": "built",
+"w": "camel.",
+"start": 49.52,
+"end": 49.88
+},
+{
+"scene": "no",
+"w": "No.",
+"start": 50.48,
+"end": 50.82
+},
+{
+"scene": "god",
+"w": "God",
+"start": 51.42,
+"end": 51.66
+},
+{
+"scene": "god",
+"w": "did.",
+"start": 51.66,
+"end": 52.02
+}
+]

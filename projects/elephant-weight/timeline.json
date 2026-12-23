@@ -1,0 +1,317 @@
+{
+ "duration": 65.26,
+ "scenes": [
+  {
+   "scene": "hook",
+   "start": 0.5,
+   "end": 6.663
+  },
+  {
+   "scene": "cube",
+   "start": 7.113,
+   "end": 14.596
+  },
+  {
+   "scene": "mouse",
+   "start": 15.046,
+   "end": 20.935
+  },
+  {
+   "scene": "legs",
+   "start": 21.385,
+   "end": 31.137
+  },
+  {
+   "scene": "bones",
+   "start": 31.587,
+   "end": 36.217
+  },
+  {
+   "scene": "feet",
+   "start": 36.667,
+   "end": 43.866
+  },
+  {
+   "scene": "skull",
+   "start": 44.316,
+   "end": 49.601
+  },
+  {
+   "scene": "move",
+   "start": 50.051,
+   "end": 55.785
+  },
+  {
+   "scene": "whale",
+   "start": 56.235,
+   "end": 63.21
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.5,
+   "end": 1.889,
+   "text": "An African elephant can"
+  },
+  {
+   "start": 1.889,
+   "end": 2.688,
+   "text": "weigh six tonnes."
+  },
+  {
+   "start": 2.908,
+   "end": 3.84,
+   "text": "That's about as much"
+  },
+  {
+   "start": 3.84,
+   "end": 4.697,
+   "text": "as five cars."
+  },
+  {
+   "start": 4.917,
+   "end": 5.789,
+   "text": "So why don't its"
+  },
+  {
+   "start": 5.789,
+   "end": 6.443,
+   "text": "legs just snap?"
+  },
+  {
+   "start": 7.113,
+   "end": 8.125,
+   "text": "Here's the problem."
+  },
+  {
+   "start": 8.345,
+   "end": 9.821,
+   "text": "Make an animal twice"
+  },
+  {
+   "start": 9.821,
+   "end": 10.3,
+   "text": "as big,"
+  },
+  {
+   "start": 10.3,
+   "end": 11.038,
+   "text": "and its weight goes"
+  },
+  {
+   "start": 11.038,
+   "end": 11.887,
+   "text": "up eight times."
+  },
+  {
+   "start": 12.107,
+   "end": 13.187,
+   "text": "But its bones only"
+  },
+  {
+   "start": 13.187,
+   "end": 14.376,
+   "text": "get four times stronger."
+  },
+  {
+   "start": 15.046,
+   "end": 15.712,
+   "text": "That's why you can't"
+  },
+  {
+   "start": 15.712,
+   "end": 16.977,
+   "text": "just scale up a mouse."
+  },
+  {
+   "start": 17.197,
+   "end": 18.222,
+   "text": "A mouse the size"
+  },
+  {
+   "start": 18.222,
+   "end": 19.247,
+   "text": "of an elephant would"
+  },
+  {
+   "start": 19.247,
+   "end": 20.715,
+   "text": "collapse under its own weight."
+  },
+  {
+   "start": 21.385,
+   "end": 22.675,
+   "text": "Elephants solve this with"
+  },
+  {
+   "start": 22.675,
+   "end": 23.707,
+   "text": "legs like pillars."
+  },
+  {
+   "start": 23.927,
+   "end": 24.951,
+   "text": "The bones stack straight"
+  },
+  {
+   "start": 24.951,
+   "end": 25.279,
+   "text": "down,"
+  },
+  {
+   "start": 25.279,
+   "end": 26.303,
+   "text": "so the weight presses"
+  },
+  {
+   "start": 26.303,
+   "end": 27.449,
+   "text": "along each bone,"
+  },
+  {
+   "start": 27.449,
+   "end": 29.006,
+   "text": "where bone is strongest."
+  },
+  {
+   "start": 29.226,
+   "end": 30.917,
+   "text": "Standing takes very little effort."
+  },
+  {
+   "start": 31.587,
+   "end": 32.837,
+   "text": "Those bones are thick,"
+  },
+  {
+   "start": 32.837,
+   "end": 33.66,
+   "text": "and instead of a"
+  },
+  {
+   "start": 33.66,
+   "end": 34.417,
+   "text": "hollow middle,"
+  },
+  {
+   "start": 34.417,
+   "end": 35.997,
+   "text": "they're packed with spongy bone."
+  },
+  {
+   "start": 36.667,
+   "end": 38.261,
+   "text": "And an elephant actually"
+  },
+  {
+   "start": 38.261,
+   "end": 39.177,
+   "text": "stands on tiptoe,"
+  },
+  {
+   "start": 39.177,
+   "end": 40.174,
+   "text": "on a big cushion"
+  },
+  {
+   "start": 40.174,
+   "end": 41.09,
+   "text": "of springy fat."
+  },
+  {
+   "start": 41.31,
+   "end": 42.116,
+   "text": "It spreads the weight"
+  },
+  {
+   "start": 42.116,
+   "end": 43.646,
+   "text": "and soaks up every step."
+  },
+  {
+   "start": 44.316,
+   "end": 45.407,
+   "text": "Even that huge head"
+  },
+  {
+   "start": 45.407,
+   "end": 46.608,
+   "text": "is lighter than it looks."
+  },
+  {
+   "start": 46.828,
+   "end": 47.5,
+   "text": "The skull is full"
+  },
+  {
+   "start": 47.5,
+   "end": 48.273,
+   "text": "of air pockets,"
+  },
+  {
+   "start": 48.273,
+   "end": 49.381,
+   "text": "like a honeycomb."
+  },
+  {
+   "start": 50.051,
+   "end": 51.52,
+   "text": "Elephants also never jump"
+  },
+  {
+   "start": 51.52,
+   "end": 52.18,
+   "text": "or gallop."
+  },
+  {
+   "start": 52.4,
+   "end": 53.69,
+   "text": "Even when they hurry,"
+  },
+  {
+   "start": 53.69,
+   "end": 54.667,
+   "text": "at least one foot"
+  },
+  {
+   "start": 54.667,
+   "end": 55.565,
+   "text": "stays on the ground."
+  },
+  {
+   "start": 56.235,
+   "end": 57.299,
+   "text": "Six tonnes is close"
+  },
+  {
+   "start": 57.299,
+   "end": 58.185,
+   "text": "to the limit for"
+  },
+  {
+   "start": 58.185,
+   "end": 59.0,
+   "text": "land animals."
+  },
+  {
+   "start": 59.22,
+   "end": 60.235,
+   "text": "To grow much bigger,"
+  },
+  {
+   "start": 60.235,
+   "end": 61.431,
+   "text": "like a blue whale,"
+  },
+  {
+   "start": 61.431,
+   "end": 62.337,
+   "text": "you need water to"
+  },
+  {
+   "start": 62.337,
+   "end": 62.99,
+   "text": "hold you up."
+  }
+ ]
+}
