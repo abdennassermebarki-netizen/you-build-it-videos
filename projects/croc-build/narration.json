@@ -1,0 +1,14 @@
+[
+ {"scene":"hook",    "text":"You build an animal that can catch a zebra while it's drinking."},
+ {"scene":"hide",    "text":"So you hide it underwater. But now it can't see, or breathe."},
+ {"scene":"snorkel", "text":"So you move its eyes and nose to the top of its head. Like a snorkel."},
+ {"scene":"mouth",   "text":"But now, when it opens its mouth underwater, the river pours down its throat."},
+ {"scene":"flap",    "text":"So you put a flap in its throat that slams shut."},
+ {"scene":"bite",    "text":"But now the zebra is way too strong. So you give it the strongest bite of any animal alive. It can crush bone."},
+ {"scene":"ask",     "text":"But now it has to wait underwater for a long time. So how does it hold its breath for an hour?"},
+ {"scene":"heart",   "text":"You slow its heart down. To just a few beats a minute."},
+ {"scene":"teeth",   "text":"But now all that biting breaks its teeth. So you make every tooth grow back. Up to fifty times."},
+ {"scene":"built",   "text":"You just built a crocodile."},
+ {"scene":"no",      "text":"No."},
+ {"scene":"god",     "text":"God did."}
+]

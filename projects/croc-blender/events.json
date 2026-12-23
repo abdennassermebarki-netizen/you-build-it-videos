@@ -1,0 +1,302 @@
+[
+{
+"t": 1.0,
+"sfx": "lap",
+"gain": 0.55
+},
+{
+"t": 1.62,
+"sfx": "lap",
+"gain": 0.55
+},
+{
+"t": 2.24,
+"sfx": "lap",
+"gain": 0.55
+},
+{
+"t": 2.86,
+"sfx": "lap",
+"gain": 0.55
+},
+{
+"t": 3.48,
+"sfx": "lap",
+"gain": 0.55
+},
+{
+"t": 4.41,
+"sfx": "splash_big",
+"gain": 1.0
+},
+{
+"t": 4.76,
+"sfx": "submerge",
+"gain": 0.8
+},
+{
+"t": 6.51,
+"sfx": "murk",
+"gain": 0.6
+},
+{
+"t": 7.1,
+"sfx": "bubbles_escape",
+"gain": 1.0
+},
+{
+"t": 8.74,
+"sfx": "squelch_slide",
+"gain": 1.0
+},
+{
+"t": 9.2,
+"sfx": "squelch_slide",
+"gain": 0.85
+},
+{
+"t": 10.27,
+"sfx": "surface_pop",
+"gain": 1.0
+},
+{
+"t": 11.09,
+"sfx": "snorkel_breath",
+"gain": 1.0
+},
+{
+"t": 12.81,
+"sfx": "jaw_creak",
+"gain": 0.9
+},
+{
+"t": 14.44,
+"sfx": "water_gush",
+"gain": 1.0
+},
+{
+"t": 15.71,
+"sfx": "gulp_big",
+"gain": 0.9
+},
+{
+"t": 16.19,
+"sfx": "water_gush",
+"gain": 0.45
+},
+{
+"t": 16.9,
+"sfx": "flesh_flap",
+"gain": 0.9
+},
+{
+"t": 18.01,
+"sfx": "door_slam",
+"gain": 1.0
+},
+{
+"t": 18.07,
+"sfx": "thump",
+"gain": 0.7
+},
+{
+"t": 19.76,
+"sfx": "zebra_snort",
+"gain": 1.0
+},
+{
+"t": 20.61,
+"sfx": "splash",
+"gain": 0.5
+},
+{
+"t": 20.65,
+"sfx": "hoof_kick",
+"gain": 1.0
+},
+{
+"t": 21.36,
+"sfx": "hoof_kick",
+"gain": 0.8
+},
+{
+"t": 22.36,
+"sfx": "muscle_grow",
+"gain": 1.0
+},
+{
+"t": 22.96,
+"sfx": "jaw_snap",
+"gain": 1.0
+},
+{
+"t": 23.81,
+"sfx": "jaw_creak",
+"gain": 0.8
+},
+{
+"t": 25.5,
+"sfx": "bone_crunch",
+"gain": 1.0
+},
+{
+"t": 25.97,
+"sfx": "bone_crunch",
+"gain": 0.6
+},
+{
+"t": 27.69,
+"sfx": "tick",
+"gain": 0.55
+},
+{
+"t": 28.11,
+"sfx": "tick",
+"gain": 0.55
+},
+{
+"t": 28.53,
+"sfx": "tick",
+"gain": 0.55
+},
+{
+"t": 28.95,
+"sfx": "tick",
+"gain": 0.55
+},
+{
+"t": 29.37,
+"sfx": "tick",
+"gain": 0.55
+},
+{
+"t": 29.79,
+"sfx": "tick",
+"gain": 0.55
+},
+{
+"t": 31.06,
+"sfx": "bubble_single",
+"gain": 0.9
+},
+{
+"t": 32.39,
+"sfx": "lub",
+"gain": 1.0
+},
+{
+"t": 32.49,
+"sfx": "pop_wet",
+"gain": 0.7
+},
+{
+"t": 32.55,
+"sfx": "dub",
+"gain": 0.85
+},
+{
+"t": 32.79,
+"sfx": "lub",
+"gain": 1.0
+},
+{
+"t": 32.95,
+"sfx": "dub",
+"gain": 0.85
+},
+{
+"t": 33.334,
+"sfx": "lub",
+"gain": 1.0
+},
+{
+"t": 33.494,
+"sfx": "dub",
+"gain": 0.85
+},
+{
+"t": 34.074,
+"sfx": "lub",
+"gain": 1.0
+},
+{
+"t": 34.234,
+"sfx": "dub",
+"gain": 0.85
+},
+{
+"t": 35.08,
+"sfx": "lub",
+"gain": 1.0
+},
+{
+"t": 35.24,
+"sfx": "dub",
+"gain": 0.85
+},
+{
+"t": 36.45,
+"sfx": "jaw_snap",
+"gain": 0.9
+},
+{
+"t": 36.9,
+"sfx": "jaw_snap",
+"gain": 0.9
+},
+{
+"t": 37.29,
+"sfx": "tooth_crack",
+"gain": 1.0
+},
+{
+"t": 37.69,
+"sfx": "tooth_tink",
+"gain": 0.8
+},
+{
+"t": 39.76,
+"sfx": "tooth_grow",
+"gain": 1.0
+},
+{
+"t": 40.93,
+"sfx": "tooth_pop",
+"gain": 0.8
+},
+{
+"t": 41.23,
+"sfx": "tooth_pop",
+"gain": 0.8
+},
+{
+"t": 41.53,
+"sfx": "tooth_pop",
+"gain": 0.8
+},
+{
+"t": 41.83,
+"sfx": "tooth_pop",
+"gain": 0.8
+},
+{
+"t": 42.52,
+"sfx": "scale_rustle",
+"gain": 1.0
+},
+{
+"t": 43.58,
+"sfx": "croc_hiss",
+"gain": 0.6
+},
+{
+"t": 44.09,
+"sfx": "thump",
+"gain": 0.6
+},
+{
+"t": 45.03,
+"sfx": "thump_big",
+"gain": 0.9
+}
+]
