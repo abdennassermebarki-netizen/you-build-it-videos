@@ -62,10 +62,10 @@ def frame(t):
         D_ = [((.55, -.05, .02), t - th - .05, 1.5), ((1.5, -.05, .02), t - th - .18, 1.1)]; src += [(.8, 0, t - th, .06), (1.5, 0, t - th - .2, .04)]; amp = .012
         if t < see - .1: cam = dict(target=(.95, 0, -.25), H=lerp(3.4, 3.0, sm(0, 2, e)), yaw=-.12, pitch=.05, D=8)
         else:
-            u = (t - see) / 2.2; S["look"] = .5 * math.sin((t - see) * 7) * (1 - sm(br - .3, br, t)); cam = dict(target=hd(.42, 0, .0), H=lerp(1.75, 1.45, u), yaw=lerp(.10, .28, u), pitch=.04, D=5); S["head"] = .05 * sm(br - .2, br, t) * math.sin(t * 17); S["jaw"] = .03 + .10 * sm(br - .2, br, t); B_ = [(hd(1.02, -.05, .05), br - .25, 1.)]
+            u = (t - see) / 2.2; S["look"] = .5 * math.sin((t - see) * 7) * (1 - sm(br - .3, br, t)); v = sm(br - .5, br + .1, t); cam = dict(target=hd(lerp(.42, .66, v), 0, .03 + .05 * v), H=lerp(1.65, 1.95, v), yaw=lerp(.10, .24, u), pitch=.04, D=5); S["head"] = .05 * sm(br - .2, br, t) * math.sin(t * 17); S["jaw"] = .03 + .10 * sm(br - .2, br, t); B_ = [(hd(1.02, -.05, .05), br - .25, 1.)]
     elif k == "snorkel":
         te, tn, tt, ts = q("eyes"), q("nose"), q("top"), q("snorkel"); r = sm(tt, tt + .6, t); zz = lerp(-1.02, -.415, r); S.update(pos=(-.25, -.20, zz), eyes=back(te - .05, .5, t), nose=back(tn - .05, .5, t), sway=.05); a = t - ts
-        if t < q("like") - .08: u = e / 2.8; cam = dict(target=hd(.50, 0, .06), H=lerp(1.75, 1.6, u), yaw=lerp(.38, .16, u), pitch=lerp(.10, .16, u), D=5)
+        if t < q("like") - .08: u = e / 2.8; cam = dict(target=hd(.62, 0, .06), H=lerp(2.05, 1.95, u), yaw=lerp(.38, .16, u), pitch=lerp(.10, .16, u), D=5)
         else: cam = dict(target=(hd(.55)[0], 0, -.10), H=lerp(2.1, 2.5, sm(0, 1.3, t - q("like"))), yaw=.0, pitch=.045, D=7); P_ = [(hd(.985, 0, .11), ts - .05, 1.)]
         if r > .6: src += [(hd(.98)[0], .13, (t * 1.1) % .9, .010), (hd(.2)[0], .1, (t * 1.1 + .4) % .9, .010)]
     elif k in ("mouth", "flap"):
@@ -74,7 +74,7 @@ def frame(t):
             to, tr, tt = q("opens"), q("river"), q("throat"); S["jaw"] = lerp(.03, .46, back(to, .4, t)); u = sm(0, 3.6, e); cam = dict(target=hd(lerp(.42, .25, u), 0, lerp(-.02, -.10, u)), H=lerp(2.0, 1.7, u), yaw=.0, pitch=.02, D=5, fstop=3); S["cut"] = int(t > to - .12); S["flap"] = 0.; f = clamp((t - tr + .05) / (tt + .15 - tr)); wat = (0., f ** .9); B_ = [(hd(.95, -.1, -.1), tr, .5)]
         else:
             tf, ts = q("flap"), q("slams"); g = back(tf - .05, .4, t); sl = sm(ts, ts + .09, t); S["jaw"] = .46; S["flap"] = sl; S["fg"] = g; wat = (0., 1. if sl < .5 else .455); S["drain"] = sm(ts + .06, ts + .7, t); u = sm(0, 1.6, e); a = t - ts - .06; sh = (.012 * math.exp(-a * 9) * math.sin(a * 70), .012 * math.exp(-a * 9) * math.cos(a * 63)) if a > 0 else (0, 0); cam = dict(target=hd(lerp(.18, .10, u), 0, -.07), H=lerp(1.35, .86, u), yaw=0., pitch=.02, D=5, fstop=3); B_ = [(hd(.35, -.1, -.1), ts + .02, .5)] if a > 0 else []
-        F = 10.; sunrot = (1.15, .12, 0)
+        F = 2.; sunrot = (1.0, .2, 0)
     elif k == "bite":
         ts, tg, tb, tc = q("strong"), q("strongest"), q("bite"), q("crush"); 
         if t < q("so") - .1:
@@ -87,7 +87,7 @@ def frame(t):
             if t > tc + .06: shard = (t - tc - .06, hd(.60, -.12, -.10))
     elif k == "ask":
         tw, th = q("wait"), q("how"); u = sm(0, 5, e); S.update(pos=(-.25, .15, -1.42), sway=.025, swim=t * .25, legs="rest", blink=1. if abs(t - tw - 1.2) < .10 else 0.); d = clamp((t - tw) / 2.2); sunrot = (.80, lerp(.30, -1.0, d) if t < th - .1 else .30, 0); 
-        if t < th - .1: cam = dict(target=(.75, 0, -.65), H=lerp(4.3, 3.9, u), yaw=-.10, pitch=.05, D=9)
+        if t < th - .1: cam = dict(target=(.70, 0, -.75), H=lerp(4.0, 3.6, u), yaw=-.10, pitch=.05, D=9, up=.03)
         else: v = (t - th) / 2.2; S['pos'] = (-.25, -.25, -1.42); cam = dict(target=hd(lerp(.40, .22, v), 0, .02), H=lerp(1.9, 1.5, v), yaw=lerp(.30, .16, v), pitch=.05, D=5); B_ = [(hd(1.0, -.05, .07), q("breath") - .05, .25)]
     elif k == "heart":
         b = 0.
@@ -102,7 +102,7 @@ def frame(t):
         if t > tf - .10: a = t - tf + .10; p = .30; i = int(a / p); r = a % p; bt = r - .06; nt = back(.12, .17, r); S["cyc"] = i
         if t > tb: shard = (t - tb - .03, None)
     else:
-        tb = cue("built", "built") - .25 ; S.update(pos=(7.45, 11.0, .47), yaw=-1.12, sway=.09, swim=t * .3, legs="stand", jaw=.05 + .05 * max(0, math.sin((t - tb) * 1.3)), sweep=lerp(-3.2, 2.4, sm(tb + .10, tb + 1.45, t)), blink=1. if abs(t - cue("no", "no") - .35) < .09 else 0.); u = sm(0, 5, t - tb); z = None; cam = dict(target=(7.30, 10.8, .55), H=lerp(5.7, 5.0, u), yaw=lerp(.04, -.10, u), pitch=lerp(.15, .12, u), D=9, fstop=2.2, up=.06); src = []
+        tb = cue("built", "built") - .25 ; S.update(pos=(7.45, 11.0, .47), yaw=-1.12, sway=.09, swim=t * .3, legs="stand", jaw=.05 + .05 * max(0, math.sin((t - tb) * 1.3)), sweep=lerp(-3.2, 2.4, sm(tb + .10, tb + 1.45, t)), end=1, blink=1. if abs(t - cue("no", "no") - .35) < .09 else 0.); u = sm(0, 5, t - tb); z = None; cam = dict(target=(7.50, 10.6, .50), H=lerp(4.9, 4.3, u), yaw=lerp(.04, -.10, u), pitch=lerp(.15, .12, u), D=9, fstop=2.2, up=.06); src = []
     # ---- apply: shader clocks, croc, zebra, extras, camera
     for nd, kk in TIMEN: nd.outputs[0].default_value = t * (.22 if kk == "ray" else .012 + (.16 * clamp((t - cue("ask", "wait")) / 2.2) if False else 0))
     ro = R["root"]; ro.location = S["pos"]; ro.rotation_euler = (0, S["pitch"], S["yaw"])
@@ -134,7 +134,7 @@ def frame(t):
     water = wat if wat else (0, 0); croc.water_strip(R, water[0], water[1], S["jaw"])
     if k == "flap" and S.get("drain", 0) > 0 and S["drain"] < 1 and False: pass
     L = R["bt"][0]; bto, nto = R["bigtooth"], R["newtooth"]; bto.location = L; bto.rotation_euler = (0, 0, 0); 
-    if bt is not None and bt > 0: bto.location = (L[0] + .10 * bt, L[1] - .20 * bt, L[2] + .25 * bt - 2.6 * bt * bt); bto.rotation_euler = (bt * 5, bt * 9, 0); bto.hide_render = bt > .75
+    if bt is not None and bt > 0: bto.location = (L[0] + .10 * bt, L[1] - .20 * bt, L[2] + .25 * bt - 2.6 * bt * bt); bto.rotation_euler = (bt * .8, bt * 3.2, 0); bto.hide_render = bt > .75
     if nt is not None and nt > .01: nto.hide_render = False; nto.scale = (nt,) * 3
     X4 = 4.27; gz = .05
     for o in ZDk: o.hide_render = z != "drink"
@@ -143,7 +143,7 @@ def frame(t):
     ZA.rotation_euler = (0, -rear if False else rear, math.pi); px = -.50; pv = Vector((px, 0, 0)); rv = Matrix.Rotation(math.pi, 3, "Z") @ (Matrix.Rotation(-rear, 3, "Y") @ pv); ZA.rotation_euler = (Matrix.Rotation(math.pi, 3, "Z") @ Matrix.Rotation(-rear, 3, "Y")).to_euler(); ZA.location = Vector((X4 + .5 + .35, 0, gz + .06)) - rv
     world.waves(W, t, amp, src)
     bone.hide_render = prop is None
-    if prop: m = R["head"].matrix_world; bpy.context.view_layer.update(); bone.location = R["head"].matrix_world @ Vector(prop); bone.rotation_euler = (0, 0, .25)
+    if prop: m = R["head"].matrix_world; bpy.context.view_layer.update(); bone.location = R["head"].matrix_world @ Vector(prop); bone.rotation_euler = (.12, 0, 1.12); bone.scale = (1.15, .80, 1.15)
     for i, o in enumerate(shards):
         o.hide_render = shard is None or shard[0] < 0 or shard[0] > .95
         if not o.hide_render:
@@ -175,6 +175,7 @@ def frame(t):
             o = puff[n]; n += 1; r = np.random.default_rng(i); o.hide_render = False; o.location = (p0[0] + .12 * a + r.normal(0, .03) * (1 + 2 * a), p0[1] + r.normal(0, .02), p0[2] + .02 + .42 * a ** .7); o.scale = (.015 + .075 * a,) * 3; o.color = (1, 1, 1, .42 * (1 - a / .9))
     for o in puff[n:]: o.hide_render = True
     W["sun"].rotation_euler = sunrot; W["sun"].data.energy = 4.6 * (max(.25, math.cos(sunrot[1])))
+    pass
     camera(shake=sh, **cam); ctr = Vector(cam["target"]); fill.energy = F or 0.; fo.hide_render = not F; fo.location = ctr + Vector((-.35, -2.6, .55)); fo.rotation_euler = (ctr - fo.location).to_track_quat("-Z", "Y").to_euler()
     return k
 if __name__ == "__main__":

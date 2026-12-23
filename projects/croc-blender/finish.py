@@ -28,5 +28,8 @@ for f in files:
     if j:
         j = j[-1]; end = C[j][-1]["end"] + (.35 if j + 1 < len(C) else 1.2)
         if t < end: u = min(1, (t - C[j][0]["start"] + .03) / .12); r, pos = capt(j, .86 + .20 * u - .06 * max(0, (u - .6) / .4)); im.paste(r, pos, r)
+    t5 = next(w["start"] for w in W if clean(w["w"]) == "fifty" ) - .10; tb = next(w["start"] for w in W if w["scene"] == "built") - .12
+    if t5 <= t < tb:
+        n = min(50, 10 * (1 + int((t - t5) / .30))); f = ImageFont.truetype(F, int(120 * k * (1 + .12 * max(0, 1 - ((t - t5) % .30) / .10)))); ImageDraw.Draw(im).text((WW / 2, HH * .13), f"×{n}", font=f, fill=(255, 255, 255), anchor="mm", stroke_width=int(9 * k), stroke_fill=(8, 8, 10))
     p.stdin.write(im.tobytes())
 p.stdin.close(); p.wait()

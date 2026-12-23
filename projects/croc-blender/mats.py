@@ -51,7 +51,7 @@ def skin():
     s = Sh("skin"); uv = s.co(which="UV"); u = s.xyz(uv); g = s.n("ShaderNodeNewGeometry"); nz = s.xyz(g.outputs["Normal"])[2]
     d = s.voro(uv, 1., "DISTANCE_TO_EDGE", .55)[0]; cell = s.voro(uv, 1., "F1", .55)[1]; ce = s.xyz(cell)[0]
     dome = s.ss(0., .15, d); ob = s.co(); n = s.noise(ob, 3.2, 3.); fine = s.noise(ob, 60., 3.)
-    top = s.mix(s.ss(.35, .65, n), (.095, .115, .040), (.255, .255, .095)); top = s.mix(s.mul(ce, .35), top, (.34, .32, .14))
+    top = s.mix(s.ss(.35, .65, n), (.13, .16, .045), (.33, .34, .11)); top = s.mix(s.mul(ce, .35), top, (.34, .32, .14))
     band = s.ss(.52, .66, s.noise(s.scale(ob, (2.6, .5, .5)), 1.6, 2.)); top = s.mix(s.mul(band, .65), top, (.050, .062, .024))
     c = s.mix(s.ss(-.15, -.75, nz), top, (.66, .58, .34)); c = s.mix(s.mul(s.sub(1, dome), .75), c, (.018, .018, .010))
     h = s.add(dome, s.mul(fine, .22)); return s.out(s.bsdf(c, .55, .06, s.bump(h, .009, .85)), cutmask(s, "skin")[0])

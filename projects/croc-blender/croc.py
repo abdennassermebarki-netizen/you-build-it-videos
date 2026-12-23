@@ -175,7 +175,7 @@ def build():
         lim([(0, 0, .10), (0, 0, 0), (0, 0, -L1 * .5), (0, 0, -L1 * 1.02)], [.02, .098 * W, .108 * W, .070 * W], hip, "sku"); lim([(0, 0, .05), (0, 0, -.02), (0, 0, -L2 * .4), (0, 0, -L2), (.02, 0, -L2 - .03)], [.02, .068 * W, .066 * W, .042 * W, .038 * W], kn, "skl")
         R["legs"][key] = (hip, kn, ft, s, fr)
     # -------- section through the middle of the head (shown for the throat scenes)
-    sec = []; fl = M.plain("cutflesh", (.72, .24, .20), .35, .5, bump=.004, bs=40); mar = M.bone("cutbone", .6, (.80, .66, .46), None) if False else M.plain("cutbone", (.80, .66, .46), .5, .1, bump=.003, bs=120); cav = M.plain("cavity", (.10, .010, .014), .4, .3)
+    sec = []; fl = M.plain("cutflesh", (.56, .10, .085), .35, .5, bump=.004, bs=40); mar = M.bone("cutbone", .6, (.80, .66, .46), None) if False else M.plain("cutbone", (.74, .58, .37), .5, .1, bump=.003, bs=120); cav = M.plain("cavity", (.10, .010, .014), .4, .3)
     def band(L, a, b, k0, k1, n=60): x = np.linspace(a, b, n); zc, h = L.f[0](x), L.f[2](x); return np.r_[np.c_[x, zc + h * k1], np.c_[x, zc + h * k0][::-1]]
     sec += [sidepoly("su", band(UP, -.11, 1.055, -.97, .97), .0, fl, head), sidepoly("su2", band(UP, .0, 1.02, -.62, .70), -.006, mar, head), sidepoly("sj", band(JAW, -.19, 1.025, -.97, .97), .0, fl, jaw), sidepoly("sj2", band(JAW, .12, 1.0, -.66, .35), -.006, mar, jaw)]
     x = np.linspace(.40, 1.13, 40); nb = np.r_[np.c_[x, BODY.f[0](x) + BODY.f[2](x) * .97], np.c_[x, BODY.f[0](x) - BODY.f[2](x) * .97][::-1]] - (HINGE[0], HINGE[2]); sec.append(sidepoly("sn", nb, .004, fl, head))
