@@ -12,6 +12,8 @@ Source files for a set of short explainer videos, each in its own folder under `
 | `elephant-weight-3d` | 3D elephant model experiments |
 | `how-black-holes-work` | How black holes work (9:16) |
 
+The finished videos are in [`videos/`](videos).
+
 Built on [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) (MIT, see `LICENSE`). Its original README follows.
 
 ---
