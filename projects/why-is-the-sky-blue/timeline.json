@@ -1,0 +1,231 @@
+{
+ "duration": 57.92,
+ "lines": [
+  {
+   "id": "q",
+   "start": 0.35,
+   "end": 4.002,
+   "cues": [
+    {
+     "start": 0.35,
+     "end": 1.477,
+     "text": "Sunlight is white."
+    },
+    {
+     "start": 1.477,
+     "end": 2.639,
+     "text": "Space is black."
+    },
+    {
+     "start": 2.639,
+     "end": 4.002,
+     "text": "So why is the sky blue?"
+    }
+   ]
+  },
+  {
+   "id": "myth",
+   "start": 4.452,
+   "end": 7.966,
+   "cues": [
+    {
+     "start": 4.452,
+     "end": 5.83,
+     "text": "Nobody painted it."
+    },
+    {
+     "start": 5.83,
+     "end": 7.966,
+     "text": "And no, it isn't reflecting the ocean."
+    }
+   ]
+  },
+  {
+   "id": "secret",
+   "start": 8.515,
+   "end": 11.172,
+   "cues": [
+    {
+     "start": 8.515,
+     "end": 11.172,
+     "text": "The secret is hiding inside sunlight itself."
+    }
+   ]
+  },
+  {
+   "id": "prism",
+   "start": 11.422,
+   "end": 15.821,
+   "cues": [
+    {
+     "start": 11.422,
+     "end": 12.903,
+     "text": "White light is really every color"
+    },
+    {
+     "start": 12.903,
+     "end": 15.821,
+     "text": "of the rainbow, traveling together as waves."
+    }
+   ]
+  },
+  {
+   "id": "waves",
+   "start": 16.321,
+   "end": 20.427,
+   "cues": [
+    {
+     "start": 16.321,
+     "end": 18.665,
+     "text": "Red light has long, lazy waves."
+    },
+    {
+     "start": 18.665,
+     "end": 20.427,
+     "text": "Blue light has short, busy ones."
+    }
+   ]
+  },
+  {
+   "id": "air",
+   "start": 20.927,
+   "end": 25.884,
+   "cues": [
+    {
+     "start": 20.927,
+     "end": 23.111,
+     "text": "When sunlight enters our atmosphere,"
+    },
+    {
+     "start": 23.111,
+     "end": 25.884,
+     "text": "it runs into countless tiny molecules of air."
+    }
+   ]
+  },
+  {
+   "id": "red",
+   "start": 26.134,
+   "end": 27.855,
+   "cues": [
+    {
+     "start": 26.134,
+     "end": 27.855,
+     "text": "Red mostly sails straight through."
+    }
+   ]
+  },
+  {
+   "id": "blue",
+   "start": 28.105,
+   "end": 32.024,
+   "cues": [
+    {
+     "start": 28.105,
+     "end": 30.369,
+     "text": "But blue gets knocked in every direction,"
+    },
+    {
+     "start": 30.369,
+     "end": 32.024,
+     "text": "about four times more than red."
+    }
+   ]
+  },
+  {
+   "id": "look",
+   "start": 32.624,
+   "end": 37.41,
+   "cues": [
+    {
+     "start": 32.624,
+     "end": 34.702,
+     "text": "So wherever you look, scattered blue light"
+    },
+    {
+     "start": 34.702,
+     "end": 36.086,
+     "text": "is reaching your eyes."
+    },
+    {
+     "start": 36.086,
+     "end": 37.41,
+     "text": "That glow is the sky."
+    }
+   ]
+  },
+  {
+   "id": "violet",
+   "start": 37.96,
+   "end": 43.781,
+   "cues": [
+    {
+     "start": 37.96,
+     "end": 40.022,
+     "text": "Violet scatters even more."
+    },
+    {
+     "start": 40.022,
+     "end": 41.664,
+     "text": "But the sun sends us less of it,"
+    },
+    {
+     "start": 41.664,
+     "end": 43.781,
+     "text": "and our eyes are less sensitive to it."
+    }
+   ]
+  },
+  {
+   "id": "path",
+   "start": 44.331,
+   "end": 47.172,
+   "cues": [
+    {
+     "start": 44.331,
+     "end": 45.582,
+     "text": "At sunset, the light crosses"
+    },
+    {
+     "start": 45.582,
+     "end": 47.172,
+     "text": "far more air to reach you."
+    }
+   ]
+  },
+  {
+   "id": "sunset",
+   "start": 47.472,
+   "end": 51.402,
+   "cues": [
+    {
+     "start": 47.472,
+     "end": 49.688,
+     "text": "Most of the blue is scattered away"
+    },
+    {
+     "start": 49.688,
+     "end": 51.402,
+     "text": "on the journey, leaving orange and red."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "start": 51.952,
+   "end": 56.322,
+   "cues": [
+    {
+     "start": 51.952,
+     "end": 53.883,
+     "text": "So a blue sky and a red sunset"
+    },
+    {
+     "start": 53.883,
+     "end": 56.322,
+     "text": "are the same trick, seen from two angles."
+    }
+   ]
+  }
+ ]
+}
