@@ -6,7 +6,7 @@
  {"id": "eleven", "who": "clock", "gap": 0.02, "text": "Sir. Last night, you set me eleven times."},
  {"id": "liar", "who": "max", "gap": 0.05, "text": "That was Night Me! Night Me is a liar!"},
  {"id": "quote", "who": "clock", "gap": 0.02, "text": "Night You has requested a run, a cold shower, and, quote, a whole new life."},
- {"id": "hurt", "who": "max", "gap": 0.02, "text": "A cold shower? Who hurt him?"},
+ {"id": "hurt", "who": "max", "gap": 0.02, "text": "A cold shower? Is he okay?"},
  {"id": "warm", "who": "blanket", "gap": 0.02, "text": "Don't listen to him, honey. It's so warm in here."},
  {"id": "maam", "who": "clock", "gap": 0.02, "text": "Ma'am, please do not interfere with the customer."},
  {"id": "noon", "who": "blanket", "gap": 0.02, "text": "He's mine until noon!"},
