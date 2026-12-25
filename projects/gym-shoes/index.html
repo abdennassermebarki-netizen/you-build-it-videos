@@ -6,15 +6,15 @@
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, lerp, Easing, createRng, TAU } from "/core/runtime/motion.js";
 const TL = await (await fetch(new URL("./timeline.json", import.meta.url))).json(), DUR = TL.duration, L = Object.fromEntries(TL.lines.map((l) => [l.id, l]));
-const CAL1 = L.ninety.end + 0.15, CAL2 = L.couch.end + 0.2, SOFA = L.couch.start + 0.72, DOOR = L.light.start - 0.35, WALK = L.gym.start - 0.4, WIN = L.best.start;
+const CAL1 = L.ninety.end + 0.05, CAL2 = L.couch.end - 0.3, SOFA = L.couch.start + 0.72, DOOR = L.light.start - 0.35, WALK = L.gym.start - 0.4, WIN = L.best.start;
 const SHOTS = [ // [start, set, camera x, y, zoom]
-  [0, "rack", 540, 960, 1], [L.eleven.start - 0.08, "rack", 830, 1190, 1.9], [L.five.start - 0.08, "rack", 395, 1160, 1.5], [L.run.start - 0.3, "gym", 540, 960, 1], [L.born.start - 0.05, "gym", 540, 1180, 1.35], [L.ninety.start - 0.05, "gym", 540, 960, 1],
-  [CAL1, "rack", 540, 560, 2.1], [L.rain.start - 0.12, "rack", 440, 1130, 1.35], [L.tuesday.start - 0.08, "rack", 830, 1190, 1.9], [L.where.start - 0.08, "rack", 540, 960, 1], [SOFA, "sofa", 540, 960, 1],
+  [0, "rack", 540, 960, 1], [L.eleven.start - 0.08, "rack", 830, 1190, 1.9], [L.five.start - 0.08, "rack", 395, 1160, 1.5], [L.cute.start - 0.05, "rack", 830, 1190, 2.0], [L.run.start - 0.08, "gym", 540, 960, 1], [L.born.start - 0.05, "gym", 540, 1180, 1.35], [L.ninety.start - 0.05, "gym", 540, 960, 1],
+  [CAL1, "rack", 540, 560, 2.1], [CAL1 + 1.1, "rack", 830, 1190, 1.9], [L.rain.start - 0.12, "rack", 440, 1130, 1.35], [L.tuesday.start - 0.08, "rack", 830, 1190, 1.9], [L.where.start - 0.08, "rack", 540, 960, 1], [SOFA, "sofa", 540, 960, 1],
   [CAL2, "rack", 540, 560, 2.1], [L.spider.start - 0.12, "rack", 395, 1090, 1.5], [L.steve.start - 0.05, "rack", 470, 1070, 1.65], [DOOR, "rack", 540, 960, 1],
   [WALK, "kitchen", 540, 960, 1], [L.fridge.start - 0.05, "kitchen", 560, 1090, 1.18], [L.again.start - 0.25, "rack", 830, 1190, 2.05], [L.twelve.start - 0.12, "kitchen", 425, 1220, 1.45], [WIN - 0.05, "kitchen", 540, 960, 1],
 ];
 const st = new ExplainerStage({ id: "gym-shoes", title: "Gym shoes in January vs. March", duration: DUR, fps: 30, aspect: "9:16", bgm: "bento_warm", bg: "#1F6F78", events: [
-  { t: 0.1, sfx: "pop", gain: 0.4 }, { t: L.run.start - 0.3, sfx: "whoosh", gain: 0.45 }, { t: L.ninety.start, sfx: "click", gain: 0.3 }, { t: CAL1, sfx: "whoosh", gain: 0.4 }, { t: CAL1 + 0.95, sfx: "stamp", gain: 0.3 }, { t: SOFA, sfx: "sub_drop", gain: 0.35 },
+  { t: 0.1, sfx: "pop", gain: 0.4 }, { t: L.run.start - 0.08, sfx: "whoosh", gain: 0.45 }, { t: L.ninety.start, sfx: "click", gain: 0.3 }, { t: CAL1, sfx: "whoosh", gain: 0.4 }, { t: CAL1 + 0.95, sfx: "stamp", gain: 0.3 }, { t: SOFA, sfx: "sub_drop", gain: 0.35 },
   { t: CAL2, sfx: "whoosh", gain: 0.4 }, { t: CAL2 + 0.95, sfx: "stamp", gain: 0.3 }, { t: DOOR, sfx: "riser", gain: 0.2 }, { t: L.back.start - 0.1, sfx: "chime", gain: 0.4 }, { t: WALK, sfx: "whoosh", gain: 0.35 }, { t: L.fridge.start - 0.1, sfx: "stamp", gain: 0.3 }, { t: WIN + 0.05, sfx: "pop", gain: 0.8 }, { t: L.best.end + 0.15, sfx: "chime", gain: 0.6 } ] });
 const { ctx } = st, INK = "#2C2140";
 const on = (t, a, d = 0.3, e = Easing.easeOutCubic) => e(clamp((t - a) / d, 0, 1)), step = (t, f = 12) => Math.floor(t * f + 1e-6) / f, btw = (t, a, b) => t >= a && t < b;
@@ -70,7 +70,7 @@ function barb(x, y, t, o = {}) {
     const P = [[-96, -60, 46], [-104, -120, 42], [-84, -176, 44], [-36, -210, 46], [20, -214, 44], [70, -190, 44], [100, -138, 42], [102, -74, 44], [54, -44, 40], [0, -38, 40], [-52, -40, 40]];
     P.forEach(([a, b, r]) => ell(a, b, r, r, INK)); P.forEach(([a, b, r]) => ell(a, b, r - 9, r - 9, "#C9A7EB")); ell(0, -118, 104, 88, "#C9A7EB"); P.forEach(([a, b, r], i) => { ctx.strokeStyle = "#A884D0"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(a, b, r - 20, i, i + 1.5); ctx.stroke(); });
     rr(-126, -30, 252, 34, 16, "#8F6BB8", 9); for (const a of [-1, 0, 1]) { rr(a * 58 - 29, -262 + Math.abs(a) * 16, 58, 38, 17, "#FF8FB1", 8); line([[a * 58 - 12, -262 + Math.abs(a) * 16 + 9], [a * 58 - 12, -262 + Math.abs(a) * 16 + 29]], "#D9608A", 5); line([[a * 58 + 12, -262 + Math.abs(a) * 16 + 9], [a * 58 + 12, -262 + Math.abs(a) * 16 + 29]], "#D9608A", 5); }
-    eyes({ y: -138, gap: 42, r: 31, lid: 0.45, skin: "#A884D0", blink, lx: o.lx ?? -0.7, ly: o.ly || 0.1, bc: "#6B4793", brow: -0.4 });
+    eyes({ y: -138, gap: 42, r: 31, laugh: o.laugh, lid: 0.45, skin: "#A884D0", blink, lx: o.lx ?? -0.7, ly: o.ly || 0.1, bc: "#6B4793", brow: -0.4 });
     for (const a of [-1, 1]) { ctx.beginPath(); ctx.moveTo(a * 6, -146); ctx.quadraticCurveTo(a * 10, -96, a * 44, -96); ctx.quadraticCurveTo(a * 82, -98, a * 84, -140); ctx.lineTo(a * 98, -182); ctx.quadraticCurveTo(a * 50, -182, a * 6, -168); ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 15; ctx.lineJoin = "round"; ctx.stroke(); ctx.strokeStyle = "#FFC93C"; ctx.lineWidth = 7; ctx.stroke(); }
     mouth(m, { y: -70, flat: 1 });
   });
@@ -91,11 +91,11 @@ function rack(t) {
   rr(90, 1500, 380, 194, 14, "#F2A93B", 11); rr(74, 1470, 412, 60, 14, "#D98C22", 11); word("BOX OF CABLES", 280, 1612, 38, INK); for (const x of [650, 850]) { rr(x, 1440, 120, 210, 26, "#3E7CB1", 11); rr(x - 10, 1624, 190, 72, 34, "#3E7CB1", 11); rr(x - 8, 1430, 136, 40, 16, "#2F6391", 10); }
   const exc = M === 0 ? 1 : 0, pre = t < L.picked.start + 0.75, sad = M > 0 && t < DOOR + 0.3, dust = M === 2 ? 1 : M === 1 ? 0.35 : 0, joy = t > DOOR + 0.2 && t < WALK;
   const hop = (p) => (exc && !pre ? Math.max(0, Math.sin(t * 9 + p)) * 0.28 : joy ? Math.abs(Math.sin((t - DOOR) * 9 + p)) * 0.6 : 0);
-  const bl = btw(t, L.eleven.start, L.eleven.end + 0.2) || btw(t, L.tuesday.start - 0.1, L.tuesday.end);
+  const bl = btw(t, L.eleven.start, L.eleven.end + 0.2) || btw(t, L.tuesday.start - 0.1, L.tuesday.end) || btw(t, L.cute.start, L.cute.end);
   if (M === 2) web(20, 1090, 1);
   shoe("lefty", 235, 1300, t, { dir: 1, lx: bl ? 1 : t < 1.6 ? 1 : joy ? 0.3 : btw(t, L.spider.start, L.steve.start) ? 0.4 : btw(t, L.where.start, SOFA) ? -0.4 : 0.6, ly: btw(t, L.spider.start, DOOR) ? -0.9 : joy ? -0.5 : 0, wide: btw(t, L.spider.start, L.steve.end) || btw(t, DOOR, L.back.start) || (t < 0.5 ? 1 : 0) ? 1 : 0, sad: sad ? 1 : 0, sadLace: sad, brow: sad ? -1 : 0, dust, lift: hop(0), laugh: btw(t, L.newus.start, L.newus.end) ? 1 : 0 });
   shoe("righty", 565, 1300, t, { dir: -1, lx: bl ? 1 : -0.6, ly: btw(t, L.steve.start - 0.5, DOOR) ? -0.8 : joy ? -0.5 : 0, lid: pre ? 0.75 : sad ? 0.35 : 0, sad: sad ? 1 : 0, sadLace: sad, brow: sad ? -1 : 0, dust, lift: hop(1.8), wide: btw(t, L.eleven.end - 0.4, L.five.start) ? 1 : 0, laugh: joy && t > L.back.end ? 1 : 0 });
-  barb(880, 1300, t, { lx: btw(t, DOOR, WALK) ? -0.3 : t > L.again.start - 0.3 && t < L.again.end ? 0 : -0.8 });
+  barb(880, 1300, t, { laugh: btw(t, CAL1 + 1.1, L.told.end) || btw(t, L.couch.end - 0.9, L.couch.end) || btw(t, L.cute.start, L.cute.start + 0.7) || btw(t, L.again.start, L.again.start + 0.6) ? 1 : 0, lx: btw(t, DOOR, WALK) ? -0.3 : t > L.again.start - 0.3 && t < L.again.end ? 0 : -0.8 });
   if (M === 2) { const y = 890 + 24 * Math.sin(t * 1.7), x = 400; line([[x, 200], [x, y]], "rgba(255,255,255,.8)", 5); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) line([[x, y + 8], [x + s * (56 + i * 6), y - 34 + i * 20], [x + s * (70 + i * 3), y + 16 + i * 20 + 5 * Math.sin(t * 7 + i)]], INK, 9); ell(x, y + 10, 40, 37, "#6A5794", 8); for (const s of [-1, 1]) { ell(x + s * 15, y + 6, 13, 14, "#fff", 5); ell(x + s * 15 + 2, y + 9, 5, 6, INK); } line([[x - 11, y + 27], [x, y + 34], [x + 11, y + 27]], INK, 5); if (btw(t, L.steve.start, L.steve.end + 0.4)) { const w = Math.sin(t * 16) * 14; line([[x + 34, y], [x + 84, y - 26], [x + 92 + w, y - 74]], INK, 9); } }
   if (M > 0) { ctx.fillStyle = M === 1 ? "rgba(40,50,120,.2)" : `rgba(24,14,50,${0.36 * (1 - door)})`; ctx.fillRect(X0, -900, WW, 3800); }
   if (door && t < WALK) { const g = ctx.createLinearGradient(1080, 300, 200, 1300); g.addColorStop(0, `rgba(255,240,180,${0.75 * door})`); g.addColorStop(1, "rgba(255,240,180,0)"); poly([[1500, -300], [1500, 1700], [100, 1500], [100 + 500 * (1 - door), 700]], g); for (let i = 0; i < 16; i++) ell(200 + ((i * 197) % 800) + 20 * Math.sin(t + i), 650 + ((i * 331) % 600) - t * 20 % 60, 5, 5, "rgba(255,255,255,.8)"); }
