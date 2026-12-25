@@ -1,0 +1,22 @@
+[
+ {"id":"picked","who":"lefty","gap":0.15,"text":"Righty! Wake up! He bought us for the gym!"},
+ {"id":"newus","who":"righty","gap":0.2,"text":"New year, new us!"},
+ {"id":"eleven","who":"barb","gap":0.3,"text":"Oh, honey. I have seen eleven Januaries."},
+ {"id":"five","who":"lefty","gap":0.45,"text":"He said five A M. Every single day!"},
+ {"id":"run","who":"righty","gap":0.15,"text":"We're running! We're actually running!"},
+ {"id":"born","who":"lefty","gap":0.2,"text":"I was born for this! How long has it been?"},
+ {"id":"ninety","who":"righty","gap":1.25,"text":"Ninety seconds!"},
+ {"id":"rain","who":"righty","gap":0.2,"text":"It's just raining. He'll go tomorrow."},
+ {"id":"tuesday","who":"barb","gap":0.3,"text":"That's what he said last Tuesday."},
+ {"id":"where","who":"lefty","gap":0.25,"text":"So, where is he now?"},
+ {"id":"couch","who":"barb","gap":1.35,"text":"Leg day. On the couch."},
+ {"id":"spider","who":"lefty","gap":0.15,"text":"Um, is that a spider?"},
+ {"id":"steve","who":"righty","gap":0.55,"text":"That's Steve. He lives here now."},
+ {"id":"light","who":"lefty","gap":0.15,"text":"Wait. The light! He's coming!"},
+ {"id":"back","who":"righty","gap":0.6,"text":"We're back, baby!"},
+ {"id":"gym","who":"lefty","gap":0.3,"text":"Is this the gym?"},
+ {"id":"fridge","who":"righty","gap":0.6,"text":"That's the fridge."},
+ {"id":"again","who":"barb","gap":0.4,"text":"Eleven Januaries."},
+ {"id":"twelve","who":"lefty","gap":0.2,"text":"Hey! Twelve steps. That's more than yesterday!"},
+ {"id":"best","who":"righty","gap":2.2,"text":"New personal best!"}
+]
