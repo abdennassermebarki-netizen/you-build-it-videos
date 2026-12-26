@@ -1,0 +1,591 @@
+{
+ "duration": 405.84,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "h1",
+   "text": "This guy could do one push-up. One! So he made a deal with himself.",
+   "scene": 0,
+   "start": 0,
+   "end": 5.400392344497607,
+   "next": 5.6
+  },
+  {
+   "id": "h2",
+   "text": "Every day, for a whole year, he adds one more.",
+   "scene": 5.6,
+   "start": 5.600392344497608,
+   "end": 9.467377990430624,
+   "next": 9.667
+  },
+  {
+   "id": "h3",
+   "text": "Day ten? Ten push-ups. Day one hundred? One hundred. Day three hundred sixty five? Oh no!",
+   "scene": 9.667,
+   "start": 9.667377990430623,
+   "end": 15.687473684210527,
+   "next": 15.887
+  },
+  {
+   "id": "h4",
+   "text": "Halfway through, he almost quits. And at the end, I'll show you a smarter way to do this, starting today.",
+   "scene": 15.887,
+   "start": 15.887473684210526,
+   "end": 23.342976076555022,
+   "next": 23.543
+  },
+  {
+   "id": "h5",
+   "text": "So, does it work? Let's go!",
+   "scene": 23.543,
+   "start": 23.54297607655502,
+   "end": 25.974555023923443,
+   "next": 26.175
+  },
+  {
+   "id": "a1",
+   "text": "Day one. He gets on the floor. One push-up. Done! It took four seconds.",
+   "scene": 26.175,
+   "start": 26.174555023923443,
+   "end": 31.47694736842105,
+   "next": 31.677
+  },
+  {
+   "id": "a2",
+   "text": "And that is the trick. It's so easy, he has no excuse to skip it.",
+   "scene": 31.677,
+   "start": 31.67694736842105,
+   "end": 37.45780861244019,
+   "next": 37.658
+  },
+  {
+   "id": "a3",
+   "text": "One ball goes in the jar. One ball means one day done.",
+   "scene": 37.658,
+   "start": 37.65780861244019,
+   "end": 42.2424976076555,
+   "next": 42.442
+  },
+  {
+   "id": "a4",
+   "text": "Day two, two. Day three, three. He feels like a superhero!",
+   "scene": 42.442,
+   "start": 42.442497607655504,
+   "end": 46.548717703349276,
+   "next": 46.749
+  },
+  {
+   "id": "f1",
+   "text": "But wait! Look closer. He's doing it wrong!",
+   "scene": 46.749,
+   "start": 46.74871770334928,
+   "end": 49.897999999999996,
+   "next": 50.098
+  },
+  {
+   "id": "f2",
+   "text": "His hips are hanging. His head is dropping. And he only goes halfway.",
+   "scene": 50.098,
+   "start": 50.098,
+   "end": 55.16115789473684,
+   "next": 55.361
+  },
+  {
+   "id": "f3",
+   "text": "So let's fix it. Four checks. Try them with me!",
+   "scene": 55.361,
+   "start": 55.36115789473684,
+   "end": 59.228143540669855,
+   "next": 59.428
+  },
+  {
+   "id": "f4",
+   "text": "One. Hands on the floor, a little wider than your shoulders.",
+   "scene": 59.428,
+   "start": 59.42814354066986,
+   "end": 63.53436363636363,
+   "next": 63.734
+  },
+  {
+   "id": "f5",
+   "text": "Two. Make one straight line, from your head to your heels. Squeeze your belly, and squeeze your butt!",
+   "scene": 63.734,
+   "start": 63.73436363636363,
+   "end": 70.47216267942584,
+   "next": 70.672
+  },
+  {
+   "id": "f6",
+   "text": "Three. Don't let your elbows fly out to the sides. Point them back a little.",
+   "scene": 70.672,
+   "start": 70.67216267942584,
+   "end": 76.45302392344497,
+   "next": 76.653
+  },
+  {
+   "id": "f7",
+   "text": "Four. Go low, until your chest almost touches the floor. Then push the floor away!",
+   "scene": 76.653,
+   "start": 76.65302392344498,
+   "end": 82.43388516746411,
+   "next": 82.634
+  },
+  {
+   "id": "f8",
+   "text": "One good push-up beats ten bad ones. Remember that!",
+   "scene": 82.634,
+   "start": 82.63388516746411,
+   "end": 86.0224019138756,
+   "next": 86.222
+  },
+  {
+   "id": "l1",
+   "text": "Now maybe you're thinking, I can't even do one. No problem!",
+   "scene": 86.222,
+   "start": 86.2224019138756,
+   "end": 90.32862200956937,
+   "next": 90.529
+  },
+  {
+   "id": "l2",
+   "text": "On your toes, you push about sixty four percent of your body weight. That's a lot!",
+   "scene": 90.529,
+   "start": 90.52862200956937,
+   "end": 96.54871770334928,
+   "next": 96.749
+  },
+  {
+   "id": "l3",
+   "text": "On your knees, it's about half. Much better.",
+   "scene": 96.749,
+   "start": 96.74871770334929,
+   "end": 99.898,
+   "next": 100.098
+  },
+  {
+   "id": "l4",
+   "text": "Still too hard? Put your hands on a table. Or start standing up, against a wall.",
+   "scene": 100.098,
+   "start": 100.098,
+   "end": 106.1180956937799,
+   "next": 106.318
+  },
+  {
+   "id": "l5",
+   "text": "Wall, table, knees, floor. Start where you can do ten clean ones. Then move down!",
+   "scene": 106.318,
+   "start": 106.31809569377991,
+   "end": 112.09895693779904,
+   "next": 112.299
+  },
+  {
+   "id": "m1",
+   "text": "Day fourteen. Fourteen push-ups. And his chest hurts when he sneezes!",
+   "scene": 112.299,
+   "start": 112.29895693779905,
+   "end": 116.40517703349282,
+   "next": 116.605
+  },
+  {
+   "id": "m2",
+   "text": "That's normal. New exercise, sore muscles. It usually goes away in a few days.",
+   "scene": 116.605,
+   "start": 116.60517703349282,
+   "end": 121.90756937799043,
+   "next": 122.108
+  },
+  {
+   "id": "m3",
+   "text": "Day thirty. Thirty push-ups! But his arms don't look any bigger. What's going on?",
+   "scene": 122.108,
+   "start": 122.10756937799043,
+   "end": 127.40996172248803,
+   "next": 127.61
+  },
+  {
+   "id": "m4",
+   "text": "His brain learned first! In the first weeks, your brain gets better at switching your muscles on.",
+   "scene": 127.61,
+   "start": 127.60996172248804,
+   "end": 134.1085263157895,
+   "next": 134.309
+  },
+  {
+   "id": "m5",
+   "text": "So you get stronger before you look stronger. A lot of people quit right here. Don't!",
+   "scene": 134.309,
+   "start": 134.3085263157895,
+   "end": 140.32862200956941,
+   "next": 140.529
+  },
+  {
+   "id": "s1",
+   "text": "Day sixty. He tries sixty in one go. Forty one, and he's stuck!",
+   "scene": 140.529,
+   "start": 140.5286220095694,
+   "end": 145.59177990430624,
+   "next": 145.792
+  },
+  {
+   "id": "s2",
+   "text": "He tries again the next day. Stuck again! So he does something smart.",
+   "scene": 145.792,
+   "start": 145.79177990430622,
+   "end": 150.85493779904309,
+   "next": 151.055
+  },
+  {
+   "id": "s3",
+   "text": "He splits it. Twenty in the morning. Twenty at lunch. Twenty at night.",
+   "scene": 151.055,
+   "start": 151.05493779904307,
+   "end": 156.11809569377994,
+   "next": 156.318
+  },
+  {
+   "id": "s4",
+   "text": "Same sixty push-ups. But now, every single one is clean.",
+   "scene": 156.318,
+   "start": 156.31809569377992,
+   "end": 160.18508133971295,
+   "next": 160.385
+  },
+  {
+   "id": "s5",
+   "text": "And he stops before his arms give up. Always leave two or three in the tank!",
+   "scene": 160.385,
+   "start": 160.38508133971294,
+   "end": 166.40517703349283,
+   "next": 166.605
+  },
+  {
+   "id": "c1",
+   "text": "Day one hundred! Ten sets of ten. He does them while the coffee is brewing!",
+   "scene": 166.605,
+   "start": 166.60517703349282,
+   "end": 172.38603827751197,
+   "next": 172.586
+  },
+  {
+   "id": "c2",
+   "text": "And now, in the mirror. Hey! Is that a chest?",
+   "scene": 172.586,
+   "start": 172.58603827751196,
+   "end": 176.453023923445,
+   "next": 176.653
+  },
+  {
+   "id": "c3",
+   "text": "In one study, some people did push-ups, and others did a light bench press. After eight weeks, both grew about the same muscle.",
+   "scene": 176.653,
+   "start": 176.65302392344498,
+   "end": 185.30469856459334,
+   "next": 185.505
+  },
+  {
+   "id": "c4",
+   "text": "So yes, the floor works. You don't need a gym to begin.",
+   "scene": 185.505,
+   "start": 185.50469856459333,
+   "end": 190.08938755980864,
+   "next": 190.289
+  },
+  {
+   "id": "p1",
+   "text": "But there's a problem. Push-ups train your chest, your shoulders and your arms. But your back? Almost nothing!",
+   "scene": 190.289,
+   "start": 190.28938755980863,
+   "end": 197.02718660287084,
+   "next": 197.227
+  },
+  {
+   "id": "p2",
+   "text": "So twice a week, he pulls too. Pull-ups on a bar, or rows with a heavy backpack.",
+   "scene": 197.227,
+   "start": 197.22718660287083,
+   "end": 203.72575119617227,
+   "next": 203.926
+  },
+  {
+   "id": "p3",
+   "text": "Push, and pull. That's how you build a strong body, front and back.",
+   "scene": 203.926,
+   "start": 203.92575119617226,
+   "end": 208.98890909090912,
+   "next": 209.189
+  },
+  {
+   "id": "b1",
+   "text": "Then, day one hundred eighty three. It's raining. He slept four hours. And he has one hundred eighty three push-ups to do.",
+   "scene": 209.189,
+   "start": 209.1889090909091,
+   "end": 217.36211483253592,
+   "next": 217.562
+  },
+  {
+   "id": "b2",
+   "text": "He does twelve. And he sits down.",
+   "scene": 217.562,
+   "start": 217.5621148325359,
+   "end": 220.2329282296651,
+   "next": 220.433
+  },
+  {
+   "id": "b3",
+   "text": "This is the day he almost quits.",
+   "scene": 220.433,
+   "start": 220.4329282296651,
+   "end": 223.1037416267943,
+   "next": 223.304
+  },
+  {
+   "id": "b4",
+   "text": "So he makes a new rule. On a bad day, knees are okay. Small sets are okay. Just show up!",
+   "scene": 223.304,
+   "start": 223.30374162679428,
+   "end": 230.75924401913878,
+   "next": 230.959
+  },
+  {
+   "id": "b5",
+   "text": "Then, his wrist starts to hurt. Sharp pain! And that is different.",
+   "scene": 230.959,
+   "start": 230.95924401913877,
+   "end": 235.54393301435408,
+   "next": 235.744
+  },
+  {
+   "id": "b6",
+   "text": "Sore muscles? Keep moving. Sharp pain in a joint? Stop, and rest. And if it stays, see a doctor.",
+   "scene": 235.744,
+   "start": 235.74393301435407,
+   "end": 242.96020095693783,
+   "next": 243.16
+  },
+  {
+   "id": "b7",
+   "text": "He takes four days off. The jar waits for him. And when he comes back, he's still strong!",
+   "scene": 243.16,
+   "start": 243.1602009569378,
+   "end": 249.89800000000002,
+   "next": 250.098
+  },
+  {
+   "id": "e1",
+   "text": "Now, you train on the floor. But you grow in the kitchen, and in bed!",
+   "scene": 250.098,
+   "start": 250.098,
+   "end": 255.87886124401916,
+   "next": 256.079
+  },
+  {
+   "id": "e2",
+   "text": "At every meal, he eats some protein. Eggs, chicken, fish, beans, or yogurt.",
+   "scene": 256.079,
+   "start": 256.07886124401915,
+   "end": 261.142019138756,
+   "next": 261.342
+  },
+  {
+   "id": "e3",
+   "text": "And he sleeps seven to nine hours. That's when his body does a lot of the repair work.",
+   "scene": 261.342,
+   "start": 261.342019138756,
+   "end": 268.0798181818182,
+   "next": 268.28
+  },
+  {
+   "id": "e4",
+   "text": "What about his belly? Push-ups don't melt belly fat. One push-up burns less than one calorie!",
+   "scene": 268.28,
+   "start": 268.2798181818182,
+   "end": 274.2999138755981,
+   "next": 274.5
+  },
+  {
+   "id": "e5",
+   "text": "You lose fat when you eat a little less than you burn. Push-ups help you keep the muscle.",
+   "scene": 274.5,
+   "start": 274.4999138755981,
+   "end": 281.2377129186603,
+   "next": 281.438
+  },
+  {
+   "id": "t1",
+   "text": "Day two hundred fifty. His shirt is too tight. And his friends want to know his secret.",
+   "scene": 281.438,
+   "start": 281.4377129186603,
+   "end": 287.93627751196175,
+   "next": 288.136
+  },
+  {
+   "id": "t2",
+   "text": "Bro, what are you taking? Nothing! Just plus one.",
+   "scene": 288.136,
+   "start": 288.13627751196174,
+   "end": 291.5247942583732,
+   "next": 291.725
+  },
+  {
+   "id": "t3",
+   "text": "And there's something you can't see. His heart.",
+   "scene": 291.725,
+   "start": 291.7247942583732,
+   "end": 294.8740765550239,
+   "next": 295.074
+  },
+  {
+   "id": "t4",
+   "text": "Scientists followed eleven hundred firefighters for ten years. The men who could do more than forty push-ups had far fewer heart problems than the men who could do less than ten.",
+   "scene": 295.074,
+   "start": 295.0740765550239,
+   "end": 306.5965645933015,
+   "next": 306.797
+  },
+  {
+   "id": "t5",
+   "text": "That doesn't prove push-ups protect your heart. But being fit? That's a really good sign!",
+   "scene": 306.797,
+   "start": 306.79656459330147,
+   "end": 312.5774258373206,
+   "next": 312.777
+  },
+  {
+   "id": "y1",
+   "text": "And then, day three hundred sixty five!",
+   "scene": 312.777,
+   "start": 312.7774258373206,
+   "end": 315.4482392344498,
+   "next": 315.648
+  },
+  {
+   "id": "y2",
+   "text": "He starts in the morning. Sets of fifteen. All day long.",
+   "scene": 315.648,
+   "start": 315.64823923444976,
+   "end": 319.75445933014356,
+   "next": 319.954
+  },
+  {
+   "id": "y3",
+   "text": "Three hundred sixty three! Three hundred sixty four! Three hundred, sixty, five!",
+   "scene": 319.954,
+   "start": 319.95445933014355,
+   "end": 324.5391483253589,
+   "next": 324.739
+  },
+  {
+   "id": "y4",
+   "text": "That's sixty six thousand, seven hundred and ninety five push-ups. And he started with one!",
+   "scene": 324.739,
+   "start": 324.7391483253589,
+   "end": 330.52000956937803,
+   "next": 330.72
+  },
+  {
+   "id": "y5",
+   "text": "Okay, with his rest days, it really took him three hundred sixty nine days. And nobody cares!",
+   "scene": 330.72,
+   "start": 330.720009569378,
+   "end": 337.21857416267943,
+   "next": 337.419
+  },
+  {
+   "id": "y6",
+   "text": "Same guy. Same room. Same floor. Look at the difference!",
+   "scene": 337.419,
+   "start": 337.4185741626794,
+   "end": 341.28555980861245,
+   "next": 341.486
+  },
+  {
+   "id": "z1",
+   "text": "Now, let's be honest. Should you do three hundred push-ups a day? No! You don't need that.",
+   "scene": 341.486,
+   "start": 341.48555980861244,
+   "end": 347.9841244019139,
+   "next": 348.184
+  },
+  {
+   "id": "z2",
+   "text": "After about thirty in a row, you mostly train your stamina. To grow, make them harder instead!",
+   "scene": 348.184,
+   "start": 348.1841244019139,
+   "end": 354.68268899521536,
+   "next": 354.883
+  },
+  {
+   "id": "z3",
+   "text": "So here is the smarter plan. Step one. Count how many clean push-ups you can do today. That's your number.",
+   "scene": 354.883,
+   "start": 354.88268899521535,
+   "end": 362.33819138755985,
+   "next": 362.538
+  },
+  {
+   "id": "z4",
+   "text": "Step two. Do half your number. Three sets, three days a week.",
+   "scene": 362.538,
+   "start": 362.53819138755983,
+   "end": 367.1228803827751,
+   "next": 367.323
+  },
+  {
+   "id": "z5",
+   "text": "Step three. Every week, add one to each set. Not every day. Every week!",
+   "scene": 367.323,
+   "start": 367.3228803827751,
+   "end": 372.6252727272728,
+   "next": 372.825
+  },
+  {
+   "id": "z6",
+   "text": "Step four. When you reach twenty, make it harder. Put your feet on a chair, or wear a heavy backpack.",
+   "scene": 372.825,
+   "start": 372.82527272727276,
+   "end": 380.28077511961726,
+   "next": 380.481
+  },
+  {
+   "id": "z7",
+   "text": "And do a pulling exercise on the same days. That's it. That's the whole plan!",
+   "scene": 380.481,
+   "start": 380.48077511961725,
+   "end": 386.2616363636364,
+   "next": 386.462
+  },
+  {
+   "id": "w1",
+   "text": "He didn't start strong. He started with one.",
+   "scene": 386.462,
+   "start": 386.4616363636364,
+   "end": 389.6109186602871,
+   "next": 389.811
+  },
+  {
+   "id": "w2",
+   "text": "So, what's your number today? Go down, try it, and write it in the comments. No number is too small!",
+   "scene": 389.811,
+   "start": 389.8109186602871,
+   "end": 397.2664210526316,
+   "next": 397.466
+  },
+  {
+   "id": "w3",
+   "text": "Next, watch him try the plank, every day, for thirty days. Day one is a disaster!",
+   "scene": 397.466,
+   "start": 397.4664210526316,
+   "end": 403.4865167464115,
+   "next": 403.687
+  },
+  {
+   "id": "w4",
+   "text": "See you there. Plus one!",
+   "scene": 403.687,
+   "start": 403.6865167464115,
+   "end": 405.6396267942584,
+   "next": 405.84
+  }
+ ]
+}
