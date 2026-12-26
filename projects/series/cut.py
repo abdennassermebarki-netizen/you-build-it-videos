@@ -3,7 +3,7 @@ import json,sys,pathlib,subprocess,math
 import numpy as np, soundfile as sf
 here=pathlib.Path(sys.argv[1]); D=pathlib.Path(sys.argv[2]); picks=json.load(open(sys.argv[3])); sr=24000; BEAT=60/125.4; PH=.098; H=BEAT/2; TEMPO=dict(short=1.06,minute=1.0,long=1.0); (here/"out").mkdir(exist_ok=True)
 def take(i,cut):
-    r=subprocess.run(["ffmpeg","-v","error","-i",str(D/f"{i}_{picks[i]}.wav"),"-af",f"atempo={TEMPO[cut]},silenceremove=stop_periods=-1:stop_duration=0.2:stop_silence=0.12:stop_threshold=-40dB,highpass=f=80,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90:makeup=2","-f","f32le","-ar",str(sr),"-ac","1","-"],capture_output=True,check=True).stdout
+    r=subprocess.run(["ffmpeg","-v","error","-i",str(D/f"{i}_{picks[i]}.wav"),"-af",f"atempo={TEMPO[cut]},silenceremove=stop_periods=-1:stop_duration={'0.42' if cut=='long' else '0.2'}:stop_silence={'0.34' if cut=='long' else '0.12'}:stop_threshold=-40dB,highpass=f=80,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90:makeup=2","-f","f32le","-ar",str(sr),"-ac","1","-"],capture_output=True,check=True).stdout
     a=np.frombuffer(r,np.float32).copy(); l=np.where(abs(a)>.015)[0]; a=a[max(0,l[0]-150):l[-1]+1000]; return a*.13/np.sqrt((a[abs(a)>.015]**2).mean())
 S=json.loads((here/"script.json").read_text())
 for cut in (sys.argv[4:] or ("short","minute")):
