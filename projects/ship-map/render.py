@@ -64,6 +64,7 @@ def captions():
 CAPS = captions()
 
 class Film:
+    MAPS = "map.json"; LAYERS = (("eu7", 5500, 9000), ("as7", 5500, 9000), ("it8", 20000, 29000), ("jk8", 20000, 29000))
     def __init__(s, data, W, H):
         s.W, s.H, s.port = W, H, H > W
         s.u = min(W, H) / 1080
@@ -76,7 +77,7 @@ class Film:
         s.vig = (1 - .42 * np.clip(d - .45, 0, 1) ** 1.5)[..., None].astype(np.float32)
 
     def maps(s, data):
-        meta = json.load(open(data + "/map.json")); s.layers = {}
+        meta = json.load(open(data + "/" + s.MAPS)); s.layers = {}
         lut = np.clip(255 * (np.arange(256) / 255.) ** .80 * 1.10, 0, 255).astype(np.uint8)
         for n, m in meta.items():
             im = cv2.LUT(np.load(f"{data}/{n}.npy"), lut)
@@ -154,7 +155,7 @@ class Film:
 
     def basemap(s, x0, y0, S):
         out = None
-        for n, a in (("world", 1.), ("eu7", ss(5500, 9000, S)), ("as7", ss(5500, 9000, S)), ("it8", ss(20000, 29000, S)), ("jk8", ss(20000, 29000, S))):
+        for n, a in [("world", 1.)] + [(n, ss(lo, hi, S)) for n, lo, hi in s.LAYERS]:
             if a <= 0: continue
             lx, ly, pyr = s.layers[n]; pp, im = pyr[0]
             for q in pyr:
