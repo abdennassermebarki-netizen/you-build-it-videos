@@ -1,0 +1,127 @@
+{
+ "duration": 63.4333,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Hold a plank every single day, for thirty days! Watch this!",
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 4.461,
+   "next": 5.361
+  },
+  {
+   "id": "d1",
+   "text": "Day one! Twelve seconds! And, he's down!",
+   "scene": 5.361,
+   "start": 5.421,
+   "end": 8.266,
+   "next": 9.428
+  },
+  {
+   "id": "form",
+   "text": "Elbows under your shoulders! Squeeze your belly! Don't drop your hips!",
+   "scene": 9.428,
+   "start": 9.488,
+   "end": 13.213,
+   "next": 13.734
+  },
+  {
+   "id": "d2",
+   "text": "Day two! Don't make him laugh! His belly hurts!",
+   "scene": 13.734,
+   "start": 13.794,
+   "end": 16.676,
+   "next": 17.323
+  },
+  {
+   "id": "d5",
+   "text": "Day five! Twenty seconds! Ow! It still hurts!",
+   "scene": 17.323,
+   "start": 17.383,
+   "end": 20.522,
+   "next": 21.39
+  },
+  {
+   "id": "breathe",
+   "text": "And don't hold your breath! Breathe, nice and slow!",
+   "scene": 21.39,
+   "start": 21.45,
+   "end": 23.892,
+   "next": 24.5
+  },
+  {
+   "id": "d10",
+   "text": "Day ten! Thirty seconds! Too hard? Put your knees down!",
+   "scene": 24.5,
+   "start": 24.56,
+   "end": 28.034,
+   "next": 29.045
+  },
+  {
+   "id": "hurt",
+   "text": "Does your lower back hurt? Stop! Lift your hips, and try again!",
+   "scene": 29.045,
+   "start": 29.105,
+   "end": 32.845,
+   "next": 33.352
+  },
+  {
+   "id": "bad",
+   "text": "Day fourteen. He missed a day. So what? He came back!",
+   "scene": 33.352,
+   "start": 33.412,
+   "end": 36.7,
+   "next": 37.658
+  },
+  {
+   "id": "d20",
+   "text": "Day twenty! Forty five seconds! And look, less shaking!",
+   "scene": 37.658,
+   "start": 37.718,
+   "end": 41.103,
+   "next": 42.203
+  },
+  {
+   "id": "d25",
+   "text": "Day twenty five! He forgets to look at the clock!",
+   "scene": 42.203,
+   "start": 42.263,
+   "end": 44.908,
+   "next": 45.792
+  },
+  {
+   "id": "truth",
+   "text": "Will it melt your belly fat? No! But it makes your middle strong!",
+   "scene": 45.792,
+   "start": 45.852,
+   "end": 49.989,
+   "next": 50.816
+  },
+  {
+   "id": "d30",
+   "text": "Day thirty! One! Full! Minute!",
+   "scene": 50.816,
+   "start": 50.876,
+   "end": 53.298,
+   "next": 54.883
+  },
+  {
+   "id": "more",
+   "text": "Now, don't just go longer. Make it harder! Lift one foot!",
+   "scene": 54.883,
+   "start": 54.943,
+   "end": 58.253,
+   "next": 59.189
+  },
+  {
+   "id": "cta",
+   "text": "So, how long can you hold? Comment your time!",
+   "scene": 59.189,
+   "start": 59.249,
+   "end": 61.917,
+   "next": 63.256
+  }
+ ]
+}

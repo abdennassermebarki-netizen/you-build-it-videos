@@ -22,18 +22,20 @@ const cr = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * 
 let BF = 0.5; const setBody = (f) => { BF = f; }, AK = () => lerp(0.8, 1.2, BF);
 const wid0 = (s, k) => { let i = 0; while (i < ST.length - 2 && s > ST[i + 1][0]) i++; const g = (j) => ST[clamp(j, 0, ST.length - 1)][k]; return cr(g(i - 1), g(i), g(i + 1), g(i + 2), clamp((s - ST[i][0]) / (ST[i + 1][0] - ST[i][0]), 0, 1)); };
 const wid = (s, k) => { const v = wid0(s, k); return k === 2 ? v + 30 * (1 - BF) * Math.exp(-(((s - 205) / 52) ** 2)) + 9 * BF * Math.exp(-(((s - 70) / 48) ** 2)) : v + 9 * (BF - 0.4) * Math.exp(-(((s - 60) / 70) ** 2)); };
-function pose(u, o = {}) { if (o.kn) return kneel(u); // feet at x=0 on the floor, hands at o.hb above it; o.sag drops the hips
-  const hb = o.hb || 0, th = lerp(hb ? 0.668 : 0.328, hb ? 0.34 : 0.036, u), d = [Math.cos(th), -Math.sin(th)], A = [26 * u, -78], q = (l, s = 0) => [A[0] + d[0] * l, A[1] + d[1] * l + s], sag = o.sag || 0, Sh = q(760), Hp = q(478, sag), K = q(240, sag * 0.42), H = [hb ? 694 : 716, -hb - 8];
+const fore = (S, up) => { const h = Math.max(4, -24 - S[1]), E = [S[0] + Math.sqrt(Math.max(0, up * up - h * h)), -24]; return { E, H: [E[0] + 142, -8] }; }; // plank arms: elbow and forearm flat on the floor
+function pose(u, o = {}) { if (o.kn) return kneel(u, o); // feet at x=0 on the floor, hands at o.hb above it; o.sag drops the hips
+  const hb = o.hb || 0, th = o.pl ? lerp(0.139, 0.02, u) : lerp(hb ? 0.668 : 0.328, hb ? 0.34 : 0.036, u), d = [Math.cos(th), -Math.sin(th)], A = [26 * u, -78], q = (l, s = 0) => [A[0] + d[0] * l, A[1] + d[1] * l + s], sag = o.sag || 0, Sh = q(760), Hp = q(478, sag), K = q(240, sag * 0.42), H = [hb ? 694 : 716, -hb - 8];
   const up = lerp(168, 128, u), fo = lerp(150, 146, u), D = clamp(Math.hypot(H[0] - Sh[0], H[1] - Sh[1]), 20, up + fo - 0.5), a = Math.acos(clamp((up * up + D * D - fo * fo) / (2 * up * D), -1, 1)), g = Math.atan2(H[1] - Sh[1], H[0] - Sh[0]), E = [Sh[0] + Math.cos(g + a) * up, Sh[1] + Math.sin(g + a) * up];
   const J = [[Sh[0] * 2 - Hp[0], Sh[1] * 2 - Hp[1] + sag * 0.5], Sh, Hp, K, A, [A[0] * 2 - K[0], A[1] * 2 - K[1]]], cut = [0, 282, 520, 760];
   const C = (s) => { const i = s < 282 ? 0 : s < 520 ? 1 : 2, v = (s - cut[i]) / (cut[i + 1] - cut[i]); return [0, 1].map((k) => cr(J[i][k], J[i + 1][k], J[i + 2][k], J[i + 3][k], v)); };
   const P = (s, off) => { const a = C(s - 3), b = C(s + 3), m = Math.hypot(b[0] - a[0], b[1] - a[1]), c = C(s); return [c[0] - ((b[1] - a[1]) / m) * off, c[1] + ((b[0] - a[0]) / m) * off]; }; // off > 0 is the back
+  if (o.pl) return { A, K, Hp, S: Sh, ...fore(Sh, 162), P, th, u };
   return { A, K, Hp, S: Sh, E, H, P: (s, off) => P(s, off), th, u };
 }
-function kneel(u) { // easier version: knees on the mat, shins up
-  const th = lerp(0.56, 0.1, u), d = [Math.cos(th), -Math.sin(th)], K = [212 + 20 * u, -36], A = [K[0] - 196, -132], q = (l) => [K[0] + d[0] * l, K[1] + d[1] * l], Sh = q(520), Hp = q(238), H = [706, -8], up = lerp(168, 128, u), fo = lerp(150, 146, u), D = clamp(Math.hypot(H[0] - Sh[0], H[1] - Sh[1]), 20, up + fo - 0.5), a = Math.acos(clamp((up * up + D * D - fo * fo) / (2 * up * D), -1, 1)), g = Math.atan2(H[1] - Sh[1], H[0] - Sh[0]), E = [Sh[0] + Math.cos(g + a) * up, Sh[1] + Math.sin(g + a) * up];
+function kneel(u, o = {}) { // easier version: knees on the mat, shins up
+  const th = o.pl ? 0.29 : lerp(0.56, 0.1, u), d = [Math.cos(th), -Math.sin(th)], K = [212 + 20 * u, -36], A = [K[0] - 196, -132], q = (l) => [K[0] + d[0] * l, K[1] + d[1] * l], Sh = q(520), Hp = q(238), H = [706, -8], up = lerp(168, 128, u), fo = lerp(150, 146, u), D = clamp(Math.hypot(H[0] - Sh[0], H[1] - Sh[1]), 20, up + fo - 0.5), a = Math.acos(clamp((up * up + D * D - fo * fo) / (2 * up * D), -1, 1)), g = Math.atan2(H[1] - Sh[1], H[0] - Sh[0]), E = [Sh[0] + Math.cos(g + a) * up, Sh[1] + Math.sin(g + a) * up];
   const J = [[Sh[0] * 2 - Hp[0], Sh[1] * 2 - Hp[1]], Sh, Hp, K, A, [A[0] * 2 - K[0], A[1] * 2 - K[1]]], cut = [0, 282, 520, 760], C = (s) => { const i = s < 282 ? 0 : s < 520 ? 1 : 2, v = (s - cut[i]) / (cut[i + 1] - cut[i]); return [0, 1].map((k) => cr(J[i][k], J[i + 1][k], J[i + 2][k], J[i + 3][k], v)); };
-  return { A, K, Hp, S: Sh, E, H, th, u, kn: 1, P: (s, off) => { const a = C(s - 3), b = C(s + 3), m = Math.hypot(b[0] - a[0], b[1] - a[1]), c = C(s); return [c[0] - ((b[1] - a[1]) / m) * off, c[1] + ((b[0] - a[0]) / m) * off]; } };
+  return { A, K, Hp, S: Sh, ...(o.pl ? fore(Sh, 162) : { E, H }), th, u, kn: 1, P: (s, off) => { const a = C(s - 3), b = C(s + 3), m = Math.hypot(b[0] - a[0], b[1] - a[1]), c = C(s); return [c[0] - ((b[1] - a[1]) / m) * off, c[1] + ((b[0] - a[0]) / m) * off]; } };
 }
 const strip = (p, a, b, back, front, n = 26) => { const q = new Path2D(), v = []; for (let i = 0; i <= n; i++) { const s = lerp(a, b, i / n); v.push(p.P(s, back(s, i / n))); } for (let i = n; i >= 0; i--) { const s = lerp(a, b, i / n); v.push(p.P(s, front(s, i / n))); } v.forEach((k, i) => (i ? q.lineTo(...k) : q.moveTo(...k))); q.closePath(); return q; };
 const inkP = (p, c, w = 7, o = INK) => { ctx.lineJoin = ctx.lineCap = "round"; if (w) { ctx.strokeStyle = o; ctx.lineWidth = w * 2; ctx.stroke(p); } ctx.fillStyle = c; ctx.fill(p); };
@@ -58,7 +60,7 @@ function man(u, t, o = {}) {
   const p = pose(u, o), m = o.m || {}, whole = strip(p, -44, 772, (s) => wid(s, 1), (s) => -wid(s, 2), 70);
   if (o.ghost !== undefined) { ctx.save(); ctx.globalAlpha *= o.ghost; ctx.fillStyle = "rgba(255,59,59,.35)"; ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.setLineDash([18, 14]); ctx.fill(whole); ctx.stroke(whole); ctx.restore(); return p; }
   // far arm and leg, in shade
-  ctx.save(); ctx.translate(20, -9); sh1(p, u, ["#B9B7C2", "#8E8B9C"]); inkP(strip(p, 380, 760, (s) => wid(s, 1) * 0.95, (s) => -wid(s, 2) * 0.95), SD[1]); ctx.restore(); ctx.save(); ctx.translate(26, -7); const fa = limbP(p.S, p.E, 38 * AK(), 33 * AK(), 25 * AK()), fb = limbP(p.E, p.H, 27 * AK(), 26 * AK(), 15); inkP(fa, SD[1]); inkP(fb, SD[1]); ctx.fillStyle = SD[1]; ctx.fill(fa); hand(p.H, SD[1]); ctx.restore();
+  ctx.save(); ctx.translate(20, -9); if (o.lift) { const h = p.P(440, 0), k = [lerp(p.K[0], h[0] - 200, o.lift), lerp(p.K[1], h[1] - 40, o.lift)], a = [lerp(p.A[0], h[0] - 415, o.lift), lerp(p.A[1], h[1] - 112, o.lift)]; at(a[0], a[1], 1, 1, 0.35 * o.lift, () => shoe([0, 0], u, ["#B9B7C2", "#8E8B9C"])); const lo = limbP(k, a, 38, 36, 21); inkP(limbP(h, k, 46, 46, 38), SD[1]); inkP(lo, SD[1]); ctx.fillStyle = SD[1]; ctx.fill(limbP(h, k, 46, 46, 38)); } else { sh1(p, u, ["#B9B7C2", "#8E8B9C"]); inkP(strip(p, 380, 760, (s) => wid(s, 1) * 0.95, (s) => -wid(s, 2) * 0.95), SD[1]); } ctx.restore(); ctx.save(); ctx.translate(26, -7); const fa = limbP(p.S, p.E, 38 * AK(), 33 * AK(), 25 * AK()), fb = limbP(p.E, p.H, 27 * AK(), 26 * AK(), 15); inkP(fa, SD[1]); inkP(fb, SD[1]); ctx.fillStyle = SD[1]; ctx.fill(fa); hand(p.H, SD[1]); ctx.restore();
   const hc = head(p, t, o); sh1(p, u, ["#FFFFFF", "#FF7A1A"]);
   const mid = p.P(280, 0); inkP(whole, lg(mid[0], mid[1] - 80, mid[0] + 10, mid[1] + 75, ...SK)); ctx.save(); ctx.clip(whole);
   const soft = "rgba(110,62,38,.55)", cv = (a, b, c, w = 5) => line([p.P(...a), p.P(...b), p.P(...c)], soft, w); cv([128, -72], [118, -34], [70, -20]); cv([60, 40], [130, 6], [212, 8]); for (const s of [160, 188, 216]) cv([s, -60], [s + 3, -34], [s + 2, -22], 4); cv([540, 6], [600, 12], [660, 4]); cv([30, 50], [70, 34], [90, 10], 4); ctx.restore();
@@ -115,5 +117,5 @@ function front(f, num, mood, act) { // f = 0 (day 1) .. 1 (day 365): shoulders, 
   if (late) { inkP(late[0], late[1]); ctx.fillStyle = late[1]; ctx.beginPath(); ctx.arc(late[2][0], late[2][1], ar * 0.64, 0, TAU); ctx.fill(); WB(late[2], late[3], late[0]); late[4](late[3]); }
   at(0, -360 + drop * 0.6, 1.3, 1.3, act === "slump" ? 0.07 : 0, () => face(mood));
 }
-return { on, step, btw, at, fillS, ell, rr, poly, line, word, lg, glow, hash, io, wave, SK, SD, HP, cr, wid, setBody, pose, strip, inkP, limbP, shoe, hand, head, muscle, sidePatch, man, WB, join, face, fist, front, INK, RED, GREEN, HOT };
+return { ctx, on, step, btw, at, fillS, ell, rr, poly, line, word, lg, glow, hash, io, wave, SK, SD, HP, cr, wid, setBody, pose, strip, inkP, limbP, shoe, hand, head, muscle, sidePatch, man, WB, join, face, fist, front, INK, RED, GREEN, HOT };
 }

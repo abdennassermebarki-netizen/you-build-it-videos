@@ -6,7 +6,7 @@ m,r=sf.read(sys.argv[3]); m=m.mean(1) if m.ndim>1 else m; m=resample_poly(m,SR//
 mus=m[:c+x].copy()
 while len(mus)<N+x: seg=m[a:c+x].copy(); mus[-x:]*=1-f; seg[:x]*=f; mus=np.concatenate([mus[:-x],mus[-x:]+seg[:x],seg[x:]])
 mus=mus[:N]/np.sqrt((m**2).mean()); fx=np.zeros(N)
-import pathlib; FX=pathlib.Path(__file__).parent.parent/"series/fx"   # sounds made with earshot; each one's peak lands on the cut
+import pathlib; FX=pathlib.Path(__file__).parent/"fx"   # sounds made with earshot; each one's peak lands on the cut
 def fxs(n): x,r=sf.read(FX/f"{n}.wav"); x=x.mean(1) if x.ndim>1 else x; x=resample_poly(x,SR//np.gcd(SR,r),r//np.gcd(SR,r)); return x/np.abs(x).max()
 G={"whoosh":.17,"hit":.4,"pop":.3,"good":.22,"win":.26,"rep":.24,"bad":.16,"soft":.2,"drop":.3,"cheer":.3}
 for e in json.load(open(sys.argv[1])):
