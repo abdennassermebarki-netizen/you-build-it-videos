@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cracking boiled eggs</title></head><body>
+<script type="module">
+// Three boiled eggs react to being cracked. Picture is cut and lip-synced to an external soundtrack (see build.mjs).
+// World space is 1080x1920 (portrait); the camera reframes the same world for 16:9.
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, Easing, createRng, TAU } from "/core/runtime/motion.js";
+const TL = await (await fetch(new URL("./timeline.json", import.meta.url))).json(), DUR = TL.duration;
+
+// a = front egg (gets cracked), b = left egg in the towel turban, c = right egg with hoops
+const LINES = [[0.3, 1.71, "c"], [1.71, 3.2, "b"], [3.3, 5.72, "b"], [5.72, 7.36, "a"], [7.36, 8.6, "c"], [8.6, 9.45, "a"], [11.7, 13.75, "a"], [14.5, 17.76, "a"], [17.85, 19.95, "c"],
+  [20, 24.79, "a"], [24.79, 26.62, "b"], [26.62, 30.75, "a"], [34.45, 37, "b"], [37, 38.2, "a"], [40.55, 42.4, "b"], [42.4, 45.62, "c"], [48.55, 52.12, "c"], [52.12, 55.1, "a"], [55.1, 57, "b"], [58.75, 59.88, "c"], [59.88, 61.8, "a"]];
+const LAUGH = [[9.45, 11.62], [30.75, 34.4], [38.2, 40.55], [45.62, 48.45], [57, 58.63], [61.8, 65]];
+const SHOTS = [ // [start, set, camera x, y, zoom]
+  [0, "wide", 540, 960, 1], [1.71, "pot", 540, 960, 1], [3.33, "wide", 540, 960, 1], [5.72, "wide", 520, 1170, 1.75], [7.36, "wide", 700, 1090, 1.9], [8.6, "wide", 540, 960, 1],
+  [13.79, "prep", 540, 960, 1], [17.92, "wide", 540, 1060, 1.45], [20.04, "prep", 540, 960, 1.12], [21.04, "prep", 540, 960, 1], [24.79, "wide", 540, 1060, 1.45], [26.63, "prep", 540, 1000, 1.15],
+  [31.29, "wide", 540, 960, 1], [34.45, "wide", 480, 1100, 1.45], [38.2, "wide", 540, 960, 1], [40.58, "wide", 400, 1090, 2.0], [42.42, "wide", 710, 1100, 2.0], [45.63, "wide", 540, 960, 1],
+  [49.9, "wide", 660, 1110, 1.6], [52.12, "wide", 520, 1200, 1.7], [54.08, "wide", 522, 1262, 6.4], [54.88, "wide", 470, 1100, 1.5], [57, "wide", 540, 960, 1], [58.63, "wide", 700, 1100, 2.0], [59.9, "wide", 520, 1200, 1.7], [60.5, "wide", 522, 1262, 6.4], [62.04, "wide", 540, 960, 1],
+];
+const TAPS = [14.74, 15.6, 16.5], TAKE = 12.35, PLACE = 33.35, SEASON = 47.75;
+
+const st = new ExplainerStage({ id: "boiled-eggs", title: "Cracking boiled eggs", duration: DUR, fps: 30, aspect: "9:16", bg: "#DDEBF2", events: [] });
+const { ctx } = st, INK = "#3B2338";
+const on = (t, a, d = 0.3, e = Easing.easeOutCubic) => e(clamp((t - a) / d, 0, 1));
+const step = (t, fps = 12) => Math.floor(t * fps + 1e-6) / fps;
+const at = (x, y, sx, sy, r, fn) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(sx, sy); fn(); ctx.restore(); };
+const fillS = (c, w = 0, o = INK) => { ctx.fillStyle = c; ctx.fill(); if (w) { ctx.strokeStyle = o; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); } };
+const ell = (x, y, rx, ry, c, w = 0, o = INK) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, TAU); fillS(c, w, o); };
+const poly = (p, c, w = 0, o = INK) => { ctx.beginPath(); p.forEach((q, i) => (i ? ctx.lineTo(...q) : ctx.moveTo(...q))); ctx.closePath(); fillS(c, w, o); };
+const rr = (x, y, w, h, r, c, lw = 0, o = INK) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); fillS(c, lw, o); };
+const line = (p, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(...p[0]); if (p.length === 3) ctx.quadraticCurveTo(...p[1], ...p[2]); else p.slice(1).forEach((q) => ctx.lineTo(...q)); ctx.stroke(); };
+
+const fr = (a, t) => a[clamp(Math.floor(step(t, 15) * 30), 0, a.length - 1)] || 0;
+const laughing = (t) => LAUGH.some(([a, b]) => t >= a && t < b);
+const speaker = (t) => (LINES.find(([a, b]) => t >= a && t < b) || [])[2];
+
+// ---------- eggs ----------
+const LOOK = {
+  a: { shell: "#E9B98C", shade: "#D79C6C", lid: "#C98A9C", lip: "#D8385E", dot: "#B9744A" },
+  b: { shell: "#C9855A", shade: "#AE6B43", lid: "#7FB3B0", lip: "#A33A4A", dot: "#8F5232" },
+  c: { shell: "#F1D3B0", shade: "#DDB68C", lid: "#A58BD0", lip: "#E46A3C", dot: "#C99A6C" },
+};
+const EGG = new Path2D("M0,-300 C72,-300 124,-190 124,-112 C124,-38 70,0 0,0 C-70,0 -124,-38 -124,-112 C-124,-190 -72,-300 0,-300 Z");
+const rng = createRng(11), DOTS = Array.from({ length: 16 }, () => [rng() * 220 - 110, -rng() * 280, 2.5 + rng() * 4]);
+const GRAIN = Array.from({ length: 110 }, () => { const v = Math.pow(rng(), 1.7); return [(rng() * 2 - 1) * 112, -292 + v * 190, rng() > 0.45, 3 + rng() * 2.4, rng()]; });
+const CR = Array.from({ length: 15 }, (_, k) => { const a = k * 2.4, p = [[Math.cos(a) * 30 + (rng() - 0.5) * 90, -140 + Math.sin(a) * 60]]; for (let i = 0; i < 5; i++) { const q = p[p.length - 1], b = a + (rng() - 0.5) * 1.9; p.push([q[0] + Math.cos(b) * 34, q[1] + Math.sin(b) * 40]); } return p; });
+
+function mouth(m, w, look, mood) {
+  const y = -92;
+  if (m > 0.13) {
+    const W = lerp(24, 46, w) + (mood.laugh ? 12 : 0), H = 14 + 44 * m * lerp(1, 0.72, w), p = new Path2D();
+    p.moveTo(-W, y - 4); p.quadraticCurveTo(-W * 0.4, y - 17, 0, y - 10); p.quadraticCurveTo(W * 0.4, y - 17, W, y - 4); p.quadraticCurveTo(W * 0.92, y + H, 0, y + H); p.quadraticCurveTo(-W * 0.92, y + H, -W, y - 4);
+    ctx.lineJoin = "round"; ctx.strokeStyle = INK; ctx.lineWidth = 23; ctx.stroke(p); ctx.strokeStyle = look.lip; ctx.lineWidth = 14; ctx.stroke(p);
+    ctx.save(); ctx.clip(p); ctx.fillStyle = "#5A1230"; ctx.fillRect(-80, y - 40, 160, 140); ell(0, y + H + 3, W * 0.62, H * 0.45, "#F2798F"); rr(-W * 0.8, y - 24, W * 1.6, 25, 7, "#FFFFFF"); line([[0, y - 16], [0, y - 2]], "#D9D3DE", 3); ctx.restore();
+  } else {
+    const s = mood.o ? 0.55 : 1; ctx.beginPath(); ctx.moveTo(-36 * s, y); ctx.quadraticCurveTo(-14 * s, y - 19, 0, y - 10); ctx.quadraticCurveTo(14 * s, y - 19, 36 * s, y - 4); ctx.quadraticCurveTo(10 * s, y + 22, -36 * s, y); fillS(look.lip, 6);
+    line([[-34 * s, y], [0, y + 3], [34 * s, y - 4]], INK, 5);
+  }
+}
+function face(o, look, peeled) {
+  const { lx = 0, ly = 0, lid = 0.45, wide = 0, laugh = 0, blink = 0, sad = 0 } = o;
+  for (const s of [-1, 1]) {
+    const x = s * 40, y = -168, r = 38 + wide * 6;
+    if (laugh) { line([[x - 30, y + 10], [x, y - 28], [x + 30, y + 10]], INK, 9); ell(x + s * 42, y + 14, 8, 12, "#8FD4F2", 4); }
+    else {
+      const e = new Path2D(); e.ellipse(x, y, r, r * 1.06, 0, 0, TAU); ctx.fillStyle = "#fff"; ctx.fill(e);
+      ctx.save(); ctx.clip(e); ell(x + lx * 17, y + ly * 17 + (1 - wide) * 5, wide ? 10 : 15, wide ? 10 : 15, "#2B1526"); ell(x + lx * 17 + 5, y + ly * 17 - 1, 4.5, 4.5, "#fff");
+      const L = blink ? 1 : lid * (1 - wide), ty = y - r - 6 + L * (2 * r + 10); ctx.fillStyle = look.lid; ctx.beginPath(); ctx.moveTo(x - 60, y - 70); ctx.lineTo(x + 60, y - 70); ctx.lineTo(x + 60, ty + s * (sad ? 9 : -7)); ctx.lineTo(x - 60, ty - s * (sad ? 9 : -7)); ctx.closePath(); if (L > 0) fillS(look.lid, 7); ctx.restore();
+      ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke(e);
+      for (const k of [0, 1, 2]) line([[x + s * (r - 5 - k * 3), y - 12 - k * 11], [x + s * (r + 15 - k * 5), y - 24 - k * 15]], INK, 6);
+    }
+    const by = y - 58 - wide * 14 - (laugh ? 4 : 0), k = sad ? -1 : 1; line([[x - s * 26, by + 9 * k], [x + s * 4, by - 12], [x + s * 32, by - 2 * k]], INK, 8);
+  }
+  if (o.who === "a") ell(48, -112, 5, 5, INK);
+}
+function shell(look) { ctx.save(); ctx.clip(EGG); ctx.fillStyle = look.shell; ctx.fillRect(-140, -310, 280, 320); ctx.fillStyle = look.shade; ctx.beginPath(); ctx.rect(-140, -310, 280, 320); ctx.ellipse(-24, -166, 128, 158, 0.1, 0, TAU, true); ctx.fill("evenodd"); DOTS.forEach(([x, y, r]) => ell(x, y, r, r, look.dot)); ell(-62, -222, 13, 28, "rgba(255,255,255,.45)"); ctx.restore(); }
+function white() { ctx.save(); ctx.clip(EGG); ctx.fillStyle = "#FFFDF8"; ctx.fillRect(-140, -310, 280, 320); ctx.fillStyle = "#E7DDEB"; ctx.beginPath(); ctx.rect(-140, -310, 280, 320); ctx.ellipse(-22, -168, 130, 160, 0.1, 0, TAU, true); ctx.fill("evenodd"); ell(-66, -220, 13, 30, "#fff"); ctx.restore(); }
+// (x, y) = point where the egg touches the surface
+function egg(who, x, y, t, o = {}) {
+  const look = LOOK[who], L = laughing(t) && !o.mute, talking = speaker(t) === who && !o.mute, ph = { a: 0.3, b: 1.4, c: 2.3 }[who];
+  let m = talking ? fr(TL.open, t) : 0, w = talking ? fr(TL.wide, t) : 0.5; const hah = Math.abs(Math.sin(step(t, 15) * 13 + ph * 3));
+  if (L) { m = clamp(0.25 + 0.55 * hah * (0.4 + fr(TL.open, t)), 0, 1); w = 0.75; }
+  const blink = (t + ph) % 2.9 < 0.11 ? 1 : 0, q = (L ? 0.05 * (hah - 0.5) : -0.05 * m) + (o.sq || 0), s = o.s || 1;
+  if (o.shadow !== 0) ell(x, y - 4, 118 * s, 20 * s, "rgba(40,20,50,.25)");
+  at(x, y, s * (1 + q), s * (1 - q), (o.rot || 0) + 0.018 * Math.sin(step(t) * 2.6 + ph) + (L ? 0.05 * Math.sin(step(t, 15) * 6.5 + ph) : 0), () => {
+    if (o.pivot) { ctx.translate(0, o.pivot); ctx.rotate(o.spin || 0); ctx.translate(0, -o.pivot); }
+    o.peeled ? white() : shell(look);
+    ctx.save(); ctx.clip(EGG);
+    if (o.cracks) CR.slice(0, o.cracks).forEach((p) => { line(p, INK, 8); line(p, "#FFFDF8", 3.5); });
+    if (o.season) GRAIN.forEach(([gx, gy, pep, r, k]) => { if (k < o.season) pep ? ell(gx, gy, r, r * 0.85, "#2B2230") : rr(gx - r, gy - r, r * 2, r * 2, 1, "#fff", 2, "#A99DB5"); });
+    if (o.turn) ctx.translate(-250 * o.turn, 0), ctx.scale(1 - 0.3 * o.turn, 1); // face slides round the far side
+    if (!(o.turn >= 1)) face({ who, ...o, laugh: L, blink }, look, o.peeled), mouth(m, w, look, { laugh: L, o: o.wide });
+    ctx.restore(); if (o.pieces) o.pieces();
+    ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke(EGG);
+    if (who === "b") { // towel turban, still on from the hot tub
+      ctx.beginPath(); ctx.moveTo(-106, -226); ctx.bezierCurveTo(-120, -320, -50, -372, 14, -362); ctx.bezierCurveTo(96, -356, 118, -290, 104, -226); ctx.quadraticCurveTo(0, -278, -106, -226); fillS("#5CB8C4", 9);
+      line([[-92, -252], [-10, -318], [84, -330]], "#3E96A3", 8); line([[-50, -262], [30, -300], [100, -272]], "#3E96A3", 8); ell(20, -346, 34, 26, "#7ED0DA", 8);
+    }
+    if (who === "c") for (const k of [-1, 1]) { ctx.beginPath(); ctx.arc(k * 128, -88, 24, 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = 15; ctx.stroke(); ctx.strokeStyle = "#FFC93C"; ctx.lineWidth = 8; ctx.stroke(); }
+  });
+}
+
+// ---------- Greg ----------
+const SKIN = "#9A6041", SK2 = "#71422B";
+function arm(y0) { line([[0, y0], [0, 1700]], INK, 142); line([[0, y0], [0, 1700]], SKIN, 126); rr(-116, 230, 232, 1500, 30, "#F2A93B", 12); rr(-128, 214, 256, 66, 26, "#D98C22", 11); }
+function strokeF(F, w, c) { F.forEach((f) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(...f[0]); f.slice(1).forEach((p) => ctx.lineTo(...p)); ctx.stroke(); }); }
+function pinch(x, y, r, s, gap = 0) { // fingertips at the origin, arm runs to local +y
+  at(x, y, s, s, r, () => { ctx.translate(0, 226); const F = [[[62, -30], [118 + gap, -112], [66 + gap, -190], [22 + gap, -212]], [[20, -50], [84 + gap, -146], [40 + gap, -204], [14 + gap, -224]], [[-60, 6], [-108 - gap, -92], [-66 - gap, -176], [-20 - gap, -210]]];
+    arm(60); strokeF(F, 66, INK); rr(-92, -74, 184, 190, 74, SKIN, 12); strokeF(F, 52, SKIN); rr(-84, -66, 168, 174, 68, SKIN); line([[-40, 40], [0, 62], [48, 34]], SK2, 7); });
+}
+function palm(x, y, s) { // open hand behind an egg
+  at(x, y, s, s, 0.06, () => { const F = [[[-84, -40], [-150, -150], [-136, -236]], [[60, -60], [142, -190], [122, -300]], [[30, -70], [92, -230], [66, -346]], [[-10, -70], [20, -250], [4, -360]]]; arm(40); strokeF(F, 68, INK); rr(-118, -96, 236, 220, 88, SKIN, 12); strokeF(F, 54, SKIN); rr(-110, -88, 220, 204, 80, SKIN); });
+}
+const thumb = (x, y, s) => at(x, y, s, s, 0.06, () => { const F = [[[-104, 18], [-150, -70], [-126, -140]]]; strokeF(F, 68, INK); strokeF(F, 54, SKIN); line([[-112, 46], [-60, 76], [16, 74]], SK2, 7); });
+function tongs(x, y, gap, r = 0) { at(x, y, 1, 1, r, () => { for (const s of [-1, 1]) { const p = [[30, s * gap], [330, s * (gap * 0.75 + 26)], [980, 0]]; line(p, INK, 46); line(p, "#A9B7C6", 30); ell(8, s * gap, 44, 25, "#A9B7C6", 9); } }); }
+
+// ---------- sets ----------
+const X0 = -1600, WW = 4300;
+function backWall(t, prep) {
+  ctx.fillStyle = "#CFE4EE"; ctx.fillRect(X0, -900, WW, 2200); for (let i = 0; i < 24; i++) { ctx.fillStyle = "#C2DAE7"; ctx.fillRect(X0 + i * 180, -900, 88, 2200); }
+  if (!prep) { // round window, hanging mugs
+    ell(300, 470, 262, 262, "#F7F1E6", 12); ctx.save(); ctx.beginPath(); ctx.arc(300, 470, 218, 0, TAU); ctx.clip(); ctx.fillStyle = "#8FD0EE"; ctx.fillRect(60, 230, 480, 480); const d = (t * 6) % 700; ell(80 + d, 400, 70, 26, "#fff"); ell(130 + d, 376, 48, 34, "#fff"); ell(200, 700, 220, 110, "#7CC08A"); ell(450, 720, 200, 130, "#5BA873"); ctx.restore(); ctx.beginPath(); ctx.arc(300, 470, 218, 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke(); line([[300, 252], [300, 688]], "#F7F1E6", 18); line([[82, 470], [518, 470]], "#F7F1E6", 18);
+    line([[650, 400], [1500, 400]], INK, 22); line([[650, 400], [1500, 400]], "#C98A4B", 10); [["#F26D6D", 740], ["#F7C948", 890], ["#6C8AE4", 1040], ["#6BBF8A", 1190]].forEach(([c, x], i) => at(x, 404, 1, 1, 0.03 * Math.sin(t * 1.3 + i), () => { line([[0, 0], [0, 30]], INK, 9); ctx.beginPath(); ctx.arc(0, 48, 22, 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.stroke(); rr(-48, 66, 96, 100, 18, c, 9); }));
+  } else { rr(80, 330, 620, 34, 8, "#C98A4B", 10); [["#F26D6D", 130, 120], ["#F7C948", 260, 160], ["#6BBF8A", 390, 104], ["#6C8AE4", 520, 140]].forEach(([c, x, h]) => { rr(x, 330 - h, 96, h, 14, c, 9); rr(x + 12, 330 - h - 22, 72, 26, 8, "#F7F1E6", 8); }); rr(800, -400, 420, 1060, 12, "#F7F1E6", 12); ell(850, 180, 16, 16, "#C98A4B", 7); }
+  for (let i = 0; i < 28; i++) for (let j = 0; j < 2; j++) rr(X0 + i * 160, 770 + j * 110, 148, 98, 10, (i + j) % 2 ? "#FFFFFF" : "#F5D4DC");
+}
+function counter() {
+  ctx.fillStyle = "#F7EBDD"; ctx.fillRect(X0, 975, WW, 660); ctx.fillStyle = INK; ctx.fillRect(X0, 968, WW, 10); ctx.fillStyle = "#E2CDB8"; ctx.fillRect(X0, 1600, WW, 60); ctx.fillStyle = INK; ctx.fillRect(X0, 1655, WW, 10); ctx.fillStyle = "#6C5B9E"; ctx.fillRect(X0, 1664, WW, 1500);
+  for (let i = 0; i < 9; i++) { rr(X0 + 30 + i * 480, 1720, 440, 900, 20, "#7D6BB3", 9); ell(X0 + 250 + i * 480, 1790, 20, 20, "#FFC93C", 8); }
+}
+function wideSet(t) {
+  backWall(t); counter(); // gingham tea towel
+  const T = [[150, 1130], [930, 1130], [1060, 1520], [20, 1520]]; ctx.save(); ctx.beginPath(); T.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); fillS("#FFFFFF"); ctx.clip(); ctx.fillStyle = "rgba(230,90,110,.42)";
+  for (let i = 0; i < 10; i += 2) { ctx.beginPath(); ctx.moveTo(150 + i * 78, 1130); ctx.lineTo(228 + i * 78, 1130); ctx.lineTo(124 + i * 104, 1520); ctx.lineTo(20 + i * 104, 1520); ctx.fill(); } for (const [y, h] of [[1130, 48], [1232, 56], [1352, 66], [1490, 40]]) ctx.fillRect(0, y, 1080, h); ctx.restore(); poly(T, "rgba(0,0,0,0)", 10);
+}
+const hop = (t, a, d, h) => { const u = clamp((t - a) / d, 0, 1); return 4 * h * u * (1 - u); };
+function wide(t) {
+  wideSet(t); const inPot = t < 3.33, gone = t > 13.3 && t < 32.4, peeled = t > 21, shock = (t > 11.9 && t < 13.8) || (t > 17.9 && t < 20.1), sea = on(t, SEASON, 0.55, (x) => x);
+  const who = speaker(t), look = (me) => (who === me || !who ? null : { a: [me === "b" ? 0.7 : -0.8, 0.5], b: [-0.9, -0.1], c: [0.9, 0] }[who]);
+  // b arrives by tongs from the pot
+  const down = on(t, 3.33, 0.62, Easing.easeInOutCubic), B = { lid: 0.42, lx: 0.3, ly: 0.1 }; let lk = look("b"); if (lk) [B.lx, B.ly] = lk;
+  if (shock || (t > 24.7 && t < 26.63)) Object.assign(B, { wide: 1, lx: -0.9, ly: 0 }); if (t > 48 && t < 55.1) Object.assign(B, { lid: 0.1, lx: 0.6, ly: 0.8 }); if (t > 40.5 && t < 42.42) Object.assign(B, { lx: -0.5, ly: -0.7 }); if (t > 34.4 && t < 37) Object.assign(B, { lx: 0.7, ly: 0.7, lid: 0.25 });
+  if (!inPot) { egg("b", 345, 1215 - (1 - down) * 620, t, { ...B, rot: -0.05 + (1 - down) * 0.18, shadow: down > 0.9 ? 1 : 0, sq: t > 3.95 && t < 4.4 ? 0.13 * Math.exp(-(t - 3.95) * 9) * Math.cos((t - 3.95) * 26) : 0 }); if (t < 4.75) { const o = on(t, 4.0, 0.2), a = on(t, 4.2, 0.45, Easing.easeInCubic); tongs(345 + a * 900, 1075 - (1 - down) * 620 - a * 500, 138 + o * 44, -0.12); } }
+  // c
+  const C = { lid: 0.45, lx: -0.3, ly: 0.1 }; lk = look("c"); if (lk) [C.lx, C.ly] = lk; if (shock || (t > 34.4 && t < 38.2) || (t > 24.7 && t < 26.63) || (t > 7.36 && t < 8.6) || (t > 48.4 && t < 50.9)) Object.assign(C, { wide: 1, ly: 0.1 }); if (t > 48.4 && t < 52.1) Object.assign(C, { lx: -0.8, ly: 0.6, lid: 0.35 }); if (t > 42.4 && t < 45.63) Object.assign(C, { lid: 0.55, lx: 0, ly: -0.4, rot: 0.05 * Math.sin((t - 42.4) * 5) });
+  egg("c", 735, 1235, t, { ...C, rot: (C.rot || 0) + 0.04 });
+  // a, plus the hand that takes and returns it
+  const A = { lid: 0.4, lx: 0.1, ly: 0, peeled }; lk = look("a"); if (lk) [A.lx, A.ly] = [who === "b" ? -0.8 : 0.8, -0.5];
+  if (t > 11.62 && t < 14) Object.assign(A, { wide: 1, lx: -0.4, ly: -0.8 }); if (peeled) A.season = sea; if (t > 48.4 && t < 50.6) Object.assign(A, { wide: 1, lx: 0, ly: -0.9 }); if (t > 52.1 && t < 55.1) Object.assign(A, { lid: 0.62, lx: 0.4, ly: 0.1 }); if (t > 59.88) Object.assign(A, { lid: 0.55, lx: 0.3, ly: -0.5 });
+  if (t < 13.6) { const reach = on(t, 11.75, 0.6), lift = on(t, 12.55, 0.7, Easing.easeInCubic); egg("a", 520 - lift * 1100, 1395 - lift * 260, t, { ...A, rot: -0.25 * lift, shadow: lift > 0.02 ? 0 : 1 }); if (t > 11.75) pinch(520 - lift * 1100, lerp(500, 1120, reach) - lift * 260, Math.PI - 0.5 - 0.25 * lift, 1.1, 62 * (1 - on(t, TAKE - 0.1, 0.2))); }
+  else if (!gone) { const inn = on(t, 32.4, 0.85), out = on(t, PLACE + 0.1, 0.55, Easing.easeInCubic), x = 520 - (1 - inn) * 1100, y = 1395 - (1 - inn) * 260; egg("a", x, y, t, { ...A, shadow: inn > 0.98 ? 1 : 0, sq: t > PLACE && t < 34 ? 0.1 * Math.exp(-(t - PLACE) * 8) * Math.cos((t - PLACE) * 24) : 0 }); if (t < 34.1) pinch(x - out * 900, y - 275 - out * 420, Math.PI - 0.5, 1.1, 70 * on(t, PLACE, 0.15)); }
+  // seasoning
+  if (t > 47.1 && t < 48.9) { const i = on(t, 47.1, 0.45), o = on(t, 48.42, 0.4, Easing.easeInCubic), wob = Math.sin(step(t, 15) * 40) * 14, hx = 520 + wob - (1 - i) * 1000 - o * 1100, hy = 830; if (t > 47.6 && t < 48.45) for (let k = 0; k < 46; k++) { const v = (t * 2.6 + k * 0.137) % 1, x = 520 + Math.sin(k * 7.3) * (16 + 95 * v), y = 850 + v * 290; k % 2 ? ell(x, y, 4.5, 4.5, "#2B2230") : rr(x - 4, y - 4, 8, 8, 1, "#fff", 2, "#8C7F99"); } pinch(hx, hy, Math.PI - 0.7, 1.1); }
+}
+function pot(t) {
+  backWall(t, true); counter(); const f = step(t, 10); rr(-60, 1520, 1200, 60, 24, "#3A3450", 10); for (let i = 0; i < 15; i++) { const x = 190 + i * 50, h = 58 + 24 * Math.sin(f * 23 + i * 2.3); ctx.beginPath(); ctx.moveTo(x - 25, 1528); ctx.quadraticCurveTo(x - 20, 1528 - h * 0.6, x, 1528 - h); ctx.quadraticCurveTo(x + 20, 1528 - h * 0.6, x + 25, 1528); fillS("#5B8DEF"); }
+  for (const s of [-1, 1]) rr(540 + s * 500 - 60, 1160, 120, 60, 26, "#D94F5C", 11); ctx.beginPath(); ctx.moveTo(70, 1060); ctx.lineTo(110, 1420); ctx.quadraticCurveTo(130, 1480, 220, 1484); ctx.lineTo(860, 1484); ctx.quadraticCurveTo(950, 1480, 970, 1420); ctx.lineTo(1010, 1060); ctx.closePath(); fillS("#F26D6D", 13); ell(540, 1060, 472, 168, "#FBE4DC", 13); ell(540, 1080, 418, 132, "#8FD0EE", 9);
+  const g = on(t, 2.35, 0.2), up = on(t, 2.62, 0.7, Easing.easeInOutCubic), y = 1215 - up * 520 + (1 - up) * 10 * Math.sin(t * 5), inTg = on(t, 1.95, 0.4);
+  egg("b", 540, y, t, { shadow: 0, rot: -0.14 + 0.1 * up, lid: 0.55, lx: 0.4, ly: -0.5 }); // water in front hides the lower half
+  ctx.save(); ctx.beginPath(); ctx.ellipse(540, 1080, 418, 132, 0, 0, Math.PI); ctx.lineTo(122, 1080); ctx.clip(); ctx.beginPath(); ctx.rect(100, 1110, 900, 200); ctx.fillStyle = "rgba(143,208,238,.93)"; ctx.fill(); ctx.restore();
+  for (let i = 0; i < 16; i++) { const v = (t * 1.1 + i * 0.29) % 1, a = i * 2.4, R = 200 + (i % 4) * 55; ctx.globalAlpha = 1 - v; ctx.strokeStyle = "#fff"; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(540 + Math.cos(a) * R, 1095 + Math.sin(a) * R * 0.26, 8 + v * 26, 5 + v * 15, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  tongs(540 + (1 - inTg) * 800, y - 140, lerp(210, 138, g), -0.16); for (let i = 0; i < 5; i++) { const v = (t * 0.35 + i * 0.2) % 1, x = 180 + i * 180; ctx.globalAlpha = 0.45 * Math.sin(v * Math.PI); line([[x, 1000 - v * 420], [x + 46 * Math.sin(t * 2 + i), 930 - v * 420], [x, 860 - v * 420]], "#fff", 30); } ctx.globalAlpha = 1;
+}
+function prep(t) {
+  backWall(t, true); counter(); rr(560, 1180, 900, 200, 22, "#C98A4B", 11); line([[620, 1240], [980, 1240]], "#B0753A", 7); line([[600, 1310], [900, 1310]], "#B0753A", 7);
+  if (t < 17.95) { // tapping on the counter edge
+    const n = TAPS.filter((k) => t >= k).length; let h = 210; TAPS.forEach((k) => { h = Math.min(h, t < k ? 210 * Easing.easeOutCubic(clamp((k - t) / 0.16, 0, 1)) : 210 * on(t, k + 0.05, 0.35)); });
+    const last = TAPS[n - 1] || 0, d = t - last, y = 1470 - h; for (let i = 0; i < 9 && n; i++) if (d < 0.6) { const a = -Math.PI * (i + 0.5) / 9; at(500 + Math.cos(a) * d * (420 + (i * 173) % 400), 1470 + Math.sin(a) * d * (380 + (i * 251) % 420) + d * d * 900, 1, 1, i + d * 9, () => poly([[-14, 6], [0, -14], [15, 8]], LOOK.a.shell, 5)); }
+    egg("a", 500, y, t, { s: 1.25, wide: 1, lx: 0.2 * Math.sin(step(t, 8) * 9), ly: -0.6, sad: 1, cracks: n * 5, sq: n && d < 0.3 ? 0.14 * Math.exp(-d * 12) : 0, shadow: h < 20 ? 1 : 0 }); pinch(500, y - 345, Math.PI - 0.35, 1.25, 20);
+    if (n && d < 0.22) for (let i = 0; i < 7; i++) { const a = -Math.PI * (i + 0.5) / 7, r = 210 + d * 500; line([[500 + Math.cos(a) * r, 1470 + Math.sin(a) * r * 0.8], [500 + Math.cos(a) * (r + 70), 1470 + Math.sin(a) * (r + 70) * 0.8]], "#fff", 16); }
+  } else if (t < 21.04) { // peeling: shell wedges pulled away
+    const x = 540, y = 1330, T0 = 20.1; const pieces = () => { for (let i = 0; i < 8; i++) { const a0 = (i / 8) * TAU - 1.9, a1 = a0 + TAU / 8, u = clamp((t - T0 - i * 0.09) / 0.4, 0, 1), am = (a0 + a1) / 2; if (u >= 1) continue; ctx.save(); ctx.translate(Math.cos(am) * 520 * u * u, Math.sin(am) * 300 * u * u + 500 * u * u * u); ctx.rotate(u * 2.4 * (i % 2 ? 1 : -1)); ctx.beginPath(); ctx.moveTo(0, -140); for (let k = 0; k <= 4; k++) { const a = lerp(a0, a1, k / 4), r = k % 2 ? 350 : 380; ctx.lineTo(Math.cos(a) * r, -140 + Math.sin(a) * r); } ctx.closePath(); ctx.clip(); ctx.clip(EGG); shell(LOOK.a); CR.forEach((p) => { line(p, INK, 8); line(p, "#FFFDF8", 3.5); }); ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke(EGG); ctx.restore(); } };
+    egg("a", x, y, t, { s: 1.4, peeled: true, wide: 1, ly: -0.3, sad: 1, shadow: 0, pieces }); const k = Math.sin(step(t, 15) * 22) * 26; pinch(x - 178, y - 210 + k, 0.75, 1.15, 10); pinch(x + 178, y - 210 - k, -0.75, 1.15, 10);
+  } else { // held up in the palm
+    const up = on(t, 21.04, 0.35, Easing.easeOutBack), turn = clamp((t - 29.75) / 0.5, 0, 1), x = 540, y = lerp(1420, 1300, up) + 8 * Math.sin(t * 2);
+    palm(x + 10, y - 20, 1.3); const early = t < 22; egg("a", x, y - 10, t, { s: 1.3, peeled: true, wide: early ? 1 : 0, sad: 1, lid: 0.45, lx: early ? 0.2 * Math.sin(t * 14) : t > 24 ? 0.6 : -0.5, ly: early ? 0 : -0.4, shadow: 0, turn: Easing.easeInOutCubic(turn) }); thumb(x + 10, y - 20, 1.3);
+    if (t < 21.7) { const v = (t - 21.04) / 0.66; ctx.globalAlpha = 1 - v; for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU, r = 260 + 160 * v; line([[x + Math.cos(a) * r, y - 210 + Math.sin(a) * r], [x + Math.cos(a) * (r + 60), y - 210 + Math.sin(a) * (r + 60)]], "#fff", 16); } ctx.globalAlpha = 1; }
+  }
+}
+const SETS = { wide, pot, prep };
+
+await document.fonts.ready;
+st.start((t) => {
+  const { W, H } = st, P = st.isPortrait; let sh = SHOTS[0]; for (const s of SHOTS) if (t >= s[0] - 1e-6) sh = s;
+  const [t0, set, cx, cy, z] = sh, k = z * (P ? 1 : z > 3 ? 0.55 : z > 1.3 ? 0.62 : 0.72) * (1 + 0.01 * Math.min(t - t0, 4)), yy = P ? cy : z > 1.3 ? cy + 10 : 1130;
+  const kick = TAPS.reduce((a, T) => a + (t >= T && t < T + 0.25 ? 16 * (1 - (t - T) / 0.25) : 0), 0);
+  ctx.save(); ctx.translate(W / 2, H / 2 + kick * Math.cos((t - TAPS[0]) * 60)); ctx.scale(k, k); ctx.translate(-cx, -yy); SETS[set](t); ctx.restore();
+  st.drawText("Cracking boiled eggs:", W / 2, P ? 262 : 84, { size: P ? 72 : 62, weight: 800, align: "center", baseline: "middle", color: "#FFFFFF", strokeColor: "#000000", strokeWidth: 14 });
+});
+</script></body></html>

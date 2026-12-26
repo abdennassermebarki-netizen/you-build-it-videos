@@ -1,0 +1,15 @@
+[
+ {"id":"q",      "gap":0.45, "text":"Sunlight is white. Space is black. So why is the sky blue?", "cues":["Sunlight is white.","Space is black.","So why is the sky blue?"]},
+ {"id":"myth",   "gap":0.55, "text":"Nobody painted it. And no, it isn't reflecting the ocean.", "cues":["Nobody painted it.","And no, it isn't reflecting the ocean."]},
+ {"id":"secret", "gap":0.25, "text":"The secret is hiding inside sunlight itself.", "cues":["The secret is hiding inside sunlight itself."]},
+ {"id":"prism",  "gap":0.5,  "text":"White light is really every color of the rainbow, traveling together as waves.", "cues":["White light is really every color","of the rainbow, traveling together as waves."]},
+ {"id":"waves",  "gap":0.5,  "text":"Red light has long, lazy waves. Blue light has short, busy ones.", "cues":["Red light has long, lazy waves.","Blue light has short, busy ones."]},
+ {"id":"air",    "gap":0.25, "text":"When sunlight enters our atmosphere, it runs into countless tiny molecules of air.", "cues":["When sunlight enters our atmosphere,","it runs into countless tiny molecules of air."]},
+ {"id":"red",    "gap":0.25, "text":"Red mostly sails straight through.", "cues":["Red mostly sails straight through."]},
+ {"id":"blue",   "gap":0.6,  "text":"But blue gets knocked in every direction, about four times more than red.", "cues":["But blue gets knocked in every direction,","about four times more than red."]},
+ {"id":"look",   "gap":0.55, "text":"So wherever you look, scattered blue light is reaching your eyes. That glow is the sky.", "cues":["So wherever you look, scattered blue light","is reaching your eyes.","That glow is the sky."]},
+ {"id":"violet", "gap":0.55, "text":"Violet scatters even more. But the sun sends us less of it, and our eyes are less sensitive to it.", "cues":["Violet scatters even more.","But the sun sends us less of it,","and our eyes are less sensitive to it."]},
+ {"id":"path",   "gap":0.3,  "text":"At sunset, the light crosses far more air to reach you.", "cues":["At sunset, the light crosses","far more air to reach you."]},
+ {"id":"sunset", "gap":0.55, "text":"Most of the blue is scattered away on the journey, leaving orange and red.", "cues":["Most of the blue is scattered away","on the journey, leaving orange and red."]},
+ {"id":"end",    "gap":1.6,  "text":"So a blue sky and a red sunset are the same trick, seen from two angles.", "cues":["So a blue sky and a red sunset","are the same trick, seen from two angles."]}
+]

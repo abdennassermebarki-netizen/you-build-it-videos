@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The character</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Character sheet for the workout series. Same realistic side-view body as projects/push-up-form, plus a front view and faces. Look: tall curls, yellow shorts, white wristbands.
+import { clamp, lerp, Easing, TAU } from "/core/runtime/motion.js";
+const ctx = document.getElementById("c").getContext("2d"), INK = "#1E1A26", RED = "#FF3B3B", GREEN = "#2BD673", HOT = "#FF7A1A";
+const on = (t, a, d = 0.3, e = Easing.easeOutCubic) => e(clamp((t - a) / d, 0, 1)), step = (t, f = 12) => Math.floor(t * f + 1e-6) / f, btw = (t, a, b) => t >= a && t < b;
+const at = (x, y, sx, sy, r, fn) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(sx, sy); fn(); ctx.restore(); };
+const fillS = (c, w = 0, o = INK) => { ctx.fillStyle = c; ctx.fill(); if (w) { ctx.strokeStyle = o; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); } };
+const ell = (x, y, a, b, c, w = 0, o = INK) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, TAU); fillS(c, w, o); };
+const rr = (x, y, w, h, r, c, lw = 0, o = INK) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); fillS(c, lw, o); };
+const poly = (p, c, w = 0, o = INK) => { ctx.beginPath(); p.forEach((q, i) => (i ? ctx.lineTo(...q) : ctx.moveTo(...q))); ctx.closePath(); fillS(c, w, o); };
+const line = (p, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(...p[0]); if (p.length === 3) ctx.quadraticCurveTo(...p[1], ...p[2]); else p.slice(1).forEach((q) => ctx.lineTo(...q)); ctx.stroke(); };
+const word = (s, x, y, size, c) => { ctx.fillStyle = c; ctx.font = `800 ${size}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); };
+const lg = (x0, y0, x1, y1, ...c) => { const q = ctx.createLinearGradient(x0, y0, x1, y1); c.forEach((k, i) => q.addColorStop(i / (c.length - 1), k)); return q; };
+const glow = (x, y, r, c, a = 1) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = q; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+const hash = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, io = (u) => Easing.easeInOutCubic(clamp(u, 0, 1)), wave = (t, p) => (1 - Math.cos((t / p) * TAU)) / 2;
+// ---------- timing ----------
+// ---------- the body, side view ----------
+const SK = ["#E3AC80", "#C98A5C", "#9C6340"], SD = ["#B37A52", "#99623F", "#74472E"], HP = Math.PI / 2;
+const ST = [[-60, 27, 20], [-15, 47, 48], [50, 57, 74], [110, 57, 73], [165, 50, 57], [220, 43, 46], [262, 51, 45], [305, 67, 47], [345, 62, 51], [400, 47, 50], [460, 36, 42], [520, 30, 34], [560, 37, 27], [610, 41, 25], [670, 28, 21], [735, 19, 19], [775, 18, 18]];
+const cr = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+const wid = (s, k) => { let i = 0; while (i < ST.length - 2 && s > ST[i + 1][0]) i++; const g = (j) => ST[clamp(j, 0, ST.length - 1)][k]; return cr(g(i - 1), g(i), g(i + 1), g(i + 2), clamp((s - ST[i][0]) / (ST[i + 1][0] - ST[i][0]), 0, 1)); };
+function pose(u, o = {}) { // feet at x=0 on the floor, hands at o.hb above it; o.sag drops the hips
+  const hb = o.hb || 0, th = lerp(hb ? 0.668 : 0.328, hb ? 0.34 : 0.036, u), d = [Math.cos(th), -Math.sin(th)], A = [26 * u, -78], q = (l, s = 0) => [A[0] + d[0] * l, A[1] + d[1] * l + s], sag = o.sag || 0, Sh = q(760), Hp = q(478, sag), K = q(240, sag * 0.42), H = [hb ? 694 : 716, -hb - 8];
+  const up = lerp(168, 128, u), fo = lerp(150, 146, u), D = clamp(Math.hypot(H[0] - Sh[0], H[1] - Sh[1]), 20, up + fo - 0.5), a = Math.acos(clamp((up * up + D * D - fo * fo) / (2 * up * D), -1, 1)), g = Math.atan2(H[1] - Sh[1], H[0] - Sh[0]), E = [Sh[0] + Math.cos(g + a) * up, Sh[1] + Math.sin(g + a) * up];
+  const J = [[Sh[0] * 2 - Hp[0], Sh[1] * 2 - Hp[1] + sag * 0.5], Sh, Hp, K, A, [A[0] * 2 - K[0], A[1] * 2 - K[1]]], cut = [0, 282, 520, 760];
+  const C = (s) => { const i = s < 282 ? 0 : s < 520 ? 1 : 2, v = (s - cut[i]) / (cut[i + 1] - cut[i]); return [0, 1].map((k) => cr(J[i][k], J[i + 1][k], J[i + 2][k], J[i + 3][k], v)); };
+  const P = (s, off) => { const a = C(s - 3), b = C(s + 3), m = Math.hypot(b[0] - a[0], b[1] - a[1]), c = C(s); return [c[0] - ((b[1] - a[1]) / m) * off, c[1] + ((b[0] - a[0]) / m) * off]; }; // off > 0 is the back
+  return { A, K, Hp, S: Sh, E, H, P: (s, off) => P(s, off), th, u };
+}
+const strip = (p, a, b, back, front, n = 26) => { const q = new Path2D(), v = []; for (let i = 0; i <= n; i++) { const s = lerp(a, b, i / n); v.push(p.P(s, back(s, i / n))); } for (let i = n; i >= 0; i--) { const s = lerp(a, b, i / n); v.push(p.P(s, front(s, i / n))); } v.forEach((k, i) => (i ? q.lineTo(...k) : q.moveTo(...k))); q.closePath(); return q; };
+const inkP = (p, c, w = 7, o = INK) => { ctx.lineJoin = ctx.lineCap = "round"; if (w) { ctx.strokeStyle = o; ctx.lineWidth = w * 2; ctx.stroke(p); } ctx.fillStyle = c; ctx.fill(p); };
+function limbP(a, b, ra, rm, rb) { const d = Math.atan2(b[1] - a[1], b[0] - a[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = new Path2D(); p.arc(0, 0, ra, HP, -HP); p.bezierCurveTo(l * 0.3, -rm * 1.08, l * 0.5, -rm, l, -rb); p.arc(l, 0, rb, -HP, HP); p.bezierCurveTo(l * 0.5, rm, l * 0.3, rm * 1.08, 0, ra); p.closePath(); const q = new Path2D(); q.addPath(p, new DOMMatrix().translate(a[0], a[1]).rotate((d * 180) / Math.PI)); return q; }
+function shoe(A, u, c) { at(A[0], A[1], 1, 1, 0.1 - 0.16 * u, () => { ctx.beginPath(); ctx.moveTo(22, -16); ctx.lineTo(-20, -20); ctx.quadraticCurveTo(-42, -14, -38, 14); ctx.quadraticCurveTo(-30, 48, -12, 74); ctx.quadraticCurveTo(10, 82, 44, 78); ctx.quadraticCurveTo(54, 62, 34, 52); ctx.quadraticCurveTo(22, 20, 22, -16); ctx.closePath(); fillS(c[0], 7); line([[-37, 10], [-30, 46], [-11, 73]], c[1], 10); line([[2, 18], [22, 12]], INK, 4); line([[6, 34], [27, 28]], INK, 4); }); }
+const hand = (H, c) => { ctx.beginPath(); ctx.moveTo(H[0] - 20, H[1] - 16); ctx.quadraticCurveTo(H[0] + 14, H[1] - 20, H[0] + 56, H[1]); ctx.quadraticCurveTo(H[0] + 62, H[1] + 9, H[0] + 50, H[1] + 9); ctx.lineTo(H[0] - 20, H[1] + 9); ctx.quadraticCurveTo(H[0] - 30, H[1] - 4, H[0] - 20, H[1] - 16); ctx.closePath(); fillS(c, 6); for (const i of [0, 1]) line([[H[0] + 24 + i * 13, H[1] - 1 + i * 2], [H[0] + 30 + i * 13, H[1] + 7]], INK, 3); };
+function head(p, t, o) { // drawn upright facing right, then laid along the spine
+  const n = p.P(-52, 4), c = p.P(-118, 8 + (o.look || 0) * 26), r = HP - p.th - 0.12 - (o.look || 0) * 0.35; const nk = limbP(p.P(-4, 8), [lerp(n[0], c[0], 0.55), lerp(n[1], c[1], 0.55)], 40, 35, 33); inkP(nk, lg(0, n[1] - 40, 0, n[1] + 40, ...SK));
+  at(c[0], c[1], 1, 1, r, () => {
+    const f = new Path2D("M-26 52C-60 34 -70 -14 -52 -44C-30 -76 28 -76 46 -44C50 -34 50 -24 48 -14L64 12Q64 20 53 21L57 30L51 36L55 44L47 51Q50 66 36 69C16 72 2 62 -8 52Z"); inkP(f, lg(-60, 0, 60, 0, SK[0], SK[1], SK[2]), 6);
+    ctx.fillStyle = "rgba(45,28,30,.5)"; ctx.fill(new Path2D("M-10 22C2 34 20 34 34 26L55 42L47 51Q50 66 36 69C16 72 2 62 -8 52Z")); // short beard
+    const C = [[-52, -2, 17], [-60, -28, 20], [-54, -58, 25], [-30, -82, 27], [2, -92, 28], [32, -80, 25], [44, -56, 18]]; for (const [x, y, r] of C) ell(x, y, r + 5, r + 5, INK); for (const [x, y, r] of C) ell(x, y, r, r, "#33262A"); poly([[-58, -20], [-46, -70], [0, -84], [40, -62], [38, -44], [8, -42], [-8, -12], [-24, 14], [-46, 14]], "#33262A"); for (const [x, y, r] of C) { ctx.beginPath(); ctx.arc(x, y, r * 0.55, 3.4, 5.6); ctx.strokeStyle = "#6B5048"; ctx.lineWidth = 5; ctx.stroke(); }
+    ell(-8, 6, 11, 16, SK[1], 5); line([[-11, 0], [-5, 6], [-10, 12]], SK[2], 4); line([[27, -26 - (o.pain ? -5 : 0)], [48, -24 + (o.pain ? 4 : 0)]], "#241A1E", 8);
+    if ((t + 0.4) % 2.9 < 0.1 || o.pain) line([[31, -11], [45, -9]], INK, 5); else { ell(39, -11, 8, 7, "#fff", 3); ell(42, -11, 4, 5, INK); } if (o.pain) { rr(38, 29, 16, 10, 3, "#fff", 4); } else if (o.puff) ell(53, 35, 6, 6, "#5A1F24", 3); else line([[38, 35], [51, 36]], INK, 4);
+  });
+  return c;
+}
+function muscle(path, a, c, lines) { if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a; ctx.shadowColor = c; ctx.shadowBlur = 26; ctx.fillStyle = c; ctx.fill(path); ctx.shadowBlur = 0; ctx.clip(path); lines(); ctx.restore(); }
+function sidePatch(p, s0, s1, side, depth, a, c, t) { const k = side > 0 ? 1 : 2, e = (s) => side * wid(s, k) * 0.94, path = strip(p, s0, s1, (s) => e(s), (s, f) => e(s) * (1 - depth * Math.sin(Math.PI * clamp(f, 0.02, 0.98)) ** 0.6), 18); muscle(path, a * (0.82 + 0.18 * Math.sin(t * 7)), c, () => { for (let i = 1; i < 5; i++) { ctx.strokeStyle = "rgba(255,235,190,.6)"; ctx.lineWidth = 3.5; ctx.beginPath(); for (let j = 0; j <= 10; j++) { const s = lerp(s0, s1, j / 10); ctx[j ? "lineTo" : "moveTo"](...p.P(s, e(s) * (1 - depth * (i / 5) * Math.sin((Math.PI * j) / 10) ** 0.6))); } ctx.stroke(); } }); }
+function man(u, t, o = {}) {
+  const p = pose(u, o), m = o.m || {}, whole = strip(p, -44, 772, (s) => wid(s, 1), (s) => -wid(s, 2), 70);
+  if (o.ghost !== undefined) { ctx.save(); ctx.globalAlpha *= o.ghost; ctx.fillStyle = "rgba(255,59,59,.35)"; ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.setLineDash([18, 14]); ctx.fill(whole); ctx.stroke(whole); ctx.restore(); return p; }
+  // far arm and leg, in shade
+  ctx.save(); ctx.translate(20, -9); shoe(p.A, u, ["#B9B7C2", "#8E8B9C"]); inkP(strip(p, 380, 760, (s) => wid(s, 1) * 0.95, (s) => -wid(s, 2) * 0.95), SD[1]); ctx.restore(); ctx.save(); ctx.translate(26, -7); const fa = limbP(p.S, p.E, 38, 33, 25), fb = limbP(p.E, p.H, 27, 26, 15); inkP(fa, SD[1]); inkP(fb, SD[1]); ctx.fillStyle = SD[1]; ctx.fill(fa); hand(p.H, SD[1]); ctx.restore();
+  const hc = head(p, t, o); shoe(p.A, u, ["#FFFFFF", "#FF7A1A"]);
+  const mid = p.P(280, 0); inkP(whole, lg(mid[0], mid[1] - 80, mid[0] + 10, mid[1] + 75, ...SK)); ctx.save(); ctx.clip(whole);
+  const soft = "rgba(110,62,38,.55)", cv = (a, b, c, w = 5) => line([p.P(...a), p.P(...b), p.P(...c)], soft, w); cv([128, -72], [118, -34], [70, -20]); cv([60, 40], [130, 6], [212, 8]); for (const s of [160, 188, 216]) cv([s, -60], [s + 3, -34], [s + 2, -22], 4); cv([540, 6], [600, 12], [660, 4]); cv([30, 50], [70, 34], [90, 10], 4); ctx.restore();
+  sidePatch(p, 22, 134, -1, 0.8, m.chest || 0, HOT, t); sidePatch(p, 146, 250, -1, 0.62, m.abs || 0, HOT, t); sidePatch(p, 150, 262, 1, 0.55, m.back || 0, RED, t);
+  const sh = strip(p, 238, 428, (s, f) => wid(s, 1) + 3 + f * 7, (s, f) => -wid(s, 2) - 3 - f * 7); inkP(sh, lg(mid[0], mid[1] - 80, mid[0], mid[1] + 75, "#FFD94A", "#FFC21F", "#E09A00")); ctx.save(); ctx.clip(sh); line([p.P(238, 70), p.P(238, 0), p.P(238, -60)], "#1D2A55", 18); line([p.P(262, 0), p.P(345, 2), p.P(430, -2)], "#1D2A55", 11); ctx.restore(); sidePatch(p, 262, 352, 1, 0.9, m.glutes || 0, HOT, t);
+  const ua = limbP(p.S, p.E, 45, 37, 27), fr = limbP(p.E, p.H, 29, 29, 16), sg = lg(p.S[0] - 50, p.S[1] - 40, p.S[0] + 40, p.S[1] + 60, ...SK); inkP(fr, sg); hand(p.H, SK[1]); inkP(ua, sg); ctx.fillStyle = sg; ctx.fill(fr); WB(p.E, p.H, fr); hand(p.H, SK[1]);
+  const dx = p.E[0] - p.S[0], dy = p.E[1] - p.S[1], sd = Math.sign(dx * (p.H[1] - p.S[1]) - dy * (p.H[0] - p.S[0])) || 1, l = Math.hypot(dx, dy), N = [(dy / l) * sd, (-dx / l) * sd], tr = new Path2D(), q = (f, w) => [p.S[0] + dx * f + N[0] * w, p.S[1] + dy * f + N[1] * w]; tr.moveTo(...q(0.22, 8)); tr.quadraticCurveTo(...q(0.3, 40), ...q(0.55, 35)); tr.quadraticCurveTo(...q(0.85, 30), ...q(0.98, 14)); tr.quadraticCurveTo(...q(0.6, 2), ...q(0.22, 8)); line([q(0.24, 4), q(0.6, 0), q(0.92, 10)], soft, 4); line([q(0.28, -30), q(0.36, -6), q(0.26, 26)], soft, 4);
+  muscle(tr, (m.tri || 0) * (0.82 + 0.18 * Math.sin(t * 7)), HOT, () => { for (const w of [10, 18, 26]) line([q(0.25, w), q(0.6, w + 2), q(0.95, w - 4)], "rgba(255,235,190,.6)", 3.5); });
+  if (o.sweat) for (let i = 0; i < 3; i++) { const v = (t * 1.1 + i * 0.33) % 1; ell(hc[0] + 20 - i * 22, hc[1] + 56 + v * v * 90, 5, 8, `rgba(150,215,255,${1 - v})`, 3, `rgba(30,60,90,${1 - v})`); }
+  if (o.puff && !o.pain) for (let i = 0; i < 3; i++) ell(hc[0] + 30 + i * 20, hc[1] + 78 + i * 12, 9 + i * 4, 7 + i * 3, "rgba(255,255,255,.75)");
+  return p;
+}
+function WB(a, b, path) { const f = (v) => [lerp(a[0], b[0], v), lerp(a[1], b[1], v)]; ctx.save(); ctx.clip(path); ctx.lineCap = "butt"; for (const [c, p, q] of [[INK, 0.68, 0.96], ["#FFFFFF", 0.73, 0.91]]) { ctx.strokeStyle = c; ctx.lineWidth = 120; ctx.beginPath(); ctx.moveTo(...f(p)); ctx.lineTo(...f(q)); ctx.stroke(); } ctx.restore(); }
+const join = (...L) => { L.forEach(([p, c]) => inkP(p, c)); L.forEach(([p, c]) => { ctx.fillStyle = c; ctx.fill(p); }); };
+function face(m) { // front head, centre at 0,0
+  for (const k of [-1, 1]) ell(k * 82, 6, 15, 24, SK[1], 6);
+  inkP(new Path2D("M-78 -40C-84 40 -62 84 -34 104Q0 120 34 104C62 84 84 40 78 -40C70 -108 -70 -108 -78 -40Z"), lg(-70, -90, 70, 100, SK[0], SK[1]), 7);
+  ctx.fillStyle = "rgba(45,28,30,.45)"; ctx.fill(new Path2D("M-78 14C-60 44 -40 40 -30 36Q0 26 30 36C40 40 60 44 78 14C74 60 58 88 34 104Q0 120 -34 104C-58 88 -74 60 -78 14Z"));
+  const C = [[-80, -52, 24], [-78, -88, 30], [-48, -120, 34], [0, -134, 36], [48, -120, 34], [78, -88, 30], [80, -52, 24], [-34, -78, 25], [2, -82, 26], [38, -78, 25]]; for (const [x, y, r] of C) ell(x, y, r + 6, r + 6, INK); for (const [x, y, r] of C) ell(x, y, r, r, "#33262A"); ell(0, -96, 70, 30, "#33262A"); for (const [x, y, r] of C) { ctx.beginPath(); ctx.arc(x, y, r * 0.55, 3.4, 5.6); ctx.strokeStyle = "#6B5048"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.stroke(); }
+  for (const k of [-1, 1]) {
+    if (m === "pain") { line([[k * 50, -14], [k * 22, 0], [k * 50, 10]].flatMap((v, i) => (i === 1 ? [v, v] : [v])), INK, 6); line([[k * 56, -36], [k * 14, -20]], "#241A1E", 10); }
+    else if (m === "win") { line([[k * 50, 4], [k * 34, -16], [k * 18, 4]], INK, 7); line([[k * 54, -30], [k * 34, -42], [k * 14, -32]], "#241A1E", 10); }
+    else { const b = m === "shock"; ell(k * 34, -4, b ? 20 : 17, b ? 21 : 13, "#fff", 4); ell(k * 34, -3, b ? 7 : 9, b ? 7 : 10, "#4A2E1E"); ell(k * 34, -3, 4, 5, INK); if (!b) ell(k * 34 + 3, -7, 3, 3, "#fff"); line(b ? [[k * 56, -38], [k * 34, -50], [k * 14, -46]] : [[k * 56, -28 - (k > 0 ? 8 : 0)], [k * 34, -36 - (k > 0 ? 10 : 0)], [k * 14, -26 - (k > 0 ? 4 : 0)]], "#241A1E", 10); }
+  }
+  line([[-4, 6], [-13, 32], [8, 34]], "rgba(110,62,38,.6)", 5);
+  if (m === "pain") { rr(-32, 54, 64, 24, 8, "#fff", 5); line([[-30, 66], [30, 66]], INK, 3); for (const x of [-12, 8]) line([[x, 56], [x, 76]], INK, 3); for (const [x, y] of [[-104, -10], [106, -28], [98, 40]]) { ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.quadraticCurveTo(x + 14, y + 4, x, y + 10); ctx.quadraticCurveTo(x - 14, y + 4, x, y - 20); fillS("#8FD8FF", 4); } }
+  else if (m === "shock") ell(0, 68, 15, 19, "#5A1F24", 5);
+  else if (m === "win") { inkP(new Path2D("M-38 50Q0 60 38 50Q32 90 0 90Q-32 90 -38 50Z"), "#5A1F24", 4); ctx.fillStyle = "#fff"; ctx.fill(new Path2D("M-34 53Q0 62 34 53L30 65Q0 72 -30 65Z")); }
+  else { line([[-22, 62], [6, 74], [32, 54]], INK, 6); }
+}
+function fist(x, y, r, k) { at(x, y, k, 1, r, () => { rr(-32, -42, 64, 62, 22, SK[0], 7); for (const i of [0, 1, 2]) line([[-14 + i * 15, -38], [-14 + i * 15, -14]], INK, 4); at(8, -4, 1, 1, 0, () => rr(-36, -8, 52, 22, 11, SK[0], 5)); }); }
+function front() {
+  const soft = "rgba(110,62,38,.6)", hips = 236;
+  for (const k of [-1, 1]) { const A = [k * 88, 760], K = [k * 80, 556]; // legs, socks, shoes
+    const lc = lg(k * 76 - 60, 0, k * 76 + 60, 0, ...SK); join([limbP(K, A, 47, 50, 27), lc], [limbP([k * 62, 330], K, 72, 66, 47), lc]); line([[k * 58, 552], [k * 80, 572], [k * 104, 552]], soft, 5); line([[k * 104, 616], [k * 112, 660], [k * 100, 700]], soft, 5);
+    rr(k * 88 - 31, 716, 62, 60, 8, "#FFFFFF", 7); line([[k * 88 - 26, 734], [k * 88 + 26, 734]], "#FFC21F", 9);
+    at(k * 92, 800, k, 1, 0, () => { inkP(new Path2D("M-38 -36Q0 -48 34 -36Q64 -8 74 22L74 36L-44 36Q-48 0 -38 -36Z"), "#FFFFFF", 7); ctx.fillStyle = HOT; ctx.fillRect(-42, 22, 114, 13); line([[-16, -20], [22, -16]], INK, 5); line([[-12, -2], [32, 2]], INK, 5); }); }
+  inkP(limbP([0, -190], [0, -270], 52, 48, 48), SK[1]);
+  const a1 = [[-158, -124], [-268, 40], [-146, 196]], c1 = lg(-280, 0, -140, 40, ...SK), f1 = limbP(a1[1], a1[2], 38, 40, 25); join([limbP(a1[0], a1[1], 60, 50, 38), c1], [f1, c1]); const S = [156, -122], E = [306, -72], H = [270, -240], f2 = limbP(E, H, 39, 42, 25), c2 = lg(180, -190, 270, 0, ...SK); join([limbP(S, E, 62, 62, 38), c2], [f2, c2]); line([[206, -146], [240, -160], [272, -134]], soft, 5); WB(E, H, f2);
+  const T = new Path2D("M-48 -236C-62 -204 -120 -200 -168 -176C-200 -150 -176 -86 -156 -62C-150 10 -112 90 -104 170C-104 220 -118 260 -122 320L122 320C118 260 104 220 104 170C112 90 150 10 156 -62C176 -86 200 -150 168 -176C120 -200 62 -204 48 -236Z"); inkP(T, lg(-150, -200, 130, 250, ...SK));
+  for (const k of [-1, 1]) { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.roundRect(k > 0 ? 5 : -57, 26 + i * 58, 52, 50, 15); fillS("rgba(120,68,42,.14)", 4, soft); } inkP(new Path2D(k > 0 ? "M7 -146C50 -176 120 -166 158 -124C162 -74 120 -20 66 -12C30 -8 8 -22 7 -46Z" : "M-7 -146C-50 -176 -120 -166 -158 -124C-162 -74 -120 -20 -66 -12C-30 -8 -8 -22 -7 -46Z"), "rgba(255,215,170,.25)", 2.5, soft); ell(k * 104, -52, 7, 6, SK[2]); line([[k * 20, -196], [k * 80, -190], [k * 134, -172]], soft, 5); }
+  inkP(new Path2D("M-116 236L116 236C132 310 146 400 152 486L14 492L0 384L-14 492L-152 486C-146 400 -132 310 -116 236Z"), lg(-120, 230, 130, 490, "#FFD94A", "#FFC21F", "#E09A00")); for (const k of [-1, 1]) line([[k * 112, 266], [k * 130, 370], [k * 140, 476]], "#1D2A55", 13); rr(-118, 230, 236, 26, 6, "#1D2A55", 6); line([[-12, 256], [-20, 306]], "#FFFFFF", 6); line([[8, 256], [14, 296]], "#FFFFFF", 6);
+  join([f1, c1]); ctx.save(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(a1[1][0], a1[1][1], 37, 0, TAU); ctx.fill(); ctx.restore(); WB(a1[1], a1[2], f1); fist(-136, 206, 2.2, 1);
+  fist(268, -276, -0.12, 1);
+  at(0, -334, 1, 1, 0.05, () => face("ready"));
+}
+await document.fonts.ready;
+ctx.fillStyle = "#8CCDF0"; ctx.fillRect(0, 0, 1080, 1920); ell(330, 560, 420, 420, "#A9DCF6"); ctx.fillStyle = "#5FAFDB"; ctx.fillRect(0, 1225, 1080, 695);
+const T = (s, x, y, z, c = INK, al = "center") => { ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.fillStyle = c; ctx.textAlign = al; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); };
+ell(350, 1262, 250, 24, "rgba(20,40,80,.3)"); at(350, 610, 0.8, 0.8, 0, front);
+[["pain", "Rep 29", 250], ["shock", "Day 1", 590], ["win", "Day 30", 930]].forEach(([m, s, y]) => { ell(870, y, 142, 142, "#FFFFFF", 7); ctx.save(); ctx.beginPath(); ctx.arc(870, y, 138, 0, TAU); ctx.clip(); at(870, y + 22, 0.9, 0.9, 0, () => face(m)); ctx.restore(); rr(770, y + 110, 200, 58, 29, INK); T(s, 870, y + 141, 34, "#FFFFFF"); });
+rr(60, 1754, 960, 40, 12, "#1D2A55", 7); ctx.save(); ctx.translate(140, 1752); ctx.scale(0.9, 0.9); ell(395, 4, 430, 14, "rgba(10,15,40,.45)"); man(0.12, 1, {}); ctx.restore();
+window.READY = true;
+</script></body></html>

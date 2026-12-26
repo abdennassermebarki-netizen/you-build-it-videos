@@ -1,0 +1,23 @@
+[
+ {"id":"beach","who":"dot","gap":0.12,"text":"Finally. A beach vacation!"},
+ {"id":"sand","who":"pip","gap":0.25,"text":"The sand is so warm!"},
+ {"id":"pan","who":"gus","gap":0.15,"text":"Guys. That is not sand. That is a frying pan."},
+ {"id":"ruin","who":"dot","gap":0.45,"text":"Don't ruin this for me, Gus."},
+ {"id":"jumpy","who":"pip","gap":0.2,"text":"Um, is anyone else feeling a little jumpy?"},
+ {"id":"face","who":"gus","gap":0.15,"text":"Oh no. He's making the face."},
+ {"id":"hair","who":"pip","gap":1.5,"text":"Something is happening to my hair!"},
+ {"id":"amazing","who":"dot","gap":0.2,"text":"Pip! You look amazing!"},
+ {"id":"fluffy","who":"pip","gap":0.25,"text":"I am so fluffy!"},
+ {"id":"cloud","who":"gus","gap":0.25,"text":"He looks like a cloud that lost a fight."},
+ {"id":"next","who":"dot","gap":1.2,"text":"I want one! Me next! Me next!"},
+ {"id":"tall","who":"dot","gap":0.55,"text":"Oh, I have never felt so tall."},
+ {"id":"sun","who":"pip","gap":0.15,"text":"Ooh, is that sunscreen?"},
+ {"id":"butter","who":"gus","gap":0.15,"text":"It's butter."},
+ {"id":"fancy","who":"dot","gap":0.5,"text":"Fancy sunscreen!"},
+ {"id":"movie","who":"pip","gap":0.2,"text":"And front row seats for a movie! This hotel is five stars."},
+ {"id":"bottom","who":"gus","gap":0.5,"text":"Why am I at the bottom?"},
+ {"id":"wave","who":"dot","gap":0.2,"text":"Look, the human is waving at us!"},
+ {"id":"notwave","who":"gus","gap":0.35,"text":"That is not waving."},
+ {"id":"bye","who":"pip","gap":0.7,"text":"Bye, guys! I'm getting an upgrade!"},
+ {"id":"glad","who":"gus","gap":1.5,"text":"For once, I am glad I never popped."}
+]

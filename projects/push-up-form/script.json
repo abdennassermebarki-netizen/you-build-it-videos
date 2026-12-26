@@ -1,0 +1,17 @@
+[
+ {"id": "hook", "who": "coach", "gap": 0.12, "text": "Stop! If your push-ups look like this, fix them now!"},
+ {"id": "m1", "who": "coach", "gap": 0.1, "text": "Mistake one. Your hips are dropping!"},
+ {"id": "f1", "who": "coach", "gap": 0.3, "text": "Squeeze your glutes, squeeze your abs. One straight line!"},
+ {"id": "m2", "who": "coach", "gap": 0.1, "text": "Mistake two. Your elbows are flying out!"},
+ {"id": "f2", "who": "coach", "gap": 0.3, "text": "Tuck them in, forty five degrees. Now your chest is working!"},
+ {"id": "m3", "who": "coach", "gap": 0.1, "text": "Mistake three. Half reps!"},
+ {"id": "f3", "who": "coach", "gap": 0.3, "text": "Chest almost to the floor. Then all the way up!"},
+ {"id": "go", "who": "coach", "gap": 0.25, "text": "Now, do five with me. Ready? Let's go!"},
+ {"id": "c1", "who": "coach", "gap": 0.2, "text": "Down, and push! That's one!"},
+ {"id": "c2", "who": "coach", "gap": 0.2, "text": "Keep that line straight! Two!"},
+ {"id": "c3", "who": "coach", "gap": 0.2, "text": "Breathe out as you push! Three!"},
+ {"id": "c4", "who": "coach", "gap": 0.2, "text": "Elbows in, stay tight! Four!"},
+ {"id": "c5", "who": "coach", "gap": 0.4, "text": "Last one, all the way up! Five!"},
+ {"id": "easy", "who": "coach", "gap": 0.2, "text": "Can't do thirty yet? Put your hands on your bed. Same form, much easier!"},
+ {"id": "plan", "who": "coach", "gap": 0.5, "text": "Do five sets, and stop when your form breaks. Save this, and start today!"}
+]
