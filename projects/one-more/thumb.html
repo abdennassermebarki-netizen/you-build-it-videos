@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Thumbnails</title><style>body{margin:0}canvas{display:block}@font-face{font-family:Inter;src:local("Inter")}</style></head><body><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+// ?k=year | order | cover(1080x1920). Thumbnail pictures for the push-up year.
+import { makeGuy } from "../series/guy.js";
+const k = new URLSearchParams(location.search).get("k") || "year", c = document.getElementById("c"), v = k === "cover"; if (v) { c.width = 1080; c.height = 1920; } const ctx = c.getContext("2d"), G = makeGuy(ctx), { at, rr, ell, line, poly, glow, front, man, setBody, lg, INK } = G, W = c.width, H = c.height;
+await document.fonts.ready;
+const big = (s, x, y, z, col, sq = 0.84) => { ctx.save(); ctx.translate(x, y); ctx.scale(sq, 1.1); ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.strokeStyle = "#15121C"; ctx.lineWidth = z * 0.2; ctx.strokeText(s, 0, 4); ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore(); };
+const rays = (x, y, a, b, r) => { for (let i = 0; i < 24; i++) { const t = (i / 24) * 6.2832; poly([[x, y], [x + Math.cos(t) * r, y + Math.sin(t) * r], [x + Math.cos(t + 0.13) * r, y + Math.sin(t + 0.13) * r]], i % 2 ? a : b); } };
+const arrow = (x, y, s) => at(x, y, s, s, 0, () => { ctx.lineJoin = "round"; const p = new Path2D("M-90-34H20V-84L110 0 20 84V34H-90Z"); ctx.strokeStyle = "#fff"; ctx.lineWidth = 34; ctx.stroke(p); ctx.strokeStyle = INK; ctx.lineWidth = 18; ctx.stroke(p); ctx.fillStyle = "#FF3B30"; ctx.fill(p); });
+const back = (x, w, a, b, l) => { ctx.save(); ctx.beginPath(); ctx.rect(x, 0, w, H); ctx.clip(); ctx.fillStyle = a; ctx.fillRect(x, 0, w, H); ctx.globalAlpha = 0.5; rays(x + w / 2, H * 0.55, l, b, H * 1.2); ctx.restore(); };
+if (k === "year") { back(0, 600, "#7E93AD", "#74889F", "#8CA0B8"); back(600, 680, "#FF9A1F", "#FF8A0A", "#FFC02E"); at(290, 528, 0.8, 0.8, 0, () => front(0, "", "worry", "slump")); at(945, 560, 0.9, 0.9, 0, () => front(1, "", "win", "flex")); big("DAY 1", 290, 640, 124, "#fff"); big("DAY 365", 930, 628, 132, "#FFD02E"); arrow(612, 300, 0.8); }
+if (k === "order") { back(0, 1280, "#2340d9", "#1c34b8", "#3353f0"); ctx.save(); ctx.translate(330, 655); ctx.scale(0.98, 0.98); setBody(0.9); ell(395, 6, 440, 18, "rgba(10,10,40,.4)"); man(0.05, 1, { num: 365, sweat: 1, m: { chest: 1, tri: 1, abs: 0.8 } }); ctx.restore(); big("+1", 230, 180, 300, "#FFD02E"); big("EVERY DAY", 285, 372, 100, "#fff"); }
+if (v) { back(0, 1080, "#FF9A1F", "#FF8A0A", "#FFC02E"); at(540, 1190, 1.05, 1.05, 0, () => front(1, 365, "win", "flex")); big("+1 PUSH-UP", 540, 380, 168, "#fff"); big("EVERY DAY", 540, 560, 150, "#FFD02E"); }
+window.READY = true;
+</script></body></html>
