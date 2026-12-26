@@ -1,1 +1,143 @@
-{"duration": 60.5667, "beat": 0.4784688995215311, "phase": 0.098, "lines": [{"id": "hook", "text": "One more push-up, every single day, for a whole year!", "scene": 0, "start": 0.06, "end": 3.635806451612903, "next": 3.926}, {"id": "d1", "text": "Day one! One push-up. Ha! Too easy!", "scene": 3.926, "start": 3.9857511961722487, "end": 6.59381571230128, "next": 6.797}, {"id": "d10", "text": "Day ten! Ten push-ups. Still smiling!", "scene": 6.797, "start": 6.856564593301435, "end": 9.142048464269177, "next": 9.428}, {"id": "d30", "text": "Day thirty! And now, your arms are shaking!", "scene": 9.428, "start": 9.488143540669858, "end": 12.41878870196018, "next": 12.538}, {"id": "sleep", "text": "The push-ups wake the muscle up. Sleep builds it back, stronger!", "scene": 12.538, "start": 12.59819138755981, "end": 16.496578484334005, "next": 16.605}, {"id": "form", "text": "Keep your body straight! Chest close to the floor!", "scene": 16.605, "start": 16.66517703349282, "end": 19.918402839944434, "next": 20.194}, {"id": "d60", "text": "Day sixty! You can't do it all in one go! So don't!", "scene": 20.194, "start": 20.253693779904303, "end": 24.47466152183979, "next": 24.739}, {"id": "split", "text": "Day one hundred! Split it up! Ten sets of ten!", "scene": 24.739, "start": 24.79914832535885, "end": 28.374954776971755, "next": 28.567}, {"id": "bad", "text": "Day one fifty. Bad day. You really don't feel like it.", "scene": 28.567, "start": 28.626899521531097, "end": 32.525286618305294, "next": 32.634}, {"id": "knees", "text": "Too hard? Drop to your knees, and keep going!", "scene": 32.634, "start": 32.69388516746412, "end": 35.947110973915734, "next": 36.222}, {"id": "back", "text": "And pull too! Rows give you a strong back!", "scene": 36.222, "start": 36.282401913875596, "end": 39.53562772032721, "next": 39.811}, {"id": "rest", "text": "Something hurts? Rest! Then come back!", "scene": 39.811, "start": 39.87091866028708, "end": 42.15640253125483, "next": 42.442}, {"id": "d300", "text": "Day three hundred! Now, your friends start asking questions!", "scene": 42.442, "start": 42.502497607655506, "end": 45.75572341410712, "next": 46.031}, {"id": "d365", "text": "Day three sixty five! Same guy! Same room! Look at him now!", "scene": 46.031, "start": 46.091014354066985, "end": 50.31198209600247, "next": 50.576}, {"id": "total", "text": "That's more than sixty six thousand push-ups!", "scene": 50.576, "start": 50.63646889952153, "end": 53.244533415650565, "next": 53.447}, {"id": "honest", "text": "No magic! Just one more than yesterday!", "scene": 53.447, "start": 53.50728229665072, "end": 56.115346812779755, "next": 56.318}, {"id": "cta", "text": "So, how many can you do right now? Comment your number!", "scene": 56.318, "start": 56.378095693779905, "end": 60.2764827905541, "next": 60.385}]}
+{
+ "duration": 62.0,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "One more push-up, every single day, for a whole year!",
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 3.159,
+   "next": 3.687
+  },
+  {
+   "id": "d1",
+   "text": "Day one! One push-up. Ha! Too easy!",
+   "scene": 3.687,
+   "start": 3.747,
+   "end": 6.589,
+   "next": 6.797
+  },
+  {
+   "id": "d10",
+   "text": "Day ten! Ten push-ups. Still smiling!",
+   "scene": 6.797,
+   "start": 6.857,
+   "end": 9.915,
+   "next": 10.624
+  },
+  {
+   "id": "d30",
+   "text": "Day thirty! And now, your arms are shaking!",
+   "scene": 10.624,
+   "start": 10.684,
+   "end": 13.059,
+   "next": 13.734
+  },
+  {
+   "id": "sleep",
+   "text": "The push-ups wake the muscle up. Sleep builds it back, stronger!",
+   "scene": 13.734,
+   "start": 13.794,
+   "end": 17.59,
+   "next": 18.28
+  },
+  {
+   "id": "form",
+   "text": "Keep your body straight! Chest close to the floor!",
+   "scene": 18.28,
+   "start": 18.34,
+   "end": 20.658,
+   "next": 20.911
+  },
+  {
+   "id": "d60",
+   "text": "Day sixty! You can't do it all in one go! So don't!",
+   "scene": 20.911,
+   "start": 20.971,
+   "end": 24.598,
+   "next": 25.218
+  },
+  {
+   "id": "split",
+   "text": "Day one hundred! Split it up! Ten sets of ten!",
+   "scene": 25.218,
+   "start": 25.278,
+   "end": 28.918,
+   "next": 29.763
+  },
+  {
+   "id": "bad",
+   "text": "Day one fifty. Bad day. You really don't feel like it.",
+   "scene": 29.763,
+   "start": 29.823,
+   "end": 32.823,
+   "next": 33.352
+  },
+  {
+   "id": "knees",
+   "text": "Too hard? Drop to your knees, and keep going!",
+   "scene": 33.352,
+   "start": 33.412,
+   "end": 35.825,
+   "next": 36.462
+  },
+  {
+   "id": "back",
+   "text": "And pull too! It keeps your back strong!",
+   "scene": 36.462,
+   "start": 36.522,
+   "end": 38.658,
+   "next": 39.332
+  },
+  {
+   "id": "rest",
+   "text": "Something hurts? Rest! Then come back!",
+   "scene": 39.332,
+   "start": 39.392,
+   "end": 41.827,
+   "next": 42.442
+  },
+  {
+   "id": "d300",
+   "text": "Day three hundred! Now, your friends start asking questions!",
+   "scene": 42.442,
+   "start": 42.502,
+   "end": 45.716,
+   "next": 46.509
+  },
+  {
+   "id": "d365",
+   "text": "Day three sixty five! Same guy! Same room! Look at him now!",
+   "scene": 46.509,
+   "start": 46.569,
+   "end": 50.563,
+   "next": 51.533
+  },
+  {
+   "id": "total",
+   "text": "That's more than sixty six thousand push-ups!",
+   "scene": 51.533,
+   "start": 51.593,
+   "end": 54.138,
+   "next": 55.122
+  },
+  {
+   "id": "honest",
+   "text": "No magic! Just one more than yesterday!",
+   "scene": 55.122,
+   "start": 55.182,
+   "end": 57.24,
+   "next": 57.754
+  },
+  {
+   "id": "cta",
+   "text": "So, how many can you do right now? Comment your number!",
+   "scene": 57.754,
+   "start": 57.814,
+   "end": 60.787,
+   "next": 61.82
+  }
+ ]
+}
