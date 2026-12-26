@@ -2,6 +2,16 @@
 // Everything is a pure function of t. ?view=sheet draws the character reference sheet.
 import { ExplainerStage } from "/core/runtime/stage.js";
 
+const Q = new URLSearchParams(location.search);
+// ?cut=short: 23s looping edit. cut-short.json maps story time -> screen time ([from, to, seconds on screen]).
+const CUT = Q.get("cut") === "short" ? await (await fetch("./cut-short.json")).json() : null;
+function storyTime(t) {
+  if (!CUT) return t;
+  t = ((t % CUT.duration) + CUT.duration) % CUT.duration;
+  for (const [a, b, d] of CUT.segments) { if (t < d) return a + ((b - a) * t) / d; t -= d; }
+  return CUT.segments.at(-1)[1];
+}
+const BIG = CUT ? 1.2 : 0.95; // Bristo's size outside the mouth
 const INK = "#1b1029", TAU = Math.PI * 2;
 const { sin, cos, abs, min, max, floor, exp, hypot, atan2, PI } = Math;
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
@@ -220,6 +230,35 @@ function momoArm(s, hx, hy, finger = null, up = 0) {
   else line([[hx, hy], [hx + cos(finger) * 90, hy + sin(finger) * 90]], 38, SKIN);
 }
 
+/* ---------- GERMS (short cut only) ---------- */
+const GERMS = [ // x, y from lip or jaw, colour, dark, caught at
+  { x: 392, up: 1, r: 45, c: "#a6e01b", d: "#6ba30c", t: 34.62 }, { x: 540, up: 1, r: 49, c: "#ff8a2b", d: "#d25f0c", t: 34.2 }, { x: 690, up: 1, r: 45, c: "#ff5a86", d: "#cf2d5c", t: 33.8 },
+  { x: 288, up: 0, r: 44, c: "#ff8a2b", d: "#d25f0c", t: 32.15 }, { x: 790, up: 0, r: 46, c: "#a6e01b", d: "#6ba30c", t: 33.15 },
+];
+function germ(x, y, r, g, t, k, scared) {
+  const j = t * 13 + k * 1.9, sq = 1 + 0.12 * sin(j);
+  at(x, y, 0.16 * sin(j * 0.5), r / 45 / Math.sqrt(sq), (r / 45) * sq, () => {
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.12 * sin(j + i), q = 57 + 4 * sin(j * 1.3 + i * 2); line([[cos(a) * 34, sin(a) * 34], [cos(a) * q, sin(a) * q]], 18, INK); line([[cos(a) * 34, sin(a) * 34], [cos(a) * q, sin(a) * q]], 7, g.c); ell(cos(a) * q, sin(a) * q, 9); paint(g.c, 5); }
+    ell(0, 0, 44, 42); paint(g.c, 7); ell(24, 22, 8, 6); c.fillStyle = g.d; c.fill(); ell(-27, 20, 5, 4); c.fill(); ell(-16, -26, 10, 5, -0.5); c.fillStyle = "rgba(255,255,255,.65)"; c.fill();
+    for (const s of [-1, 1]) { ell(s * 15, -7, 13, scared ? 17 : 14); paint("#fff", 5); ell(s * 15 + (scared ? 0 : 4 * sin(t * 3 + k)), scared ? -7 : -4, scared ? 4 : 6, scared ? 5 : 8); c.fillStyle = INK; c.fill(); line([[s * 4, scared ? -30 : -18], [s * 27, scared ? -25 : -28]], 6, INK); }
+    if (scared) { ell(0, 21, 9, 11); paint("#7a1431", 5); }
+    else { c.beginPath(); c.moveTo(-19, 13); c.quadraticCurveTo(0, 18, 19, 13); c.quadraticCurveTo(12, 34, 0, 34); c.quadraticCurveTo(-12, 34, -19, 13); c.closePath(); paint("#7a1431", 5); c.beginPath(); c.moveTo(-9, 15); c.lineTo(-4, 24); c.lineTo(1, 16); c.closePath(); c.fillStyle = "#fff"; c.fill(); }
+  });
+}
+const germY = (g, bot) => (g.up ? 978 : bot - 118);
+function germsInMouth(t, bot) {
+  if (!CUT) return;
+  GERMS.forEach((g, k) => { if (t < g.t) germ(g.x, germY(g, bot) - abs(sin(t * 6.5 + k)) * 13, g.r, g, t, k, (t > 22.05 && t < 24.6) || t > 30.8); });
+}
+function germsCaught(t) {
+  if (!CUT) return;
+  GERMS.forEach((g, k) => {
+    const u = seg(t, g.t, g.t + 1.75); if (u <= 0 || u >= 1) return;
+    const s = g.x < 540 || (k === 1) ? -1 : 1, x = g.x + s * u * 360 + sin(t * 5 + k) * 18, y = germY(g, BOT - MY) + MY - u * u * 260 - u * 340 + sin(u * PI) * 60;
+    germ(x, y, g.r * 0.95, g, t, k, true); bubble(x, y, 84 * back(seg(u, 0, 0.14)), 1);
+  });
+}
+
 /* ---------- SET ---------- */
 function room(t) {
   c.fillStyle = "#1fc4c4"; c.fillRect(-1700, -500, 4500, 2600);
@@ -294,21 +333,21 @@ function bristoState(t) {
   const walk = (ph, amp = 26, h = 24) => ({ fl: [-26 + sin(ph) * amp, -max(0, cos(ph)) * h], fr: [26 - sin(ph) * amp, -max(0, -cos(ph)) * h] });
   if (t < 2.1) {
     const k = 1 + 0.12 * back(seg(t, 0.15, 0.4)), a = 7;
-    return { x: 400 + sin(t * 68) * a, y: 1770, s: 0.95, rot: sin(t * 53) * 0.025, eye: k + 0.08, look: [0.6, -0.8], brow: 1, spread: 0.7 + 0.6 * ramp(t, 0.1, 0.3), face: "worry", hl: [-46, -178 + sin(t * 60) * 4], hr: [46, -178 - sin(t * 60) * 4], fl: [-20 + sin(t * 50) * 6, 0], fr: [20 + sin(t * 50) * 6, 0] };
+    return { x: 400 + sin(t * 68) * a, y: 1770, s: BIG, rot: sin(t * 53) * 0.025, eye: k + 0.08, look: [0.6, -0.8], brow: 1, spread: 0.7 + 0.6 * ramp(t, 0.1, 0.3), face: "worry", hl: [-46, -178 + sin(t * 60) * 4], hr: [46, -178 - sin(t * 60) * 4], fl: [-20 + sin(t * 50) * 6, 0], fr: [20 + sin(t * 50) * 6, 0] };
   }
   if (t < 5) {
     const u = seg(t, 2.25, 3.6), ph = u * TAU * 3.5, mv = u > 0 && u < 1, seen = t > 3.95;
-    const st = { x: lerp(400, 205, u), y: 1770 - (mv ? abs(sin(ph)) * 16 : 0), s: 0.95, rot: mv ? -0.09 : 0.03 * seen, brow: 1, spread: 0.3, look: seen ? [1, -0.75] : mv ? [-1 + 1.7 * (sin(t * 7) > 0.6), 0] : [-0.8, 0], face: seen ? (t < 4.4 ? "oh" : "worry") : "worry", eye: seen && t < 4.4 ? 1.12 : 1, hl: [-78, -190], hr: [70, -190] };
+    const st = { x: lerp(400, 205, u), y: 1770 - (mv ? abs(sin(ph)) * 16 : 0), s: BIG, rot: mv ? -0.09 : 0.03 * seen, brow: 1, spread: 0.3, look: seen ? [1, -0.75] : mv ? [-1 + 1.7 * (sin(t * 7) > 0.6), 0] : [-0.8, 0], face: seen ? (t < 4.4 ? "oh" : "worry") : "worry", eye: seen && t < 4.4 ? 1.12 : 1, hl: [-78, -190], hr: [70, -190] };
     if (mv) Object.assign(st, walk(ph, 24, 34)); if (seen) Object.assign(st, { hl: [-60, -120], hr: [40, -150] });
     return st;
   }
   if (t < 6.65) {
     const b = ramp(t, 5, 5.35) * (1 - ramp(t, 5.4, 5.55)), u = seg(t, 5.5, 6.6), ph = u * TAU * 3, mv = u > 0;
-    return { x: lerp(205, 460, u), y: 1770 - abs(sin(ph)) * 20 * mv, s: 0.95, sq: 1 + b * 0.16, rot: mv ? 0.1 * sin(ph) : 0, brow: -1, look: [0.6, -0.5], face: b > 0.4 ? "oh" : "strain", ...(mv ? walk(ph, 32, 58) : {}), hl: mv ? [-85, -140 + sin(ph) * 55] : [-72, -90], hr: mv ? [85, -140 - sin(ph) * 55] : [72, -90] };
+    return { x: lerp(CUT ? 400 : 205, 460, u), y: 1770 - abs(sin(ph)) * 20 * mv, s: BIG, sq: 1 + b * 0.16, rot: mv ? 0.1 * sin(ph) : 0, brow: -1, look: [0.6, -0.5], face: b > 0.4 ? "oh" : "strain", ...(mv ? walk(ph, 32, 58) : {}), hl: mv ? [-85, -140 + sin(ph) * 55] : [-72, -90], hr: mv ? [85, -140 - sin(ph) * 55] : [72, -90] };
   }
   if (t < 7.6) { // hop to the lip, slip, windmill, tumble in
     const u = seg(t, 6.65, 7.1), lipY = BOT + 18, a = t * 24;
-    if (t < 7.1) return { x: lerp(460, 500, u), y: lerp(1770, lipY, u) - sin(u * PI) * 170, s: lerp(0.95, 0.64, u), rot: 0.12, face: "strain", brow: -1, look: [0.2, -0.8], hl: [-85, -240], hr: [85, -240], fl: [-34, -20], fr: [34, -10] };
+    if (t < 7.1) return { x: lerp(460, 500, u), y: lerp(1770, lipY, u) - sin(u * PI) * 170, s: lerp(BIG, 0.64, u), rot: 0.12, face: "strain", brow: -1, look: [0.2, -0.8], hl: [-85, -240], hr: [85, -240], fl: [-34, -20], fr: [34, -10] };
     const f = seg(t, 7.35, 7.6);
     return { x: 500 + 20 * f, y: lerp(lipY, TONGUE + 16, f) - sin(f * PI) * 80, s: 0.64, rot: sin(t * 22) * 0.28 * (1 - f), face: "oh", eye: 1.15, brow: 1, look: [0, 0], hl: [-60 + cos(a) * 45, -190 + sin(a) * 60], hr: [60 + cos(a) * 45, -190 - sin(a) * 60], fl: [-26 + sin(a) * 28, 0], fr: [26 - sin(a) * 28, -8] };
   }
@@ -338,19 +377,19 @@ function bristoState(t) {
     return { x: 540 + sin(t * 63) * sh + (dz ? sin(t * 7) * 16 : 0), y: mouthBottom(mouthO(t)) + MY - 112 + sin(t * 47) * sh * 0.4, s: 0.56, sq: 1 - 0.25 * exp(-b * 7) * cos(b * 20), rot: dz ? sin(t * 7) * 0.16 : sin(t * 41) * 0.02, dizzy: dz ? t * 7 : 0, stars: dz, face: dz ? "worry" : t < 20.2 ? "oh" : "strain", eye: dz ? 1 : t > 20.6 ? 0.55 : 1.18, brow: 1, look: [0, -1], spread: dz ? 0.2 : 1, hl: [lerp(-85, 32, hug), lerp(-110, -125, hug)], hr: [lerp(85, -32, hug), lerp(-110, -108, hug)] };
   }
   if (t < 23.35) { // laugh launch: big arc towards camera, then onto the tube
-    const u = seg(t, 22.1, 23.35), s = u < 0.45 ? lerp(0.56, 1.3, sm(u / 0.45)) : lerp(1.3, 0.95, sm((u - 0.45) / 0.55)), rot = TAU * 2 * u, mid = 190 * s;
+    const u = seg(t, 22.1, 23.35), s = u < 0.45 ? lerp(0.56, 1.3, sm(u / 0.45)) : lerp(1.3, BIG, sm((u - 0.45) / 0.55)), rot = TAU * 2 * u, mid = 190 * s;
     const mx = lerp(540, 880, Math.pow(u, 1.3)), my = lerp(BOT - 218, 1390, u) - sin(u * PI) * 620, a = t * 26;
     return { x: mx - sin(rot) * mid, y: my + cos(rot) * mid, s, rot, front: 1, face: "oh", eye: 1.18, brow: 1, blow: -1, spread: 1, hl: [-95, -190 + sin(a) * 60], hr: [95, -190 - sin(a) * 60], fl: [-46, -14 + sin(a) * 20], fr: [46, -14 - sin(a) * 20] };
   }
   if (t < 28) {
     const u = t - 23.35, up = ramp(t, 24.1, 25.6), sit = 1 - ramp(t, 24.4, 24.9), x = lerp(880, waveX(t), up), wob = ramp(t, 24.6, 25) * (1 - ramp(t, 26.2, 26.8)), joy = t > 26.75;
     const jump = joy ? abs(sin((t - 26.75) * 7)) * 34 * (1 - ramp(t, 27.6, 27.9)) : 0;
-    return { x, y: lerp(1770 - 262 * tubeSq(t) + 14, crest(t, x) + 6, up) - jump, s: 0.95, sq: 1 - 0.3 * exp(-u * 6) * cos(u * 17), rot: wob * sin(t * 8.5) * 0.24, front: 1, face: t < 26.1 ? "oh" : joy ? "grin" : "smile", eye: t < 26.1 ? 1.16 : 1, brow: t < 26.1 ? 1 : -0.3, look: t < 25 ? [0, -0.4] : t < 26.1 ? [-0.3, 1] : [-0.5, -0.5], spread: 0.4 * wob, hl: joy ? [-88, -275] : [-105, -175 + wob * sin(t * 17) * 60], hr: joy ? [88, -275] : [105, -175 - wob * sin(t * 17) * 60], fl: [lerp(-34, -64, sit), -26 * sit], fr: [lerp(34, 64, sit), -26 * sit] };
+    return { x, y: lerp(1770 - 262 * tubeSq(t) + 14, crest(t, x) + 6, up) - jump, s: BIG, sq: 1 - 0.3 * exp(-u * 6) * cos(u * 17), rot: wob * sin(t * 8.5) * 0.24, front: 1, face: t < 26.1 ? "oh" : joy ? "grin" : "smile", eye: t < 26.1 ? 1.16 : 1, brow: t < 26.1 ? 1 : -0.3, look: t < 25 ? [0, -0.4] : t < 26.1 ? [-0.3, 1] : [-0.5, -0.5], spread: 0.4 * wob, hl: joy ? [-88, -275] : [-105, -175 + wob * sin(t * 17) * 60], hr: joy ? [88, -275] : [105, -175 - wob * sin(t * 17) * 60], fl: [lerp(-34, -64, sit), -26 * sit], fr: [lerp(34, 64, sit), -26 * sit] };
   }
   if (t < 31.9) { // surfing on the cap
     const inn = ramp(t, 30, 30.9), out = ramp(t, 28.2, 29.9), done = ramp(t, 31.2, 31.6);
     const x = lerp(waveX(t), 500, inn), y = lerp(crest(t, x) - 26, TONGUE - 4, inn);
-    return { x, y: y + sin(t * 5) * 9 * (1 - inn), s: lerp(lerp(0.95, 0.76, out), 0.6, inn), rot: -0.17 * ramp(t, 28, 28.4) * (1 - done) + sin(t * 6) * 0.05, front: t < 30.65, board: inn < 0.95, inFoam: inn, face: "grin", brow: -0.25, look: [-0.5, -0.5], blow: 0.8 * (1 - done), hl: [-125, -205], hr: [98, -118], fl: [-50, 0], fr: [46, 0] };
+    return { x, y: y + sin(t * 5) * 9 * (1 - inn), s: lerp(lerp(BIG, 0.76, out), 0.6, inn), rot: -0.17 * ramp(t, 28, 28.4) * (1 - done) + sin(t * 6) * 0.05, front: t < 30.65, board: inn < 0.95, inFoam: inn, face: "grin", brow: -0.25, look: [-0.5, -0.5], blow: 0.8 * (1 - done), hl: [-125, -205], hr: [98, -118], fl: [-50, 0], fr: [46, 0] };
   }
   if (t < 35) {
     const b = brushAt(t), go = ramp(t, 31.9, 32.15), sw = ramp(t, 33.4, 33.65), rot = t < 33.4 ? b.rot * go : lerp(2.45, b.rot, sw), s = 0.6;
@@ -360,10 +399,14 @@ function bristoState(t) {
   }
   if (t < 35.6) {
     const u = seg(t, 35, 35.55);
-    return { x: lerp(370, 745, u), y: lerp(1215, 1775, u) - sin(u * PI) * 260, s: lerp(0.6, 0.95, u), rot: u * TAU, front: 1, face: "grin", hl: [-90, -240], hr: [90, -240] };
+    return { x: lerp(370, 745, u), y: lerp(1215, 1775, u) - sin(u * PI) * 260, s: lerp(0.6, BIG, u), rot: u * TAU, front: 1, face: "grin", hl: [-90, -240], hr: [90, -240] };
+  }
+  if (t > 40.25) { // loop gag: one germ is left
+    const hop = seg(t, 40.45, 40.75), k = ramp(t, 40.4, 40.5), sh = t > 40.75 ? sin(t * 68) * 6 : 0;
+    return { x: 745 + sh, y: 1775 - sin(hop * PI) * 70, s: BIG, front: 1, face: "oh", eye: 1 + 0.2 * k, brow: 1, look: [-1, 0.4], spread: k, hat: 1 - ramp(t, 40.4, 40.7), hl: [lerp(-66, -46, k), lerp(-112, -178, k)], hr: [lerp(66, 46, k), lerp(-112, -178, k)] };
   }
   const land = t - 35.55, pt = ramp(t, 38, 38.2) * (1 - ramp(t, 38.95, 39.1)), j = seg(t, 39.08, 39.64), jump = j > 0 && j < 1 ? sin(j * PI) : 0, hf = ramp(t, 39.08, 39.25) * (1 - ramp(t, 39.45, 39.65)), end = ramp(t, 39.6, 39.75), wow = t > 37.35;
-  return { x: 745, y: 1775 - jump * 105, s: 0.95, sq: 1 - 0.22 * exp(-land * 7) * cos(land * 18) - 0.12 * boing(t, 39.64, 3, 7), rot: 0.05 * sin(t * 4) * wow + 0.07 * pt, front: 1, face: wow ? "grin" : "smile", eye: end ? 0 : t > 37.35 && t < 38 ? 1.12 : 1, brow: 0, look: pt > 0.4 ? [0.7, -1] : t < 37.35 ? [-0.6, -0.9] : jump ? [0.6, -1] : [-0.4, -0.7],
+  return { x: 745, y: 1775 - jump * 105, s: BIG, sq: 1 - 0.22 * exp(-land * 7) * cos(land * 18) - 0.12 * boing(t, 39.64, 3, 7), rot: 0.05 * sin(t * 4) * wow + 0.07 * pt, front: 1, face: wow ? "grin" : "smile", eye: end ? 0 : t > 37.35 && t < 38 ? 1.12 : 1, brow: 0, look: pt > 0.4 ? [0.7, -1] : t < 37.35 ? [-0.6, -0.9] : jump ? [0.6, -1] : [-0.4, -0.7],
     hl: end ? [-66, -112] : wow && t < 38 ? [-70, -205] : [-80, -108], hr: end ? [66, -112] : hf > 0.01 ? [lerp(80, 84, hf), lerp(-108, -290, hf)] : wow && t < 38 ? [70, -205] : [lerp(84, 112, pt), lerp(-108, -262, pt)], hat: t > 39.5 ? back(seg(t, 39.5, 39.66)) : 0 };
 }
 const tubeSq = (t) => (t < 23.35 ? 1 : 0.42 + 0.16 * boing(t, 23.35, 3, 5) + 0.1 * ramp(t, 24.2, 26));
@@ -386,6 +429,7 @@ function momoState(t, b) {
 }
 const CAM = [[0, 540, 960, 1], [4.8, 540, 965, 1.01], [7.2, 535, 1010, 1.16], [8.6, 540, 1030, 1.4], [10, 540, 1035, 1.48], [17.8, 540, 1035, 1.48], [19.8, 540, 960, 0.98], [21.9, 540, 960, 0.94], [22.3, 540, 960, 1], [27.8, 540, 965, 1], [29.9, 540, 1020, 1.16], [31.0, 540, 1060, 1.3], [34.6, 540, 1040, 1.36], [35.5, 540, 960, 1], [40, 540, 960, 1]];
 
+const CAMS = [[0, 540, 1165, 1.24], [5.5, 540, 1165, 1.24], [7.2, 535, 1080, 1.34], [8.6, 540, 1070, 1.58], [10, 540, 1070, 1.62], [17.8, 540, 1070, 1.62], [19.8, 540, 1010, 1.12], [21.9, 540, 1010, 1.05], [22.4, 540, 1000, 1.04], [27.8, 540, 1010, 1.06], [29.9, 540, 1050, 1.24], [31, 540, 1070, 1.5], [34.6, 540, 1050, 1.52], [35.5, 540, 1010, 1.06], [37.2, 540, 1010, 1.06], [37.7, 540, 990, 1.12], [38.2, 540, 960, 1], [40, 540, 960, 1], [40.4, 540, 1165, 1.24]];
 function foamWave(t) {
   if (waveH(t) < 4) return; const L = [];
   for (let i = 0; i <= 26; i++) { const x = -140 + i * 52; const y = crest(t, x); if (y > 1822) continue; const r = 42 + 16 * hash(i) + 5 * sin(t * 6 + i * 1.7); L.push([x + sin(t * 3 + i) * 7, y + r * 0.85, r]); for (let yy = y + r * 1.9, k = 0; yy < 1850; yy += 74, k++) L.push([x + 24 * (hash(i * 7 + k) - 0.5), yy, 52]); }
@@ -423,7 +467,7 @@ function scene(t) {
     }
     if (b.over) { c.save(); c.translate(-m.dx, -m.dy); drawB(); for (let i = 0; i < 7; i++) { const br = brushAt(t), u = (t * 1.7 + i / 7) % 1, a = i * 2.4; bubble(br.x + cos(a) * (25 + u * 90), br.y + sin(a) * 40 - u * 80, 9 + 9 * hash(i), 1 - u); } c.restore(); }
   };
-  momoHead(m, () => { if (inMouth) { c.save(); c.translate(-m.dx, -m.dy); drawB(); c.restore(); } }, candies);
+  momoHead(m, (bot) => { germsInMouth(t, bot); if (inMouth) { c.save(); c.translate(-m.dx, -m.dy); drawB(); c.restore(); } }, candies);
   counter();
   // hands
   const cu = [kf(t, [[35.1, 105], [35.35, 150], [35.75, 405], [36.15, 405], [36.4, 330], [36.8, 400], [37.2, 400], [37.6, 150], [37.9, 105]]), kf(t, [[35.1, 1570], [35.35, 1640], [35.75, 1010], [36.15, 1010], [36.4, 1330], [36.8, 1190], [37.2, 1190], [37.6, 1640], [37.9, 1570]])];
@@ -441,6 +485,8 @@ function scene(t) {
   // laugh puff
   if (t > 22.08 && t < 23) { const u = seg(t, 22.08, 23); c.save(); c.globalAlpha = 1 - u; for (let i = 0; i < 6; i++) { const a = -2.6 + i * 0.42, r = 150 + u * 560; c.beginPath(); c.arc(540 + cos(a) * r, 1090 + sin(a) * r, 34 + 40 * u, 0, PI * 1.6); c.lineWidth = 13; c.strokeStyle = "#fff"; c.stroke(); } c.restore(); }
   if (t > 23.38 && t < 24.6) { const u = seg(t, 23.38, 24.6); at(890 + 130 * u - 260 * u * u, 1560 - sin(u * PI) * 780 + 200 * u, u * 14, 0.8, 0.8, () => { rr(-44, -29, 88, 58, 13); paint("#fff", 9); }); }
+  germsCaught(t);
+  if (CUT && t > 40.05) { const u = back(seg(t, 40.05, 40.35)); germ(262, 1738 - 46 * u, 58 * max(0.05, u), GERMS[0], t, 0, false); }
   fountain(t);
   if (b.front) { if (!b.board && t < 24.2 || t > 35.5) { if (!(t > 22 && t < 24.2)) shadow(b.x, 1778, 62 * b.s); } if (t >= 23.35 && t < 31) { drawB(); foamWave(t); } else { foamWave(t); drawB(); } }
   else { if (t < 7.45) { if (t < 6.7) shadow(b.x, 1773, 62); drawB(); } foamWave(t); }
@@ -471,11 +517,12 @@ function sheet() {
   shadow(540, 1842, 60); bristo({ x: 540, y: 1838, s: 1.05, face: "smile", brow: 0.5, look: [0, 0], fl: [-16, 0], fr: [16, 0], hr: [104, -235], hl: [-78, -98] });
 }
 
-const isSheet = new URLSearchParams(location.search).get("view") === "sheet";
-const stage = new ExplainerStage({ id: "toothbrush-dark-cave", title: "The Toothbrush Who Was Scared of the Dark Cave", duration: 40, fps: 30, aspect: "9:16", chapters: [], captions: [], events: [] });
-stage.start((t, st) => {
+const isSheet = Q.get("view") === "sheet";
+const stage = new ExplainerStage({ id: "toothbrush-dark-cave", title: "The Toothbrush Who Was Scared of the Dark Cave", duration: CUT ? CUT.duration : 40, fps: 30, aspect: "9:16", chapters: [], captions: [], events: [] });
+stage.start((screenT, st) => {
+  const t = storyTime(screenT);
   c = st.ctx; c.clearRect(0, 0, st.W, st.H); c.save();
-  const [x, y, z] = isSheet ? [540, 960, 1] : kf2(min(t, 40), CAM), base = st.isPortrait ? 1 : 0.6;
+  const [x, y, z] = isSheet ? [540, 960, 1] : kf2(t, CUT ? CAMS : CAM), base = st.isPortrait ? 1 : 0.6;
   c.translate(st.W / 2, st.H / 2); c.scale(z * base, z * base); c.translate(-x, -y);
   if (isSheet) sheet(); else scene(t);
   c.restore();

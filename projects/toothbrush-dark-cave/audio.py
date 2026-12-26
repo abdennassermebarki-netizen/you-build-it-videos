@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Original 125 BPM C-major cartoon score plus foley for the toothbrush short, numpy only."""
-import sys, wave
+import json, os, sys, wave
 import numpy as np
-SR, DUR = 48000, 40.0
-N = int(SR * DUR); BEAT = 60 / 125
+SHORT = "--short" in sys.argv
+CUT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cut-short.json"))) if SHORT else None
+SR, DUR = 48000, float(CUT["duration"]) if SHORT else 40.0
+N = int(SR * DUR); BEAT = DUR / 48 if SHORT else 60 / 125
 rng = np.random.default_rng(7)
 music = np.zeros((N, 2)); sfx = np.zeros((N, 2))
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -11,6 +13,8 @@ tt = lambda d: np.arange(int(SR * d)) / SR
 def add(bus, x, t, g=1.0, pan=0.0):
     i = int(t * SR)
     if i >= N or i < 0: return
+    if SHORT and i + len(x) > N:  # wrap tails so the loop has no gap
+        add(bus, x[N - i:], 0, g, pan)
     x = x[: N - i] * g
     bus[i:i + len(x), 0] += x * np.cos((pan + 1) * np.pi / 4); bus[i:i + len(x), 1] += x * np.sin((pan + 1) * np.pi / 4)
 def band(x, lo, hi):
@@ -51,6 +55,9 @@ MEL = MOT + [[(0, 77), (.5, 81), (1, 84), (2, 81), (2.5, 77), (3, 81)], [(0, 79)
     [[(0, 84), (.5, 81), (1, 77), (2, 81), (2.5, 84), (3, 86)], [(0, 88), (1, 84), (1.5, 79), (2, 84), (3, 79)], [(0, 81), (.5, 77), (1, 74), (2, 77), (2.5, 81), (3, 86)], [(0, 83), (.5, 86), (1, 83), (2, 79), (3, 83)]] + \
     MOT + [[(0, 77), (.5, 81), (1, 84), (2, 81), (3, 77)], [(0, 79), (1, 83), (1.5, 86), (2, 83), (3, 79)], [(0, 81), (.5, 84), (1, 81), (2, 77), (3, 84)], [(0, 83), (.5, 79), (1, 83), (2, 86), (3, 83)], MOT[0], [(0, 79), (.5, 81), (1, 83), (1.5, 86), (2, 83), (2.5, 86), (3, 91)]]
 assert len(MEL) == len(PROG) == 20
+if SHORT:
+    keep = [0, 1, 2, 3, 6, 7, 8, 11, 12, 13, 16, 19]
+    PROG, MEL = [PROG[k] for k in keep], [MEL[k] for k in keep]
 for b, ch in enumerate(PROG):
     B = lambda x: (b * 4 + (int(x) + (.56 if x % 1 else 0))) * BEAT  # light swing
     for x, m in MEL[b]:
@@ -72,7 +79,7 @@ for b, ch in enumerate(PROG):
     if b % 4 == 3:
         for j, m in enumerate((84, 88, 91, 96)): add(music, glock(m), B(3) + j * .07, .045, -.4 + j * .25)
 # button ending: beats 80, 81, 82 (the last one is the high-five)
-for beat, g in ((80, 1), (81, .8), (82, 1.15)):
+for beat, g in () if SHORT else ((80, 1), (81, .8), (82, 1.15)):
     ch = G if beat == 81 else C
     for n in ch: add(music, piano(n, .9), beat * BEAT, .08 * g); add(music, pluck(n + 12, .6, .99, 4500), beat * BEAT, .08 * g, -.2); add(music, marimba(n), beat * BEAT, .1 * g, -.3)
     add(music, bass(ROOT[id(ch)], .5), beat * BEAT, .28 * g); add(music, KICK, beat * BEAT, .36 * g); add(music, clap(), beat * BEAT, .06 * g)
@@ -94,7 +101,17 @@ def giggle(f, d=.13, vow=(800, 1250)):  # soft voiced "ha"
     t = tt(d); fr = f * (1.12 - .25 * t / d); ph = np.cumsum(fr) / SR; src = 2 * (ph % 1) - 1 + .25 * rng.standard_normal(len(t))
     x = band(src, vow[0] * .75, vow[0] * 1.25) + .6 * band(src, vow[1] * .85, vow[1] * 1.15) + .3 * band(src, f * .8, f * 1.4)
     return fade(x * np.sin(np.pi * np.linspace(0, 1, len(t))) ** .7, .008, .03)
-S = lambda x, t, g, p=0: add(sfx, x, t, g, p)
+def S(x, t, g, p=0):
+    if SHORT:
+        o = 0
+        for i, (a, b, d) in enumerate(CUT["segments"]):
+            if a <= t < b:
+                n = int(len(x) * d / (b - a))
+                if len(x) > .5 * SR and n < len(x): x = fade(x[:n], .005, .06)
+                t = o + (t - a) * d / (b - a); break
+            o += d
+        else: return
+    add(sfx, x, t, g, p)
 S(sweep(500, 1100, .14, 5), .12, .16, -.2)
 for i in range(20): S(xylo(76 + (i % 2) * 3)[:2400] * np.linspace(1, 0, 2400), .3 + i * .085, .045, -.2)
 for i in range(7): S(squeak(1300 + 150 * (i % 2)), 2.32 + i * .185, .08, -.3 - i * .04)
@@ -132,6 +149,13 @@ S(glock(88), 38.2, .06, .5); S(glock(91), 38.62, .06, .5)
 S(clap(), 39.36, .16, .4); S(pop(520), 39.36, .2, .4); S(plop(480), 39.52, .14, .3)
 for i in range(4): S(giggle(420 + 40 * (i % 2), .1), 39.56 + i * .11, .12, .3 if i % 2 else -.1)
 
+if SHORT:
+    for i in range(5): S(giggle(620 + 70 * (i % 3), .08, (900, 2100)), .05 + i * .13, .13, .3 * (-1) ** i)
+    for k, x in enumerate((32.15, 33.15, 33.8, 34.2, 34.62)): S(pop(520 + 90 * k), x, .2, -.4 + .2 * k); S(sweep(700, 1500, .25, 3), x + .06, .05)
+    S(pop(480), 40.08, .26, -.5)
+    for i in range(3): S(giggle(640 + 60 * i, .08, (900, 2100)), 40.18 + i * .12, .15, -.5)
+    S(sweep(420, 1250, .16, 4), 40.45, .16, .3)
+    for i in range(6): S(xylo(76 + (i % 2) * 3)[:2400] * np.linspace(1, 0, 2400), 40.75 + i * .085, .045, .2)
 # small room on everything
 def room(x, wet):
     n = int(.45 * SR); out = np.empty_like(x)
@@ -141,7 +165,7 @@ def room(x, wet):
     return out
 mix = room(music, .14) + room(sfx, .10) * 0.9
 mix = np.tanh(mix * 1.5) / 1.5
-mix[-int(.12 * SR):] *= np.linspace(1, 0, int(.12 * SR))[:, None]
+if not SHORT: mix[-int(.12 * SR):] *= np.linspace(1, 0, int(.12 * SR))[:, None]
 mix *= .84 / np.abs(mix).max()
 rms = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()))
 print("music rms %.1f dB, sfx rms %.1f dB" % (rms(music), rms(sfx)))
