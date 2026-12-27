@@ -11,83 +11,98 @@
   {
    "who": "N",
    "text": "What if \"five more minutes\" actually worked?",
-   "sec": "HOOK"
+   "sec": "HOOK",
+   "gap": 0.3
   },
   {
    "who": "mum",
    "text": "Up! You'll be late!",
-   "sec": "HOOK"
+   "sec": "HOOK",
+   "gap": 0.15
   },
   {
    "who": "you",
    "text": "Five more minutes.",
-   "sec": "HOOK"
+   "sec": "HOOK",
+   "gap": 0.45
   },
   {
    "who": "N",
    "text": "The clock jumps back. Five minutes. Free.",
-   "sec": "HOOK"
+   "sec": "HOOK",
+   "gap": 0.25
   },
   {
    "who": "N",
    "text": "So you say it again. And again. Eleven times before breakfast.",
-   "sec": "GREED"
+   "sec": "GREED",
+   "gap": 0.25
   },
   {
    "who": "N",
    "text": "Best sleep of your life.",
-   "sec": "GREED"
+   "sec": "GREED",
+   "gap": 0.45
   },
   {
    "who": "teacher",
    "text": "Time's up. Pens down!",
-   "sec": "GREED"
+   "sec": "GREED",
+   "gap": 0.15
   },
   {
    "who": "you",
    "text": "Five more minutes.",
-   "sec": "GREED"
+   "sec": "GREED",
+   "gap": 0.6
   },
   {
    "who": "N",
    "text": "Top marks.",
-   "sec": "GREED"
+   "sec": "GREED",
+   "gap": 0.35
   },
   {
    "who": "N",
    "text": "But those minutes have to come from somewhere.",
    "sec": "THE CATCH",
-   "gap": 0.7
+   "gap": 1.5
   },
   {
    "who": "N",
    "text": "Seven o'clock. Grandpa's at the door. With cake.",
-   "sec": "THE CATCH"
+   "sec": "THE CATCH",
+   "gap": 0.2
   },
   {
    "who": "grandpa",
    "text": "There you are! I can stay till eight.",
-   "sec": "THE CATCH"
+   "sec": "THE CATCH",
+   "gap": 0.35
   },
   {
    "who": "N",
    "text": "You blink.",
-   "sec": "THE CATCH"
+   "sec": "THE CATCH",
+   "gap": 1.9
   },
   {
    "who": "grandpa",
    "text": "Well, that was lovely. Goodnight!",
-   "sec": "THE CATCH"
+   "sec": "THE CATCH",
+   "gap": 0.35
   },
   {
    "who": "N",
    "text": "The cake is gone. The candles are out. You missed all of it.",
-   "sec": "THE CATCH"
+   "sec": "THE CATCH",
+   "gap": 0.45
   },
   {
    "who": "N",
    "text": "Twelve times five. One hour. You'd already spent it.",
-   "sec": "THE CATCH"
+   "sec": "THE CATCH",
+   "gap": 0.45
   },
   {
    "who": "you",
@@ -98,7 +113,8 @@
   {
    "who": "N",
    "text": "The clock doesn't move.",
-   "sec": "ENDING"
+   "sec": "ENDING",
+   "gap": 1.5
   },
   {
    "who": "grandpa",
