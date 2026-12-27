@@ -37,9 +37,9 @@ for i in range(int((L(16)-L(13))/1)): put(L(13)+i,tick(i%2==0),.28,.4*(-1)**i)
 for a,b,c in((L(13),L(14),[57,60,64]),(L(14),L(15),[53,57,60]),(L(15),L(16),[50,57,65]),(L(16),L(17),[52,56,59])): put(a,pad([c[0]-12]+c,b-a+.5),.4)
 for k,m in enumerate([76,72,69,71,67,64]): put(L(14)+k*.7,box(m,1.6),.2)
 for k,m in enumerate([72,71,69,68]): put(L(16)+k*.45,box(m,1.6),.2)
-put(L(18)-.1,box(67,1.5),.22);T0=V[18]['words'][-1][1]  # near silence while the clock is stuck, then "Ten."
+put(L(18)-.1,box(67,1.5),.22);T0=E(18)+.06  # near silence while the clock is stuck; "Ten." lands alone, then the tune comes back
 groove(T0,D-1.0,1.05,0,dense=True);put(T0,pad([48,60,64,67,72],D-T0),.3)
 for m in(48,60,64,67,72,84): put(D-1.0+.3,box(m,2),.24)
 d=y.copy()
 for s,g in((.19,.22),(.31,.15),(.47,.09)): k=int(s*SR);d[k:]+=y[:-k,::-1]*g
-n=int(D*SR);d=d[:n];d[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR))[:,None];sf.write(P+'/music.wav',d/np.abs(d).max()*1.7,SR,subtype='FLOAT');print(f'music.wav {D:.1f} s')
+n=int(D*SR);d=d[:n];d[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR))[:,None];sf.write(P+'/music.wav',d/np.abs(d).max()*2.8,SR,subtype='FLOAT');print(f'music.wav {D:.1f} s')
