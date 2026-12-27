@@ -229,3 +229,17 @@ export function germ(x, y, r, g, t, k, scared) {
     else { c.beginPath(); c.moveTo(-19, 13); c.quadraticCurveTo(0, 18, 19, 13); c.quadraticCurveTo(12, 34, 0, 34); c.quadraticCurveTo(-12, 34, -19, 13); c.closePath(); paint("#7a1431", 5); c.beginPath(); c.moveTo(-9, 15); c.lineTo(-4, 24); c.lineTo(1, 16); c.closePath(); c.fillStyle = "#fff"; c.fill(); }
   });
 }
+
+/* ---------- PAWS: clean open hand, h = {x, y, r, s: -1 screen-left | 1 screen-right} ---------- */
+export function paw(h, scale = 1.25) {
+  const s = h.s, parts = [[-52, -84, 31, 50, -0.26], [0, -98, 32, 54, 0], [52, -84, 31, 50, 0.26], [-s * 88, -14, 28, 46, -s * 0.95], [0, 0, 86, 82, 0]];
+  at(h.x, h.y, h.r, scale, scale, () => {
+    c.fillStyle = INK; for (const [x, y, a, b, r] of parts) { ell(x, y, a + 9, b + 9, r); c.fill(); }
+    c.fillStyle = SKIN; for (const [x, y, a, b, r] of parts) { ell(x, y, a, b, r); c.fill(); }
+    c.fillStyle = "#e6d4ff"; ell(0, 10, 55, 48); c.fill(); for (const [x, y, a, b, r] of parts.slice(0, 4)) { ell(x * 1.03, y * 1.06, a * 0.58, b * 0.5, r); c.fill(); }
+  });
+}
+export function pawArm(h, sx, sy, bend = 60) {
+  const w = [h.x - 72 * sin(h.r) * 1, h.y + 72 * cos(h.r)];
+  limb([[sx, sy], [(sx + w[0]) / 2 + h.s * bend, (sy + w[1]) / 2 + bend], w], 88, SKIN, 10);
+}
