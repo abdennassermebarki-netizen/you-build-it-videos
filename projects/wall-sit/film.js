@@ -1,0 +1,42 @@
+// "1 minute wall sit a day": 12 seconds on day 1, a full minute on day 30. One cut: short.html (about 30 s).
+// Story: can you? -> jelly legs -> do it right -> it burns -> easier version -> bored on day 18 -> one minute -> your seconds.
+import { film as kit } from "../series/film.js";
+export const film = (cut) => kit(cut, { id: "wall-sit", title: "1 minute wall sit a day for 30 days", base: import.meta.url, days: 30, body: (d) => 0.06 + 0.5 * ((d - 1) / 29), look: { wall: ["#F2845C", "#FFC9A3"], mat: ["#7A5AF0", "#5B3FD0", "#33208A"] } }, ({ FY, YEL, WHITE, BLUE, G, add, title, timer, big, room, shade, wob, angry, stand, cam, bf, back, clamp, lerp, addHud }) => {
+  const { ctx, on, at, ell, rr, line, glow, front, squat, setBody, hash, io, wave, GREEN, HOT, INK } = G, RED = "#FF7466", C = [540, 890, 1.12, 0], X = 660, K = 0.9, legs = (a = 1) => ({ quads: a, glutes: a * 0.4 });
+  const W = (p, x = X) => [p[0] * K + x, p[1] * K + FY + 14], up = (e, l, a, b) => Math.min(b, Math.floor(lerp(a, b + 0.99, clamp(e / l, 0, 1))));
+  const wall = (x) => { const w = x + K * -288; ctx.fillStyle = "#F6E8CF"; ctx.fillRect(-1500, -1400, w + 1500, FY + 1414); for (let i = 0; i < 9; i++) line([[-1500, -300 + i * 190], [w - 6, -300 + i * 190]], "rgba(150,110,60,.13)", 6); ctx.fillStyle = "#E2CDA8"; ctx.fillRect(w - 26, -1400, 26, FY + 1414); line([[w, -1400], [w, FY + 14]], INK, 9); rr(-1500, FY - 40, w + 1500, 54, 0, "#FBFAF5", 7); };
+  // side view, back on the wall. u: 0 slid up, 1 level, 2 on the floor. The chest breathes so the picture never stands still
+  const ws = (t, d, u, c, o = {}) => cam(...c, () => { room(t, d, o); wall(X); setBody(bf(d)); shade(o); const j = o.shake ? 4 * Math.sin(t * 66) * o.shake : 0; let p; at(X, FY + 14, K, K, 0, () => { ell(-90, 6, 250, 16, "rgba(20,15,40,.35)"); at(0, 0, 1, 1 + 0.006 * Math.sin(t * 5), 0, () => { p = squat(u + 0.012 * Math.sin(t * 4.2) + j * 0.002, t, { num: d, wall: 1, arms: 0.52, ...o }); }); }); if (o.shake) wob(...W(p.K), 74 + 4 * o.shake, t); o.after?.(p); });
+  const you = (p, e, c = WHITE) => { const q = back((e - 0.05) / 0.2), a = W(p.P(-134, 0)); if (q > 0) at(a[0] + 262, a[1] - 46 + 7 * Math.sin(e * 7), q, q, 0, () => { line([[-62, 10], [-112, 30]], INK, 20); line([[-62, 10], [-112, 30]], c, 10); big("YOU", 20, 0, 92, c); }); };
+  const conf = (t, e) => { for (let i = 0; i < 60; i++) ell(540 + (hash(i) - 0.5) * 1080 + 30 * Math.sin(t * 4 + i), ((hash(i + 40) * 1900 + e * 700) % 2000) - 60, 13, 9, [YEL, HOT, "#3E8BFF", GREEN, WHITE][i % 5], 4); };
+  const dash = (a, b, c) => { line([a, b], WHITE, 22); line([a, b], c, 12); };
+  add("hook", [
+    [0, (e, t, l) => { ws(t, 1, 1, C, { m: legs(0.8), after: (p) => you(p, e + 0.3) }); title(e + 0.4, "1 MIN WALL SIT", "A DAY"); timer(t, up(e, l, 0, 4), 60); }],
+    [0.4, (e, t, l) => { const f = l * 0.55, u = e < f ? 1 : 1 + clamp((e - f) / 0.2, 0, 1) ** 2; ws(t, 1, u, C, { pain: 1, sweat: 1, shake: e < f ? 1.3 : 0, m: legs(e < f ? 1 : 0), after: (p) => { you(p, 1); if (e < f) angry(...W([p.S[0] + 20, p.S[1] - 330]), 0.8); } }); title(e, "YOU QUIT.", "", RED); timer(t, up(e, f, 8, 12), 60, e < f ? WHITE : "#FF5A5A"); }],
+    [0.76, (e, t) => { ws(t, 30, 1, C, { night: 1, fire: 1, m: legs(), after: (p) => you(p, 1, YEL) }); title(e, "DAY 30?!", "", YEL); timer(t, 58, 60); }]]);
+  add("d1", [
+    [0, (e, t, l) => { ws(t, 1, 1, C, { pain: e > l * 0.5, sweat: 1, shake: 0.4 + e, m: legs() }); title(e, "DAY 1"); timer(t, up(e, l * 0.95, 4, 12), 60); }],
+    [0.52, (e, t) => { cam(540, 820, 1.25, 0, () => { room(t, 1); ell(540, FY + 120, 200, 22, "rgba(20,15,40,.35)"); const s = 26 * Math.sin(t * 17) * Math.exp(-e * 0.5); ctx.save(); ctx.translate(540, FY + 100); ctx.transform(1, 0, s / 330, 1, 0, 0); at(0, -530, 0.7, 0.7, 0, () => { setBody(bf(1)); front(bf(1), 1, "pain", "slump"); }); ctx.restore(); wob(540, FY - 30, 130, t); }); title(e, "JELLY LEGS.", "", HOT); }]]);
+  add("form", [
+    [0, (e, t) => { ws(t, 3, 2 - io(e / 0.45), C, { m: {} }); title(e, "DO IT RIGHT.", "", WHITE); }],
+    [0.2, (e, t) => { ws(t, 3, 1, [500, 800, 1.45, 0], { m: {}, after: (p) => { const q = on(e, 0.05), x = X - 288 * K + 4, a = W(p.S)[1] - 60, b = W(p.Hp)[1] + 40; dash([x, a], [x, lerp(a, b, q)], GREEN); } }); title(e, "BACK FLAT.", "", GREEN); }],
+    [0.45, (e, t) => { ws(t, 3, 1, [540, 850, 1.36, 0], { m: {}, after: (p) => { const k = W(p.K), a = W(p.A); dash([k[0], k[1]], [k[0], lerp(k[1], a[1] + 20, on(e, 0.05))], GREEN); ell(k[0], k[1], 20, 20, GREEN, 6, WHITE); ell(a[0], a[1] + 20, 20, 20, GREEN, 6, WHITE); } }); title(e, "KNEES OVER", "ANKLES", WHITE, GREEN); }],
+    [0.76, (e, t) => { const q = wave(e, 1.1); ws(t, 3, 1, [500, 720, 1.75 + 0.05 * q, 0], { puff: q > 0.3, m: {} }); title(e, "BREATHE.", "", BLUE); }]]);
+  add("d7", [
+    [0, (e, t, l) => { ws(t, 7, 1, C, { sweat: 1, shake: 0.7, m: legs() }); title(e, "DAY 7"); timer(t, up(e, l * 0.95, 15, 25), 60); }],
+    [0.5, (e, t) => { ws(t, 7, 1, [560, 850, 1.55 + 0.06 * e, 0], { sweat: 1, shake: 0.5, pain: 1, m: legs(), after: (p) => { const a = W(p.Hp), b = W(p.K); for (let i = 0; i < 9; i++) { const v = (t * 1.5 + i / 9) % 1, x = lerp(a[0] + 20, b[0] - 10, ((i * 5) % 9) / 8); glow(x, lerp(a[1], b[1], 0.5) - 60 - v * 130, 46 * (1 - v), i % 2 ? "255,120,30" : "255,205,60", 0.85); } } }); title(e, "IT BURNS!", "", HOT); }]]);
+  add("easy", [
+    [0, (e, t) => { ws(t, 9, 1, C, { sweat: 1, pain: 1, shake: 0.9, m: legs() }); title(e, "TOO HARD?", "", WHITE); }],
+    [0.26, (e, t, l) => { ws(t, 9, 1 - 0.75 * io(e / (l * 0.55)), C, { m: legs(0.5), after: (p) => { const q = W(p.S), y = q[1] + 60; for (const [c, w] of [[WHITE, 26], [GREEN, 14]]) { line([[q[0] + 305, y + 90], [q[0] + 305, y - 70]], c, w); line([[q[0] + 265, y - 28], [q[0] + 305, y - 70]], c, w); line([[q[0] + 345, y - 28], [q[0] + 305, y - 70]], c, w); } } }); title(e, "SLIDE UP.", "HIGHER = EASIER", GREEN, WHITE); }]]);
+  add("d18", [
+    [0, (e, t, l) => { ws(t, 18, 1, C, { sweat: 1, m: legs(0.8) }); title(e, "DAY 18"); timer(t, up(e, l * 0.95, 32, 45), 60); }],
+    [0.52, (e, t) => { ws(t, 18, 1, [560, 860, 1.35, 0], { arms: 0.92, m: legs(0.5), after: (p) => { const h = W(p.H); at(h[0] + 22, h[1] - 62, 1, 1, 0.24, () => { rr(-15, -66, 30, 132, 9, "#23202E", 7); rr(-17, -54, 8, 108, 3, "#7FD4FF"); }); glow(h[0] - 50, h[1] - 80, 120, "127,212,255", 0.35); const v = (e * 1.1) % 1; big("♥", h[0] + 70 + 24 * Math.sin(v * 6), h[1] - 130 - v * 170, 74 * (1 - v * 0.4), "#FF5A7A"); } }); title(e, "SO BORED.", "", YEL); }]]);
+  add("d30", [
+    [0, (e, t, l) => { ws(t, 30, 1, C, { sweat: 1, night: 1, fire: 1, m: legs() }); title(e, "DAY 30", "", YEL); timer(t, up(e, l * 0.93, 54, 60), 60); }],
+    [0.46, (e, t) => { stand(t, 30, "win", "flex", [540, 800, 1.25 + 0.04 * e, 0], { night: 1, lit: 1, fire: 1 }); conf(t, e); title(e, "1 FULL MINUTE!", "", YEL); timer(t, 60, 60, WHITE, 1640); }],
+    [0.74, (e, t) => { cam(540, 960, 1, 0, () => { room(t, 30, { night: 1, fire: 1 }); shade({ night: 1 }); for (const [d, m, a, x] of [[1, "worry", "slump", 270], [30, "win", "flex", 780]]) { glow(x, FY - 330, 420, d > 1 ? "255,208,46" : "127,212,255", 0.45); at(x, FY - 380 - (d > 1 ? 14 * Math.abs(Math.sin(t * 6)) : 0), 0.6, 0.65, 0, () => front(bf(d), d, m, a)); } }); addHud(() => { big("12 SEC", 270, 1450, 84, BLUE); big("60 SEC", 790, 1450, 84, YEL); }); title(e, "SAME GUY.", "", WHITE); }]]);
+  add("cta", [
+    [0, (e, t, l) => { ws(t, 1, 1, C, { num: "?", m: legs(0.8), after: (p) => you(p, e, YEL) }); title(e, "HOW LONG", "CAN YOU LAST?", WHITE, YEL); timer(t, up(e, l, 0, 9), 60); }],
+    [0.5, (e, t) => { stand(t, 1, "ready", "hip", [540, 770, 1.3, 0], { num: "?" }); title(e, "COMMENT", "YOUR SECONDS", WHITE, YEL); addHud(() => { const q = back(e / 0.22); at(540, 1500, q, q, 0, () => { rr(-400, -66, 800, 132, 66, WHITE, 9); ell(-326, 0, 42, 42, YEL, 6); ctx.font = "800 52px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = INK; const s = "I lasted " + ["9 sec", "22 sec", "40 sec", "1 min", "2 min"][Math.floor(e / 0.32) % 5]; ctx.fillText(s, -262, 3); if (Math.floor(t * 4) % 2) ctx.fillRect(-262 + ctx.measureText(s).width + 8, -28, 6, 56); }); }); }]]);
+  return { hook: ["hit", "bad", "whoosh"], d1: ["pop", "hit"], form: ["pop", "good", "good", "soft"], d7: ["pop", "bad"], easy: ["pop", "good"], d18: ["pop", "soft"], d30: ["whoosh", "cheer", "whoosh"], cta: ["pop", "good"] };
+});

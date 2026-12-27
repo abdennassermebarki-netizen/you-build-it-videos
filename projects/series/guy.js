@@ -44,7 +44,7 @@ function shoe(A, u, c) { at(A[0], A[1], 1, 1, 0.1 - 0.16 * u, () => { ctx.beginP
 const sh1 = (p, u, c) => (p.wl ? at(p.A[0], p.A[1], 1, 1, -1.5, () => shoe([0, 0], 0.6, c)) : p.kn ? at(p.A[0], p.A[1], 1, 1, 1.05, () => shoe([0, 0], u, c)) : shoe(p.A, u, c));
 const hand = (H, c) => { ctx.beginPath(); ctx.moveTo(H[0] - 20, H[1] - 16); ctx.quadraticCurveTo(H[0] + 14, H[1] - 20, H[0] + 56, H[1]); ctx.quadraticCurveTo(H[0] + 62, H[1] + 9, H[0] + 50, H[1] + 9); ctx.lineTo(H[0] - 20, H[1] + 9); ctx.quadraticCurveTo(H[0] - 30, H[1] - 4, H[0] - 20, H[1] - 16); ctx.closePath(); fillS(c, 6); for (const i of [0, 1]) line([[H[0] + 24 + i * 13, H[1] - 1 + i * 2], [H[0] + 30 + i * 13, H[1] + 7]], INK, 3); };
 function head(p, t, o) { // drawn upright facing right, then laid along the spine
-  const n = p.P(-52, 4), c = p.P(-134, 10 + (o.look || 0) * 26), r = HP - p.th - 0.12 - (o.look || 0) * 0.35; const nk = limbP(p.P(-4, 8), [lerp(n[0], c[0], 0.55), lerp(n[1], c[1], 0.55)], 40, 35, 33); inkP(nk, lg(0, n[1] - 40, 0, n[1] + 40, ...SK));
+  const n = p.P(-52, 4), c = p.P(-134, 10 + (o.look || 0) * 26 - (o.wall ? 50 : 0)), r = HP - p.th - 0.12 - (o.look || 0) * 0.35; const nk = limbP(p.P(-4, 8), [lerp(n[0], c[0], 0.55), lerp(n[1], c[1], 0.55)], 40, 35, 33); inkP(nk, lg(0, n[1] - 40, 0, n[1] + 40, ...SK));
   at(c[0], c[1], 1.24, 1.24, r, () => {
     const f = new Path2D("M-26 52C-60 34 -70 -14 -52 -44C-30 -76 28 -76 46 -44C50 -34 50 -24 48 -14L64 12Q64 20 53 21L57 30L51 36L55 44L47 51Q50 66 36 69C16 72 2 62 -8 52Z"); inkP(f, lg(-60, 0, 60, 0, SK[0], SK[1], SK[2]), 6);
     ctx.fillStyle = "rgba(45,28,30,.3)"; ctx.fill(new Path2D("M-10 22C2 34 20 34 34 26L55 42L47 51Q50 66 36 69C16 72 2 62 -8 52Z")); // short beard
@@ -78,8 +78,12 @@ function man(u, t, o = {}) {
 function WB(a, b, path) { const f = (v) => [lerp(a[0], b[0], v), lerp(a[1], b[1], v)]; ctx.save(); ctx.clip(path); ctx.lineCap = "butt"; for (const [c, p, q] of [[INK, 0.68, 0.96], ["#FFFFFF", 0.73, 0.91]]) { ctx.strokeStyle = c; ctx.lineWidth = 120; ctx.beginPath(); ctx.moveTo(...f(p)); ctx.lineTo(...f(q)); ctx.stroke(); } ctx.restore(); }
 // ---------- standing side view: a squat, facing right. u = 0 up .. 1 thighs level with the floor. o.heel lifts the heels (the mistake), o.arms 0..1 raises the arms ----------
 const flat = (A, c, r = 0) => at(A[0], A[1], 1.3, 1.3, r, () => { rr(-26, -44, 52, 38, 8, "#FFFFFF", 6); inkP(new Path2D("M-38 -14Q0 -26 34 -14Q64 4 78 22L78 38L-44 38Q-48 10 -38 -14Z"), c[0], 6); ctx.fillStyle = c[1]; ctx.fillRect(-43, 23, 119, 13); line([[0, -6], [28, -2]], INK, 5); });
-function sqPose(u, o = {}) {
-  const h = o.heel || 0, a1 = lerp(0.04, 0.5, u) + 0.32 * h, a2 = lerp(0.05, 1.5, u) - 0.12 * h, a3 = lerp(0.04, 0.6, u) + (o.lean || 0), A = [0 + 14 * h, -50 - 34 * h], K = [A[0] + 236 * Math.sin(a1), A[1] - 236 * Math.cos(a1)], Hp = [K[0] - 236 * Math.sin(a2), K[1] - 236 * Math.cos(a2)], d = [Math.sin(a3), -Math.cos(a3)], S = [Hp[0] + d[0] * 262, Hp[1] + d[1] * 262];
+function sqPose(u, o = {}) { // o.wall: a wall sit. The feet stay 225 in front of the wall; u = 0 slid up (easier), 1 thighs level, 2 sitting on the floor
+  if (o.wall) { const A = [0, -50], y = u < 1 ? lerp(405, 238, u) : lerp(238, 26, u - 1), Hp = [-225, A[1] - y], D = Math.hypot(225, y), h = Math.sqrt(Math.max(0, 236 * 236 - (D / 2) ** 2)), K = [Hp[0] / 2 + (y / D) * h, (A[1] + Hp[1]) / 2 - (225 / D) * h]; return sqEnd({ A, K, Hp, a3: 0, u, h: 0 }, o); }
+  const h = o.heel || 0, a1 = lerp(0.04, 0.5, u) + 0.32 * h, a2 = lerp(0.05, 1.5, u) - 0.12 * h, a3 = lerp(0.04, 0.6, u) + (o.lean || 0), A = [0 + 14 * h, -50 - 34 * h], K = [A[0] + 236 * Math.sin(a1), A[1] - 236 * Math.cos(a1)], Hp = [K[0] - 236 * Math.sin(a2), K[1] - 236 * Math.cos(a2)]; return sqEnd({ A, K, Hp, a3, u, h }, o);
+}
+function sqEnd({ A, K, Hp, a3, u, h }, o) {
+  const d = [Math.sin(a3), -Math.cos(a3)], S = [Hp[0] + d[0] * 262, Hp[1] + d[1] * 262];
   const g = lerp(0.12, 1.5, o.arms ?? clamp(u * 1.5, 0, 1)), E = [S[0] + 142 * Math.sin(g - 0.16), S[1] + 142 * Math.cos(g - 0.16)], H = [E[0] + 136 * Math.sin(g + 0.14), E[1] + 136 * Math.cos(g + 0.14)];
   return { A, K, Hp, S, E, H, th: HP - a3, u, h, P: (s, off) => [S[0] - d[0] * s + d[1] * off, S[1] - d[1] * s - d[0] * off] };
 }
