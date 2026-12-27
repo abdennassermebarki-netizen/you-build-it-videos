@@ -124,7 +124,7 @@ export default function(vo){
   add(E(45)+.0,{id:'no jar',...solo('mid','kitchen',0,-.35,1.4,[{t:0,pose:'shrug',face:'worried'}],{})});
   add(L(46),{id:'door',set:'flat',mood:'golden',cam:cam([.35,1.2,3.2],[.1,1.0,-.6],[.35,1.2,3.0]),props:[{type:'frame0',id:'f0',pos:[.35,0,-1.2]},{type:'leaf',id:'lf',pos:[.35,0,-1.12],act:[{t:W(46,'holding')-L(46)-.25,pos:[.62,.12,.0],rot:[0,-.2,-.12],pop:.2}]}],actors:[{id:'mid',pos:[-.35,-.5],act:[{t:0,pose:'pointR',gR:'fist',face:'flat'},{t:W(46,'holding')-L(46),pose:'pointR',hR:[30,-50],gR:'fist',face:'worried'}]}],sfx:[{t:.5,n:'door'},{t:W(46,'holding')-L(46)-.25,n:'crunch',g:1}]});
   add(L(47),{id:'move the sofa',set:'living',cam:cam([.3,1.45,3.4],[-.1,.95,-.6],[.3,1.4,3.2]),actors:[{id:'mum',pos:[-1.3,-.9],act:[{t:0,pose:'pointR',face:'sweet',yaw:.4}]},{id:'mid',pos:[.5,-.8],act:[{t:0,pose:'hips',face:'smug',yaw:-.2}]}]});
-  add(W(47,'you'),{id:'uncle on it',set:'living',cam:cam([.2,1.5,4.7],[.1,1.5,-.7],[.2,1.45,4.4],[.1,1.52,-.7],42),props:[{type:'sofa',id:'sf',pos:[.2,1.42,-.6],act:[{t:.02,pos:[.2,1.45,-.6]}]}],actors:[{id:'mid',pos:[.2,-.55],act:[{t:0,...HANDS,hL:[-30,-99],hR:[30,-99],face:'smug'},{t:W(47,'uncle')-W(47,'you'),face:'worried',look:[0,-2]}]},{id:'uncle',pos:[.2,-.5],y:1.72,noBlob:true,act:[{t:0,pose:'sit',face:'scared'}]},{id:'mum',pos:[-1.75,-.8],act:[{t:0,pose:'panic',face:'scared',yaw:.4}]}],sfx:[{t:0,n:'whoosh'},{t:W(47,'uncle')-W(47,'you'),n:'pop'}]});
+  add(W(47,'you',1),{id:'uncle on it',set:'living',cam:cam([.2,1.5,4.7],[.1,1.5,-.7],[.2,1.45,4.4],[.1,1.52,-.7],42),props:[{type:'sofa',id:'sf',pos:[.2,1.12,-.6]}],actors:[{id:'mid',pos:[.2,-.55],act:[{t:0,...HANDS,hL:[-32,-96],hR:[32,-96],drop:10,face:'smug'},{t:W(47,'uncle')-W(47,'you',1),face:'worried',look:[0,-2]}]},{id:'uncle',pos:[.2,-.5],y:1.36,size:.82,noBlob:true,act:[{t:0,pose:'sit',face:'scared'}]},{id:'mum',pos:[-1.75,-.8],act:[{t:0,pose:'panic',face:'scared',yaw:.4}]}],sfx:[{t:0,n:'whoosh'},{t:W(47,'uncle')-W(47,'you',1),n:'pop'}]});
   add(L(48),{id:'hoodie',...solo('midh','street',0,.2,2.7,[{t:0,pose:'armsOut',face:'smug'},{t:1.0,pose:'behind'}])});
   add(W(48,'and'),{id:'careful',...solo('midh','kitchen',0,-.35,1.7,[{t:0,pose:'idle',face:'closed',hR:[8,-52],gR:'point',prop:cup},{t:.8,face:'worried'}])});
   add(L(49),{id:'day 1825',insert:'count',from:1000,to:1825,d:1.1,top:'DAY',bg:['#e8894a','#f09a5c'],sfx:[0,.15,.3,.45,.6,.75,.9].map(t=>({t,n:'tick',g:1.1})).concat([{t:1.1,n:'pop'}])});
@@ -134,7 +134,7 @@ export default function(vo){
   add(L(52),{id:'let rex win',...arm([{t:0,pose:'idle',face:'angry',hR:[31,-58],gR:'fist',yaw:.2},{t:1.4,hR:[33,-53],pop:1.5}],[{t:0,pose:'idle',face:'closed',hL:[-31,-60],gL:'fist',yaw:-.2,talk:0},{t:1.4,hL:[-29,-54],pop:1.5}],{z:2.4,x:{shake:[{t:0,a:.008,d:2}]}})});
   add(W(52,'and'),{id:'hardest thing',...solo('midh','yard',.62,-.2,1.25,[{t:0,pose:'behind',face:'worried',sweat:1},{t:1.0,face:'closed'}],{shake:[{t:0,a:.006,d:3}]})});
   add(L(53),{id:'already done',...low('bedroom',.2,.3,1.9,{over:[day('1,825')]}),actors:[fp('mid',.2,.3,{per:.4,face:'smug'})]});
-  add(W(53,'one'),{id:'1825 so far',...low('bedroom',.2,.3,1.4),actors:[fp('mid',.2,.3,{per:.4,face:'smug'})],over:[{type:'num',t:0,v:t=>Math.min(1825,Math.floor(t*900)).toLocaleString('en-GB'),x:.77,y:.24,col:'#ffc629'}],sfx:[0,.2,.4,.6,.8,1,1.2,1.4,1.6,1.8].map(t=>({t,n:'tick',g:1.1}))});
+  add(W(53,'one'),{id:'1825 so far',...low('bedroom',.2,.3,1.4),actors:[fp('mid',.2,.3,{per:.4,face:'smug'})],over:[{type:'num',t:0,v:t=>Math.min(1825,Math.floor(t*900)).toLocaleString('en-GB'),x:.86,y:.18,s:130,col:'#ffc629'}],sfx:[0,.2,.4,.6,.8,1,1.2,1.4,1.6,1.8].map(t=>({t,n:'tick',g:1.1}))});
 
   // ---- THE SILENCE
   add(L(54),{id:'day 2900',...solo('oak','flat',-.4,-.5,2.5,[{t:0,pose:'idle',face:'sad',yaw:.1}],{mood:'dusk',over:[day('2,900')],props:[{type:'boxes',id:'bx',pos:[.75,0,-.7]}]})});
@@ -159,7 +159,7 @@ export default function(vo){
 
   // ---- THE LAST ONE
   add(L(66),{id:'3650',insert:'count',from:2901,to:3650,d:1.5,top:'DAY',sub:'10 YEARS',sfx:[0,.15,.3,.45,.6,.75,.9,1.05,1.2,1.35].map(t=>({t,n:'tick',g:1.1})).concat([{t:1.5,n:'ding'}])});
-  add(L(67),{id:'by noon',...low('bedroom',.2,.3,2.2,{}),actors:[fp('big',.2,.3,{per:.4,face:'smug'})],over:[{type:'num',t:.3,v:t=>Math.min(3649,1200+Math.floor(t*1150)).toLocaleString('en-GB'),x:.79,y:.23,col:'#ffc629'}],sfx:[.3,.5,.7,.9,1.1,1.3,1.5,1.7,1.9,2.1].map(t=>({t,n:'tick',g:1.1}))});
+  add(L(67),{id:'by noon',...low('bedroom',.2,.3,2.2,{}),actors:[fp('big',.2,.3,{per:.4,face:'smug'})],over:[{type:'num',t:.3,v:t=>Math.min(3649,1200+Math.floor(t*1150)).toLocaleString('en-GB'),x:.84,y:.2,s:150,col:'#ffc629'}],sfx:[.3,.5,.7,.9,1.1,1.3,1.5,1.7,1.9,2.1].map(t=>({t,n:'tick',g:1.1}))});
   add(W(67,'and'),{id:'you stop',...low('bedroom',.2,.3,1.6,{}),actors:[fp('big',.2,.3,{stay:.375,face:'smile'})]});
   add(L(68),{id:'oak on the bus',set:'bus',cam:cam([.35,1.25,1.7],[0,1.05,-.8],[.3,1.2,1.5]),actors:[{id:'oak',pos:[0,-.62],y:.1,act:[{t:0,pose:'sit',face:'sweet'}]},{id:'zoe',pos:[-1.45,-.65],y:.2,act:[{t:0,pose:'sit',face:'flat'}]},{id:'uncle',pos:[1.5,-.65],y:.04,act:[{t:0,pose:'sit',face:'flat'}]}]});
   add(W(68,'she'),{id:'number nine',insert:'bridge',cracks:false,zoom:[2.3,2.4],at:[-165,-190],sky:['#3f97e8','#d9f0fa']});
