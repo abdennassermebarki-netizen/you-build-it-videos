@@ -10,5 +10,6 @@ for cut in (sys.argv[4:] or ("short","minute")):
     lines=[l for l in S if cut!="short" or l.get("short")]; out=np.zeros(sr*(600 if cut=="long" else 100),np.float32); L=[]; scene=0.
     for i,l in enumerate(lines):
         a=take(l["id"],cut); s=scene+(.06 if i else .04); k=int(s*sr); out[k:k+len(a)]+=a; end=s+len(a)/sr; n=math.ceil((end+.08+l.get("hold" if cut!="short" else "short_hold",0)-PH)/H-1e-6)*H+PH
+        if cut=="short" and "to" in l: n=next((q["scene"] for q in L if q["id"]==l["to"][0]),scene)+l["to"][1]; assert end<=n+.02,f'{l["id"]} is {end-n:.2f}s too long'   # "to": [line, seconds] = ends exactly that long after that line starts (real-time clocks)
         L.append(dict(id=l["id"],text=l["text"],scene=round(scene,3),start=round(s,3),end=round(end,3),next=round(n,3),**({"music":l["music"]} if "music" in l else {}))); scene=n
     dur=round(math.floor((scene+.2)*30)/30,4); sf.write(here/f"out/voice-{cut}.wav",np.clip(out[:int(dur*sr)],-.98,.98),sr); json.dump(dict(duration=dur,beat=BEAT,phase=PH,lines=L),open(here/f"timeline-{cut}.json","w"),indent=1); print(cut,dur)
