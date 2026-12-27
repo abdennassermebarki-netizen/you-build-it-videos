@@ -76,6 +76,28 @@ function man(u, t, o = {}) {
   return p;
 }
 function WB(a, b, path) { const f = (v) => [lerp(a[0], b[0], v), lerp(a[1], b[1], v)]; ctx.save(); ctx.clip(path); ctx.lineCap = "butt"; for (const [c, p, q] of [[INK, 0.68, 0.96], ["#FFFFFF", 0.73, 0.91]]) { ctx.strokeStyle = c; ctx.lineWidth = 120; ctx.beginPath(); ctx.moveTo(...f(p)); ctx.lineTo(...f(q)); ctx.stroke(); } ctx.restore(); }
+// ---------- standing side view: a squat, facing right. u = 0 up .. 1 thighs level with the floor. o.heel lifts the heels (the mistake), o.arms 0..1 raises the arms ----------
+const flat = (A, c, r = 0) => at(A[0], A[1], 1.3, 1.3, r, () => { rr(-26, -44, 52, 38, 8, "#FFFFFF", 6); inkP(new Path2D("M-38 -14Q0 -26 34 -14Q64 4 78 22L78 38L-44 38Q-48 10 -38 -14Z"), c[0], 6); ctx.fillStyle = c[1]; ctx.fillRect(-43, 23, 119, 13); line([[0, -6], [28, -2]], INK, 5); });
+function sqPose(u, o = {}) {
+  const h = o.heel || 0, a1 = lerp(0.04, 0.5, u) + 0.32 * h, a2 = lerp(0.05, 1.5, u) - 0.12 * h, a3 = lerp(0.04, 0.6, u) + (o.lean || 0), A = [0 + 14 * h, -50 - 34 * h], K = [A[0] + 236 * Math.sin(a1), A[1] - 236 * Math.cos(a1)], Hp = [K[0] - 236 * Math.sin(a2), K[1] - 236 * Math.cos(a2)], d = [Math.sin(a3), -Math.cos(a3)], S = [Hp[0] + d[0] * 262, Hp[1] + d[1] * 262];
+  const g = lerp(0.12, 1.5, o.arms ?? clamp(u * 1.5, 0, 1)), E = [S[0] + 142 * Math.sin(g - 0.16), S[1] + 142 * Math.cos(g - 0.16)], H = [E[0] + 136 * Math.sin(g + 0.14), E[1] + 136 * Math.cos(g + 0.14)];
+  return { A, K, Hp, S, E, H, th: HP - a3, u, h, P: (s, off) => [S[0] - d[0] * s + d[1] * off, S[1] - d[1] * s - d[0] * off] };
+}
+function squat(u, t, o = {}) {
+  const p = sqPose(u, o), m = o.m || {}, tr = lerp(48, 78, BF), kr = lerp(36, 47, BF), cr2 = lerp(36, 53, BF), sg = (q) => lg(q[0] - 60, q[1] - 40, q[0] + 60, q[1] + 60, ...SK), r = 0.42 * p.h;
+  const legs = (c, cs, sh) => { flat(p.A, sh, r); const lo = limbP(p.K, p.A, kr, cr2, 26), hi = limbP(p.Hp, p.K, tr, tr * 0.96, kr); join([lo, c], [hi, c]); const cut = [lerp(p.Hp[0], p.K[0], 0.56), lerp(p.Hp[1], p.K[1], 0.56)]; inkP(limbP(p.Hp, cut, tr + 5, tr + 8, tr * 0.95 + 7), cs); return hi; };
+  const arm = (c, w) => { const a = limbP(p.S, p.E, 45 * AK(), 38 * AK(), 27 * AK()), b = limbP(p.E, p.H, 28 * AK(), 29 * AK(), 17), g = Math.atan2(p.H[1] - p.E[1], p.H[0] - p.E[0]); join([a, c], [b, c]); WB(p.E, p.H, b); at(p.H[0], p.H[1], 0.92, 0.92, g + HP, () => { rr(-29, -44, 58, 58, 22, w, 6); for (const i of [-1, 0, 1]) line([[i * 13, -38], [i * 13, -18]], INK, 4); }); };
+  ctx.save(); ctx.translate(34, -10); legs(SD[1], "#1B2856", ["#B9B7C2", "#8E8B9C"]); arm(SD[1], SD[1]); ctx.restore();
+  const hc = head(p, t, o), mid = p.P(140, 0), top = strip(p, -36, 262, (s) => wid(s, 1) * 0.98 + 3, (s) => -wid(s, 2) * 0.98 - 3); inkP(top, lg(mid[0] + 75, mid[1], mid[0] - 75, mid[1], "#FFE066", "#FFC61F", "#E39B00"));
+  sidePatch(p, 150, 250, -1, 0.62, m.abs || 0, HOT, t); const nc = p.P(128, 14); at(nc[0], nc[1], 1, 1, HP - p.th, () => { ctx.font = "900 " + (String(o.num).length > 2 ? 58 : 82) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#18234D"; ctx.fillText(String(o.num || 1), 0, 4); });
+  const hi = legs(sg(p.K), lg(p.Hp[0], p.Hp[1] - 80, p.Hp[0], p.Hp[1] + 80, "#33478F", "#24346F", "#18234D"), ["#FFFFFF", HOT]), w0 = p.P(236, 48), w1 = p.P(236, -48); line([w0, w1], "#FFC21F", 14);
+  const D = Math.atan2(p.K[1] - p.Hp[1], p.K[0] - p.Hp[0]), pt = (f, off) => [lerp(p.Hp[0], p.K[0], f) + Math.sin(D) * off, lerp(p.Hp[1], p.K[1], f) - Math.cos(D) * off], ln = (a, b, c) => line([a, b, c], "rgba(255,235,190,.6)", 3.5); line([pt(0.02, 0), pt(0.52, 0)], "#FFC21F", 10);
+  const quad = new Path2D(); quad.moveTo(...pt(0.1, tr * 0.6)); quad.quadraticCurveTo(...pt(0.45, tr * 1.25), ...pt(0.94, kr * 0.7)); quad.quadraticCurveTo(...pt(0.6, -4), ...pt(0.1, tr * 0.15)); quad.closePath(); muscle(quad, (m.quads || 0) * (0.82 + 0.18 * Math.sin(t * 7)), HOT, () => { for (const k of [0.3, 0.5, 0.7]) ln(pt(0.12, tr * k), pt(0.5, tr * k * 1.2), pt(0.92, kr * k)); });
+  const gl = new Path2D(); gl.ellipse(p.Hp[0] + Math.cos(D + 2.5) * tr * 0.42, p.Hp[1] + Math.sin(D + 2.5) * tr * 0.42, tr * 0.6, tr * 0.52, D, 0, TAU); muscle(gl, (m.glutes || 0) * (0.82 + 0.18 * Math.sin(t * 7)), HOT, () => {});
+  const soft = "rgba(110,62,38,.55)", C = (f, off) => { const q = Math.atan2(p.A[1] - p.K[1], p.A[0] - p.K[0]); return [lerp(p.K[0], p.A[0], f) + Math.sin(q) * off, lerp(p.K[1], p.A[1], f) - Math.cos(q) * off]; }; line([C(0.14, -kr * 0.35), C(0.36, -cr2 * 0.5), C(0.6, -cr2 * 0.3)], soft, 5); if (BF > 0.35) line([pt(0.66, tr * 0.2), pt(0.8, tr * 0.42), pt(0.92, tr * 0.1)], soft, 5);
+  arm(sg(p.S), SK[0]); if (o.sweat) for (let i = 0; i < 3; i++) { const v = (t * 1.1 + i * 0.33) % 1; ell(hc[0] + 70 - i * 60, hc[1] - 20 + v * v * 110, 6, 9, `rgba(150,215,255,${1 - v})`, 3, `rgba(30,60,90,${1 - v})`); }
+  return p;
+}
 const join = (...L) => { L.forEach(([p, c]) => inkP(p, c)); L.forEach(([p, c]) => { ctx.fillStyle = c; ctx.fill(p); }); };
 function face(m) { // front head, centre at 0,0
   for (const k of [-1, 1]) ell(k * 82, 6, 15, 24, SK[1], 6);
@@ -117,5 +139,5 @@ function front(f, num, mood, act) { // f = 0 (day 1) .. 1 (day 365): shoulders, 
   if (late) { inkP(late[0], late[1]); ctx.fillStyle = late[1]; ctx.beginPath(); ctx.arc(late[2][0], late[2][1], ar * 0.64, 0, TAU); ctx.fill(); WB(late[2], late[3], late[0]); late[4](late[3]); }
   at(0, -360 + drop * 0.6, 1.3, 1.3, act === "slump" ? 0.07 : 0, () => face(mood));
 }
-return { ctx, on, step, btw, at, fillS, ell, rr, poly, line, word, lg, glow, hash, io, wave, SK, SD, HP, cr, wid, setBody, pose, strip, inkP, limbP, shoe, hand, head, muscle, sidePatch, man, WB, join, face, fist, front, INK, RED, GREEN, HOT };
+return { ctx, on, step, btw, at, fillS, ell, rr, poly, line, word, lg, glow, hash, io, wave, SK, SD, HP, cr, wid, setBody, pose, strip, inkP, limbP, shoe, hand, head, muscle, sidePatch, man, squat, sqPose, WB, join, face, fist, front, INK, RED, GREEN, HOT };
 }
