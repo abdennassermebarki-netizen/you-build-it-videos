@@ -1,0 +1,109 @@
+{
+ "title": "What if \"five more minutes\" actually worked?",
+ "names": {
+  "N": "Narrator",
+  "mum": "Mum",
+  "you": "You",
+  "teacher": "Teacher",
+  "grandpa": "Grandpa"
+ },
+ "lines": [
+  {
+   "who": "N",
+   "text": "What if \"five more minutes\" actually worked?",
+   "sec": "HOOK"
+  },
+  {
+   "who": "mum",
+   "text": "Up! You'll be late!",
+   "sec": "HOOK"
+  },
+  {
+   "who": "you",
+   "text": "Five more minutes.",
+   "sec": "HOOK"
+  },
+  {
+   "who": "N",
+   "text": "The clock jumps back. Five minutes. Free.",
+   "sec": "HOOK"
+  },
+  {
+   "who": "N",
+   "text": "So you say it again. And again. Eleven times before breakfast.",
+   "sec": "GREED"
+  },
+  {
+   "who": "N",
+   "text": "Best sleep of your life.",
+   "sec": "GREED"
+  },
+  {
+   "who": "teacher",
+   "text": "Time's up. Pens down!",
+   "sec": "GREED"
+  },
+  {
+   "who": "you",
+   "text": "Five more minutes.",
+   "sec": "GREED"
+  },
+  {
+   "who": "N",
+   "text": "Top marks.",
+   "sec": "GREED"
+  },
+  {
+   "who": "N",
+   "text": "But those minutes have to come from somewhere.",
+   "sec": "THE CATCH",
+   "gap": 0.7
+  },
+  {
+   "who": "N",
+   "text": "Seven o'clock. Grandpa's at the door. With cake.",
+   "sec": "THE CATCH"
+  },
+  {
+   "who": "grandpa",
+   "text": "There you are! I can stay till eight.",
+   "sec": "THE CATCH"
+  },
+  {
+   "who": "N",
+   "text": "You blink.",
+   "sec": "THE CATCH"
+  },
+  {
+   "who": "grandpa",
+   "text": "Well, that was lovely. Goodnight!",
+   "sec": "THE CATCH"
+  },
+  {
+   "who": "N",
+   "text": "The cake is gone. The candles are out. You missed all of it.",
+   "sec": "THE CATCH"
+  },
+  {
+   "who": "N",
+   "text": "Twelve times five. One hour. You'd already spent it.",
+   "sec": "THE CATCH"
+  },
+  {
+   "who": "you",
+   "text": "Grandpa, wait! Five more minutes?",
+   "sec": "ENDING",
+   "gap": 0.7
+  },
+  {
+   "who": "N",
+   "text": "The clock doesn't move.",
+   "sec": "ENDING"
+  },
+  {
+   "who": "grandpa",
+   "text": "For you? Ten.",
+   "sec": "ENDING"
+  }
+ ]
+}
