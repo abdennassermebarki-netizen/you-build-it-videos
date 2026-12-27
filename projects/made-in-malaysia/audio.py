@@ -1,7 +1,7 @@
 """Voice + synthesised music bed + reveal pops + flight whooshes. python audio.py OUT.wav"""
 import sys, os, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-HERE = os.path.dirname(os.path.abspath(__file__)); SR = 48000; DUR = 42.6; N = int(SR * DUR); rng = np.random.default_rng(7)
+HERE = os.path.dirname(os.path.abspath(__file__)); SR = 48000; DUR = 45.7; N = int(SR * DUR); rng = np.random.default_rng(7)
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", HERE + "/voice.mp3", "-af", "highpass=f=70,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2,loudnorm=I=-15:TP=-2:LRA=7",
     "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout
 v = np.zeros(N); r = np.frombuffer(raw, np.float32)[:N]; v[:len(r)] = r
@@ -33,14 +33,14 @@ for bar in range(nb // 4 + 1):
             if k % 2: add(bed, F("band", (1200, 5000), rng.normal(size=int(.2 * SR))) * env(int(.2 * SR), .002, .05), t0 + k * b, .12)
 t = np.arange(N) / SR
 e = np.sqrt(np.maximum(0, F("low", 4, v ** 2))); duck = 1 / (1 + 7 * np.clip(e, 0, .2))
-q = 1 - .55 * np.clip((t - 37.9) / .4, 0, 1) * np.clip((42.6 - t) / 1.2, 0, 1)      # dip under the closing question
+q = 1 - .55 * np.clip((t - 41.0) / .4, 0, 1) * np.clip((45.7 - t) / 1.2, 0, 1)      # dip under the closing question
 rms = lambda x: np.sqrt((x ** 2).mean()); vr = rms(v[np.abs(v) > .02])
 bed *= (duck * q * np.clip(t / .3, 0, 1) * np.clip((DUR - t) / 1.0, 0, 1))[:, None]; bed *= vr * 10 ** (-17.5 / 20) / rms(bed)
 fx = np.zeros((N, 2))
-for i, x in enumerate((0.07, 0.2, 5.55, 6.44, 7.06, 7.74, 8.45, 9.17, 10.5, 11.2, 12.09, 12.6, 13.28, 14.1, 14.62, 15.2, 16.0, 16.5, 17.0, 17.92, 18.97, 20.65, 21.43, 22.16, 23.16, 24.2, 24.8, 25.36, 25.85, 26.35, 27.43, 28.0, 28.7, 29.4, 30.6, 31.24, 33.65)):       # glassy pop on each logo
+for i, x in enumerate((0.07, 0.2, 4.66, 5.73, 6.63, 7.68, 8.63, 9.63, 11.03, 11.89, 12.9, 13.72, 14.55, 15.36, 16.25, 17.06, 18.02, 18.87, 19.58, 20.3, 21.14, 22.4, 23.31, 24.22, 25.28, 26.22, 27.15, 27.9, 28.6, 29.26, 30.62, 31.47, 32.35, 32.91, 34.1, 35.04, 37.12)):       # glassy pop on each logo
     n = int(.35 * SR); u = np.arange(n) / SR; f = 880 * (1, 1.125, 1.25)[i % 3]
-    add(fx, (np.sin(2 * np.pi * (f * u + 14 * (1 - np.exp(-u * 60)))) + .4 * np.sin(2 * np.pi * f * 2.76 * u) * np.exp(-u * 20)) * env(n, .002, .06), x - .06, .22 if x == 33.65 else .075)
-for a, z, g in ((3.4, 5.5, .9), (31.9, 33.6, 1.1), (37.5, 39.1, .8)):  # flights
+    add(fx, (np.sin(2 * np.pi * (f * u + 14 * (1 - np.exp(-u * 60)))) + .4 * np.sin(2 * np.pi * f * 2.76 * u) * np.exp(-u * 20)) * env(n, .002, .06), x - .06, .22 if x == 37.12 else .075)
+for a, z, g in ((3.1, 4.9, .9), (35.5, 37.1, 1.1), (40.8, 42.3, .8)):  # flights
     n = int((z - a) * SR); u = np.linspace(0, 1, n); nz = rng.normal(size=n)
     w = F("band", (250, 900), nz) * (1 - np.sin(np.pi * u)) + F("band", (700, 2600), nz) * np.sin(np.pi * u); add(fx, w * np.sin(np.pi * u) ** 2.2, a, .10 * g)
 m = np.stack([v, v], 1) + bed + fx; pk = np.abs(m).max(); m *= min(1, .84 / pk)

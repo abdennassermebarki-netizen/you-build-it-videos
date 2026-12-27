@@ -5,22 +5,22 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + "/.
 import render as R
 from render import *
 HERE = os.path.dirname(os.path.abspath(__file__))  # the star import brings the ship map's own HERE
-DUR, FPS = 42.6, 30
+DUR, FPS = 45.7, 30
 KL = (101.69, 3.14)
 B = [  # name, category, spoken at, lon, lat, logo file
- ("Petronas", "Energy", 5.55, *KL), ("Proton", "Cars", 6.44, 101.53, 3.07), ("Perodua", "Cars", 7.06, 101.6, 3.37), ("Modenas", "Motorcycles", 7.74, 100.48, 5.82),
- ("AirAsia", "Airline", 8.45, 101.7, 2.75), ("Malaysia Airlines", "Airline", 9.17, 101.55, 3.13), ("Maybank", "Bank", 10.5, *KL), ("CIMB", "Bank", 11.2, *KL),
- ("Genting", "Resorts", 12.09, 101.79, 3.42), ("Maxis", "Mobile network", 12.6, *KL), ("Astro", "Television", 13.28, *KL), ("Mamee", "Snacks", 14.1, 102.25, 2.2),
- ("Julie's", "Biscuits", 14.62, 102.21, 2.38), ("Ramly", "Burgers", 15.2, *KL), ("BOH", "Tea", 16.0, 101.42, 4.5), ("Spritzer", "Mineral water", 16.5, 100.74, 4.85),
- ("Farm Fresh", "Milk", 17.0, 103.74, 1.55), ("Adabi", "Spices", 17.92, *KL), ("OldTown", "White coffee", 18.97, 101.08, 4.6), ("ZUS Coffee", "Coffee", 20.65, *KL),
- ("Tealive", "Bubble tea", 21.43, *KL), ("Secret Recipe", "Cakes and cafes", 22.16, *KL), ("Marrybrown", "Fast food", 23.16, 103.74, 1.49), ("Padini", "Fashion", 24.2, *KL),
- ("Vincci", "Shoes", 24.8, *KL), ("Bonia", "Leather goods", 25.36, *KL), ("Parkson", "Department stores", 25.85, *KL), ("MR D.I.Y.", "Hardware stores", 26.35, *KL),
- ("Mydin", "Supermarkets", 27.43, 102.24, 6.12), ("Pensonic", "Home appliances", 28.0, 100.33, 5.38), ("Khind", "Home appliances", 28.7, 101.4, 3.3), ("Royal Selangor", "Pewter", 29.4, *KL),
- ("Top Glove", "Gloves", 30.6, 101.45, 3.13), ("Carsome", "Used cars", 31.24, 101.6, 3.1), ("Grab", "Rides and delivery", 33.65, *KL)]
+ ("Petronas", "Energy", 4.66, *KL), ("Proton", "Cars", 5.73, 101.53, 3.07), ("Perodua", "Cars", 6.63, 101.6, 3.37), ("Modenas", "Motorcycles", 7.68, 100.48, 5.82),
+ ("AirAsia", "Airline", 8.63, 101.7, 2.75), ("Malaysia Airlines", "Airline", 9.63, 101.55, 3.13), ("Maybank", "Bank", 11.03, *KL), ("CIMB", "Bank", 11.89, *KL),
+ ("Genting", "Resorts", 12.9, 101.79, 3.42), ("Maxis", "Mobile network", 13.72, *KL), ("Astro", "Television", 14.55, *KL), ("Mamee", "Snacks", 15.36, 102.25, 2.2),
+ ("Julie's", "Biscuits", 16.25, 102.21, 2.38), ("Ramly", "Burgers", 17.06, *KL), ("BOH", "Tea", 18.02, 101.42, 4.5), ("Spritzer", "Mineral water", 18.87, 100.74, 4.85),
+ ("Farm Fresh", "Milk", 19.58, 103.74, 1.55), ("Adabi", "Spices", 20.3, *KL), ("OldTown", "White coffee", 21.14, 101.08, 4.6), ("ZUS Coffee", "Coffee", 22.4, *KL),
+ ("Tealive", "Bubble tea", 23.31, *KL), ("Secret Recipe", "Cakes and cafes", 24.22, *KL), ("Marrybrown", "Fast food", 25.28, 103.74, 1.49), ("Padini", "Fashion", 26.22, *KL),
+ ("Vincci", "Shoes", 27.15, *KL), ("Bonia", "Leather goods", 27.9, *KL), ("Parkson", "Department stores", 28.6, *KL), ("MR D.I.Y.", "Hardware stores", 29.26, *KL),
+ ("Mydin", "Supermarkets", 30.62, 102.24, 6.12), ("Pensonic", "Home appliances", 31.47, 100.33, 5.38), ("Khind", "Home appliances", 32.35, 101.4, 3.3), ("Royal Selangor", "Pewter", 32.91, *KL),
+ ("Top Glove", "Gloves", 34.1, 101.45, 3.13), ("Carsome", "Used cars", 35.04, 101.6, 3.1), ("Grab", "Rides and delivery", 37.12, *KL)]
 INK = dict(Petronas="00A19C", Proton="0B3B7A", Perodua="0A7A3B", Modenas="D71920", AirAsia="E4002B", Maybank="1A1A1A", CIMB="B3121D", Genting="C8102E", Maxis="2DA52B", Astro="D6006D", Mamee="1D4FA3", Ramly="D21F26", BOH="0B6B3A", Spritzer="0A74C4", Adabi="C9211E", OldTown="7A4A21", Tealive="6B2C91", Marrybrown="D71920", Padini="111111", Vincci="B0215A", Bonia="6B4A2B", Parkson="1B3F8B", Mydin="1C7A3E", Pensonic="C8102E", Khind="D71920", Carsome="1F3FBF")
 INK.update({"Malaysia Airlines": "0B2A6F", "Julie's": "C8202F", "Farm Fresh": "1F7A33", "ZUS Coffee": "15307A", "Secret Recipe": "8C1D2B", "MR D.I.Y.": "D9A400", "Royal Selangor": "3E4A57", "Top Glove": "0C4DA2"})
 key = lambda n: re.sub("[^a-z]", "", n.lower())
-CAM = [(-1, -1, 109.6, 6.2, 23.5, 0), (3.5, 5.5, 102.0, 4.3, 6.6, 0), (31.7, 33.3, 102.6, 2.9, 4.6, 0), (37.6, 39.0, 109.6, 6.2, 24, 0)]
+CAM = [(-1, -1, 109.6, 6.2, 23.5, 0), (3.2, 4.8, 102.0, 4.3, 6.6, 0), (35.5, 36.8, 102.6, 2.9, 4.6, 0), (40.9, 42.2, 109.6, 6.2, 24, 0)]
 WORDS = json.load(open(HERE + "/words.json"))
 
 class My(R.Film):
@@ -58,7 +58,7 @@ class My(R.Film):
     def cam(s, t):
         k0 = R.CAM; R.CAM = CAM; s.ay = .47
         x0, y0, S = super().cam(t); R.CAM = k0
-        g = ss(5.4, 6.2, t) * (1 - ss(31.2, 32, t))                     # lean gently towards each brand's home
+        g = ss(4.8, 5.5, t) * (1 - ss(35.4, 36, t))                     # lean gently towards each brand's home
         if g > 0:
             ax = ay = 0; px, py = B[0][3], B[0][4]
             for i, (n, c, tr, lo, la) in enumerate(B[:34]):
@@ -79,7 +79,7 @@ class My(R.Film):
             if a0 < a1 and b0 < b1: lay[b0:b1, a0:a1] = f[b0 - Y:b1 - Y, a0 - X:a1 - X]
         lay *= np.clip(.62 + .8 * lum, 0, 1.06); im += (lay - im) * (m.astype(np.float32)[..., None] / 255 * .9 * a)
         e = np.zeros((s.H, s.W), np.uint8); cv2.polylines(e, P, True, 255, max(2, round(4 * s.u)), cv2.LINE_AA, 4); im += (255 - im) * (e.astype(np.float32)[..., None] / 255 * a)
-        sg = ss(34.9, 35.2, t) * (1 - ss(37.4, 37.8, t))
+        sg = ss(38.35, 38.6, t) * (1 - ss(40.7, 41.0, t))
         if sg > 0:
             Q = [pts(r) for rs in s.poly["Singapore"] for r in rs]; q = np.zeros((s.H, s.W), np.uint8); cv2.fillPoly(q, Q, 255, cv2.LINE_AA, 4); im += (np.array([90, 200, 20], np.float32) - im) * (q.astype(np.float32)[..., None] / 255 * sg)
         return im
@@ -93,7 +93,7 @@ class My(R.Film):
         if z > .02: im = cv2.GaussianBlur(im, (0, 0), min(4, z * 40) * u)
         im *= s.vig; P = lambda lo, la: ((mx(lo) - x0) * S, (my(la) - y0) * S); cx = s.W / 2; cy = s.H * (.235 if s.port else .30); bx = s.W * (.5 if s.port else .22)
         # hook: logos on screen almost at once
-        h = 1 - ss(4.6, 5.1, t)
+        h = 1 - ss(4.2, 4.55, t)
         if h > 0:
             for i, n in enumerate(("Petronas", "AirAsia", "Top Glove", "Tealive")):
                 q = clamp((t + .3 - i * .16) / .25); e = 1 - (1 - q) ** 3
@@ -103,34 +103,34 @@ class My(R.Film):
         # the countdown
         cur = max((i for i in range(35) if t >= B[i][2] - .06), default=-1)
         for i in range(max(0, cur - 1), cur + 1):
-            n, c, tr, lo, la = B[i]; tr -= .06; end = B[i + 1][2] - .06 if i < 34 else 37.7
+            n, c, tr, lo, la = B[i]; tr -= .06; end = B[i + 1][2] - .06 if i < 34 else 40.9
             q = clamp((t - tr) / .2); e = 1 - (1 - q) ** 3; o = clamp((t - end) / .16); al = e * (1 - o)
-            if i == 33: al *= 1 - ss(32.0, 32.3, t)
+            if i == 33: al *= 1 - ss(35.55, 35.75, t)
             if al <= 0: continue
             X, Y = P(lo, la); ov = im.copy(); bx = s.W * (.5 if s.port else .17 if i == 34 else .22); y2 = cy + 150 * u
             for col, w in (((30, 20, 10), 11), ((255, 255, 255), 6)): cv2.line(ov, (int(bx * 16), int(y2 * 16)), (int(X * 16), int(Y * 16)), col, int(w * u), cv2.LINE_AA, 4)
             im += (ov - im) * al; s.dot(im, X, Y, al, 1 + .5 * math.exp(-(t - tr) * 6)); s.center(im, s.card[n], bx, cy - 60 * u * o, al, (1.12 if i == 34 and s.port else 1) * (.8 + .2 * e + .02 * min(t - tr, 2)))
         py = s.H * (.71 if s.port else .84)
-        if 0 <= cur and t < 37.6 and not (32.0 < t < 33.55):
-            n = B[cur][0]; a = ss(5.3, 5.6, t) * (1 - ss(33.95, 34.2, t)); w, hh = 780 * u, 128 * u; ov = im.copy(); X, Y = cx - w / 2, py - hh / 2
+        if 0 <= cur and t < 40.8 and not (35.6 < t < 37.05):
+            n = B[cur][0]; a = ss(4.55, 4.7, t) * (1 - ss(37.55, 37.8, t)); w, hh = 780 * u, 128 * u; ov = im.copy(); X, Y = cx - w / 2, py - hh / 2
             if a > 0:
                 cv2.rectangle(ov, (int(X), int(Y)), (int(X + w), int(Y + hh)), (38, 22, 12), -1); cv2.rectangle(ov, (int(X), int(Y + hh - 12 * u)), (int(X + w * (cur + 1) / 35), int(Y + hh)), (40, 200, 255), -1); im += (ov - im) * a * .92
                 s.center(im, s.text(f"{cur + 1}/35", 62 * u, "Black"), X + 120 * u, py - 6 * u, a); s.center(im, s.text(n, 66 * u, "ExtraBold", 0, 500 * u), X + 490 * u, py - 6 * u, a)
-        if 32.0 < t < 33.65: s.center(im, s.text("NUMBER 35...", 110 * u, "Black", int(7 * u)), cx, s.H * .25, ss(32, 32.2, t) * (1 - ss(33.5, 33.62, t)))
-        if t > 34.8 and t < 37.8:
-            a = ss(34.9, 35.2, t) * (1 - ss(37.4, 37.7, t)); X, Y = P(103.82, 1.35); s.center(im, s.text("Singapore: based here", 42 * u, "Bold", int(4 * u)), clamp(X, 260 * u, s.W - 260 * u), Y + 56 * u, a)
-            a = ss(36.1, 36.4, t) * (1 - ss(37.4, 37.7, t)); X, Y = P(*KL); s.dot(im, X, Y, a, 1.3 + .3 * math.sin(t * 9)); s.center(im, s.text("Born here", 48 * u, "Bold", int(4 * u)), X, Y + 62 * u, a)
+        if 35.6 < t < 37.15: s.center(im, s.text("NUMBER 35...", 110 * u, "Black", int(7 * u)), cx, s.H * .25, ss(35.65, 35.85, t) * (1 - ss(37.0, 37.12, t)))
+        if 38.3 < t < 41:
+            a = ss(38.35, 38.6, t) * (1 - ss(40.7, 40.95, t)); X, Y = P(103.82, 1.35); s.center(im, s.text("Singapore: based here", 42 * u, "Bold", int(4 * u)), clamp(X, 260 * u, s.W - 260 * u), Y + 56 * u, a)
+            a = ss(39.5, 39.75, t) * (1 - ss(40.7, 40.95, t)); X, Y = P(*KL); s.dot(im, X, Y, a, 1.3 + .3 * math.sin(t * 9)); s.center(im, s.text("Born here", 48 * u, "Bold", int(4 * u)), X, Y + 62 * u, a)
         # score wall
-        if t > 38:
+        if t > 41.1:
             nc = 5 if s.port else 9
             for i, (n, *_) in enumerate(B):
-                q = clamp((t - 38.1 - i * .035) / .25); e = 1 - (1 - q) ** 3; r, c = divmod(i, nc); sp = s.small[n]
+                q = clamp((t - 41.15 - i * .035) / .25); e = 1 - (1 - q) ** 3; r, c = divmod(i, nc); sp = s.small[n]
                 gx, gy = (208 * u, 132 * u) if s.port else (200 * u, 122 * u); s.center(im, sp, cx + (c - (nc - 1) / 2) * gx, s.H * (.20 if s.port else .24) + r * gy, e, .8 + .2 * e)
-            s.center(im, s.text("YOUR SCORE: __ / 35", 78 * u, "Black", int(6 * u)), cx, s.H * (.13 if s.port else .10), ss(38.1, 38.4, t))
+            s.center(im, s.text("YOUR SCORE: __ / 35", 78 * u, "Black", int(6 * u)), cx, s.H * (.13 if s.port else .10), ss(41.15, 41.45, t))
         # captions outside the countdown
         for i, (w, b0, e0) in enumerate(WORDS):
             nx = WORDS[i + 1][1] if i + 1 < len(WORDS) else DUR; end = nx if nx - e0 < .35 else e0 + .25
-            if (b0 < 5.3 or b0 > 34.3 or 32.1 < b0 < 32.4) and b0 <= t < end:
+            if b0 <= t < end:
                 q = clamp((t - b0) / .1); s.center(im, s.text(w.strip(".,!"), 112 * u, "ExtraBold", int(9 * u), s.W * .86), cx, s.H * (.765 if s.port else .88), 1, .9 + .1 * (1 - (1 - q) ** 3)); break
         return np.clip(im * (1 - ss(DUR - .3, DUR - .02, t)), 0, 255).astype(np.uint8)
 

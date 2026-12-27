@@ -6,6 +6,13 @@
       "skillPath": "skills/media-use/SKILL.md",
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
+    },
+    "voicestudio": {
+      "commit": "39f609a3d1eda7314bfba3b8b93d168737a0bcf1",
+      "computedHash": "6be5d454355930839c1b2636f64199ce4087dc8e0243da74bd1fc5b90918932a",
+      "skillPath": "skills/voicestudio/SKILL.md",
+      "source": "debpalash/VoiceStudio",
+      "sourceType": "github"
     }
   },
   "version": 2
