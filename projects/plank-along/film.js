@@ -15,8 +15,8 @@ export const film = (cut) => kit(cut, { id: "plank-along", title: "Hold this pla
     [0.78, (e, t) => { stand(t, D, "ready", "hip", [540, 770, 1.3, 0], { num: "?" }); title(e, "CAN YOU", "BEAT HIM?", WHITE, YEL); }]]);
   add("go", [
     [0, (e, t) => { hold(t, C, { u: 1 - io(e / 0.4), m: {} }); title(e, "GET DOWN!", "", YEL); }],
-    ...[["3", 0.24], ["2", 0.42], ["1", 0.6]].map(([n, f], i) => [f, (e, t) => { hold(t, [596 + i * 40, 1000 + i * 20, 0.95 + i * 0.08, 0], { m: {} }); addHud(() => big(n, 540, 520, 430, [WHITE, YEL, HOT][i], back((e + 0.06) / 0.16))); }]),
-    [0.8, (e, t) => { hold(t, C, { m: core(0.6) }); addHud(() => big("HOLD!", 540, 480, 260, GREEN, back((e + 0.06) / 0.16))); clock(T0); }]]);
+    ...[["3", 0.245], ["2", 0.422], ["1", 0.57]].map(([n, f], i) => [f, (e, t) => { hold(t, [596 + i * 40, 1000 + i * 20, 0.95 + i * 0.08, 0], { m: {} }); addHud(() => big(n, 540, 520, 430, [WHITE, YEL, HOT][i], back((e + 0.06) / 0.16))); }]),
+    [0.68, (e, t) => { hold(t, C, { m: core(0.6) }); addHud(() => big("HOLD!", 540, 480, 260, GREEN, back((e + 0.06) / 0.16))); clock(T0); }]]);
   add("a", [
     [0, (e, t) => { hold(t, C, { num: ' ', m: core(0.4), after: (p) => { you(p, 9); belly(p, t, "happy", back((e - 0.2) / 0.25)); } }); title(e, "EASY, RIGHT?", "", WHITE); clock(t); }],
     [0.45, (e, t) => { hold(t, [620, 1040, 1.12, 0], { m: core(0.7, 0.7), after: (p) => { const A = W2(p.P(700, 0)), S = W2(p.P(-10, 0)); line([A, S], WHITE, 18); line([A, S], GREEN, 10); } }); title(e, "HIPS UP.", "BELLY TIGHT.", GREEN, WHITE); clock(t); }]]);
@@ -37,7 +37,7 @@ export const film = (cut) => kit(cut, { id: "plank-along", title: "Hold this pla
   add("done", [
     [0, (e, t) => { stand(t, D, "win", "flex", [540, 800, 1.25 + 0.03 * e, 0], { num: "+1" }); conf(t, e); title(e, "YOU DID IT!", "", YEL); }],
     [0.3, (e, t) => { stand(t, D, "win", "hip", [540, 770, 1.3, 0], { num: "+1" }); title(e, "COMMENT", "\"I DID IT\"", WHITE, GREEN); box(t, e, () => "I DID IT!"); }],
-    [0.62, (e, t) => { hold(t, C, { u: clamp(e / 0.16, 0, 1) ** 2, pain: 1, puff: 1, m: {}, after: (p) => you(p, e) }); title(e, "DROPPED?", "COMMENT YOUR SECONDS", WHITE, YEL); box(t, e, (n) => "I held " + ["9", "14", "22", "27"][n % 4] + " sec"); }]]);
+    [0.62, (e, t) => { hold(t, C, { u: clamp(e / 0.16, 0, 1) ** 2, pain: 1, puff: 1, m: {}, after: (p) => you(p, e) }); title(e, "DROPPED?", "HOW MANY SECONDS?", WHITE, YEL); box(t, e, (n) => "I held " + ["9", "14", "22", "27"][n % 4] + " sec"); }]]);
   function box(t, e, f) { addHud(() => { const q = back(e / 0.22); at(540, 1500, q, q, 0, () => { rr(-400, -66, 800, 132, 66, WHITE, 9); ell(-326, 0, 42, 42, YEL, 6); ctx.font = "800 52px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = INK; const s = f(Math.floor(e / 0.4)); ctx.fillText(s, -262, 3); if (Math.floor(t * 4) % 2) ctx.fillRect(-262 + ctx.measureText(s).width + 8, -28, 6, 56); }); }); }
   return { ev: [1, 2, 3, 4, 5].map((i) => ({ t: T0 + 24 + i, s: "rep" })), hook: ["hit", "bad", "whoosh"], go: ["pop", "rep", "rep", "rep", "good"], a: ["pop", "good"], b: ["soft", "good"], c: ["pop", "hit", "bad"], d: ["pop", "good"], e: ["hit", "bad"], f: ["pop", "soft", "soft", "soft", "soft"], done: ["cheer", "good", "pop"] };
 });

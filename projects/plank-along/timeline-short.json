@@ -1,1 +1,79 @@
-{"duration": 43.0, "beat": 0.4784688995215311, "phase": 0.098, "lines": [{"id": "hook", "text": "Hold this plank until the video ends! Thirty seconds! On day one, he dropped at twelve! Can you beat him?", "scene": 0, "start": 0.04, "end": 4.23, "next": 6.3}, {"id": "go", "text": "Get down! Three! Two! One! Hold!", "scene": 6.3, "start": 0.04, "end": 4.23, "next": 8.2}, {"id": "a", "text": "Easy, right? Wait for it! Hips up, and belly tight!", "scene": 8.2, "start": 0.04, "end": 4.23, "next": 13.2}, {"id": "b", "text": "Keep breathing! In! And out! You look great!", "scene": 13.2, "start": 0.04, "end": 4.23, "next": 18.2}, {"id": "c", "text": "Twenty seconds left! Is your floor shaking? No! That's you!", "scene": 18.2, "start": 0.04, "end": 4.23, "next": 23.2}, {"id": "d", "text": "Too hard? Put your knees down! But don't stop!", "scene": 23.2, "start": 0.04, "end": 4.23, "next": 28.2}, {"id": "e", "text": "Ten seconds! Your belly is so angry! Good!", "scene": 28.2, "start": 0.04, "end": 4.23, "next": 33.2}, {"id": "f", "text": "Five seconds! Don't drop! Don't you drop!", "scene": 33.2, "start": 0.04, "end": 4.23, "next": 38.2}, {"id": "done", "text": "Yes! You did it! Comment, I did it! Did you drop? Comment your seconds!", "scene": 38.2, "start": 0.04, "end": 4.23, "next": 43.0}]}
+{
+ "duration": 44.7667,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Hold this plank until the video ends! Thirty seconds! On day one, he dropped at twelve! Can you beat him?",
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 5.711,
+   "next": 6.318
+  },
+  {
+   "id": "go",
+   "text": "Get down! Three! Two! One! Hold!",
+   "scene": 6.318,
+   "start": 6.378,
+   "end": 8.775,
+   "next": 9.189
+  },
+  {
+   "id": "a",
+   "text": "Easy, right? Wait for it! Hips up, and belly tight!",
+   "scene": 9.189,
+   "start": 9.249,
+   "end": 12.144,
+   "next": 14.189
+  },
+  {
+   "id": "b",
+   "text": "Keep breathing! In! And out! You look great!",
+   "scene": 14.189,
+   "start": 14.249,
+   "end": 17.21,
+   "next": 19.189
+  },
+  {
+   "id": "c",
+   "text": "Twenty seconds left! Is your floor shaking? No! That's you!",
+   "scene": 19.189,
+   "start": 19.249,
+   "end": 22.688,
+   "next": 24.189
+  },
+  {
+   "id": "d",
+   "text": "Too hard? Put your knees down! But don't stop!",
+   "scene": 24.189,
+   "start": 24.249,
+   "end": 26.909,
+   "next": 29.189
+  },
+  {
+   "id": "e",
+   "text": "Ten seconds! Your belly is so angry! Good!",
+   "scene": 29.189,
+   "start": 29.249,
+   "end": 32.083,
+   "next": 34.189
+  },
+  {
+   "id": "f",
+   "text": "Five seconds! Don't drop! Don't you drop!",
+   "scene": 34.189,
+   "start": 34.249,
+   "end": 36.827,
+   "next": 39.189
+  },
+  {
+   "id": "done",
+   "text": "Yes! You did it! Comment, I did it! Did you drop? Comment your seconds!",
+   "scene": 39.189,
+   "start": 39.249,
+   "end": 43.835,
+   "next": 44.596
+  }
+ ]
+}
