@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Plank month neon thumbnails</title><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+// Neon thumbnails for the long plank film: ?k=split (0:12 against 1:00) or ?k=mystery (0:12, then ?:??).
+import { makeGuy } from "../series/guy.js";
+const ctx = document.getElementById("c").getContext("2d"), k = new URLSearchParams(location.search).get("k"); await document.fonts.ready;
+const RED = "#FF2E63", CY = "#19F0FF", YE = "#FFE14A";
+// a glowing sign: wide soft glow, coloured tube, white-hot middle
+const neon = (s, x, y, z, col, sx = 0.88) => { ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1.08); ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.strokeStyle = "#07040F"; ctx.lineWidth = z * 0.24; ctx.strokeText(s, 0, 0); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.lineWidth = z * 0.1; for (const b of [70, 40, 18]) { ctx.shadowBlur = b; ctx.strokeText(s, 0, 0); } ctx.shadowBlur = 10; ctx.fillStyle = "#fff"; ctx.fillText(s, 0, 0); ctx.restore(); };
+const tube = (a, b, col, w = 8) => { ctx.save(); ctx.lineCap = "round"; ctx.shadowColor = col; for (const [c, l, g] of [[col, w * 1.8, 50], [col, w * 1.5, 24], ["#fff", w * 0.6, 6]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.shadowBlur = g; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); } ctx.restore(); };
+const room = (y0, h, col, gx) => { ctx.fillStyle = "#0B0618"; ctx.fillRect(0, y0, 1280, h); const g = ctx.createRadialGradient(gx, y0 + h * 0.5, 20, gx, y0 + h * 0.5, 760); g.addColorStop(0, col + "70"); g.addColorStop(0.55, col + "22"); g.addColorStop(1, col + "00"); ctx.fillStyle = g; ctx.fillRect(0, y0, 1280, h); };
+// the guy is drawn on his own layer, then given a glowing coloured edge
+const guy = (x, y, s, body, o, col) => { const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const q = c.getContext("2d"), G = makeGuy(q); q.translate(x, y); q.scale(s, s); G.setBody(body); G.man(o.u || 0, 1, { pl: 1, ...o }); ctx.save(); ctx.filter = `drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px ${col}) drop-shadow(0 0 22px ${col})`; ctx.drawImage(c, 0, 0); ctx.restore(); };
+const clip = (y, h, f) => { ctx.save(); ctx.beginPath(); ctx.rect(0, y, 1280, h); ctx.clip(); f(); ctx.restore(); };
+if (k === "split") {
+  clip(0, 356, () => { room(0, 356, RED, 900); tube([-20, 318], [830, 318], RED); guy(30, 300, 0.72, 0.06, { u: 1, num: 1, pain: 1, puff: 1 }, RED); neon("0:12", 1035, 178, 205, RED); });
+  clip(364, 356, () => { room(364, 356, CY, 900); tube([-20, 694], [830, 694], CY); guy(30, 676, 0.72, 0.42, { num: 30, m: { abs: 1, glutes: 0.6 } }, CY); neon("1:00", 1035, 538, 205, CY); });
+  tube([-20, 360], [1300, 360], YE, 7);
+} else {
+  room(0, 720, "#A12BFF", 640); neon("0:12", 300, 140, 190, RED); neon("?:??", 960, 140, 190, CY);
+  tube([540, 145], [690, 145], YE, 11); tube([650, 100], [692, 145], YE, 11); tube([650, 190], [692, 145], YE, 11);
+  tube([40, 668], [1240, 668], CY, 9); guy(90, 646, 1.04, 0.42, { num: 30, pain: 1, sweat: 1, shake: 1.2, m: { abs: 1, glutes: 0.7 } }, CY);
+}
+window.READY = true;
+</script></body></html>
