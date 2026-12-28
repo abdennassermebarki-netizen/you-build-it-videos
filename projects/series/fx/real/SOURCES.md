@@ -13,4 +13,4 @@ Found with Openverse, listed there as CC0 (free to use, no credit needed). Previ
 | fall-2.wav | Body Fall Over.wav | raubana | https://freesound.org/people/raubana/sounds/82027 |
 | cheer-1.wav | crowd cheer | see page | https://freesound.org/s/333404/ |
 
-tick-1, pop-1, breath-1 and rattle-1 were made with earshot (MIT) from its recorded sound library.
+tick-1, pop-1, breath-1, rattle-1, write-1, cloth-1, steps-1, bag-1, stamp-1, snore-1, laugh-1, rain-1, creak-1 and heart-1 were made with earshot (MIT) from its recorded sound library.
