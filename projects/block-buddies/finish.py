@@ -13,7 +13,7 @@ def cap(im, t):
             u = min(1, (t - a) / .10); sz = round((W * .115 if tall else H * .115) * (.78 + .22 * u * (2 - u))); f = ImageFont.truetype(FONT, sz); d = ImageDraw.Draw(im); p = (W / 2, H * (.72 if tall else .88))
             d.text((p[0], p[1] + sz * .07), w, font=f, anchor="mm", fill="#2a1838", stroke_width=round(sz * .13), stroke_fill="#2a1838"); d.text(p, w, font=f, anchor="mm", fill="#ffd34d" if hi else "#fffaf0", stroke_width=round(sz * .13), stroke_fill="#2a1838")
     return im
-ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(T.FPS), "-i", "-", "-i", WAV, "-vf", "eq=contrast=1.06:saturation=1.10,vignette=PI/7,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(T.FPS), "-i", "-", "-i", WAV, "-vf", f"scale={720 if tall else 1280}:{1280 if tall else 720}:flags=lanczos,eq=contrast=1.08:brightness=0.03:gamma=1.10:saturation=1.22,vignette=PI/14,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
 for i, f in enumerate(F): ff.stdin.write(cap(Image.open(f).convert("RGB"), i / T.FPS).tobytes())
 ff.stdin.close(); sys.exit(ff.wait())
