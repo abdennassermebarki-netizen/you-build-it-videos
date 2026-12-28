@@ -1,0 +1,567 @@
+{
+ "duration": 333.7667,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "h1",
+   "text": "Can you hold a plank for sixty seconds before you drop? This guy said: easy!",
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 4.014,
+   "next": 4.404
+  },
+  {
+   "id": "h2",
+   "text": "Twelve seconds! That's all he had.",
+   "scene": 4.404,
+   "start": 4.464,
+   "end": 6.534,
+   "next": 7.036
+  },
+  {
+   "id": "h3",
+   "text": "So he does one plank, every day, for thirty days. And his body does something he didn't expect.",
+   "scene": 7.036,
+   "start": 7.096,
+   "end": 12.919,
+   "next": 13.256
+  },
+  {
+   "id": "h4",
+   "text": "But on day fourteen, he quits. And at the end, I'll give you a plan that works better than just holding longer.",
+   "scene": 13.256,
+   "start": 13.316,
+   "end": 18.262,
+   "next": 18.758
+  },
+  {
+   "id": "h5",
+   "text": "So, get on the floor with him. Let's go!",
+   "scene": 18.758,
+   "start": 18.818,
+   "end": 21.261,
+   "next": 21.868
+  },
+  {
+   "id": "a1",
+   "text": "Day one. Elbows down. Toes down. And, hold!",
+   "scene": 21.868,
+   "start": 21.928,
+   "end": 24.967,
+   "next": 25.457
+  },
+  {
+   "id": "a2",
+   "text": "Five seconds. Easy! Eight seconds. Hmm. Ten seconds. Why is the floor shaking?",
+   "scene": 25.457,
+   "start": 25.517,
+   "end": 30.143,
+   "next": 30.481
+  },
+  {
+   "id": "a3",
+   "text": "Twelve! And he's down. Face first!",
+   "scene": 30.481,
+   "start": 30.541,
+   "end": 33.564,
+   "next": 34.309
+  },
+  {
+   "id": "a4",
+   "text": "The floor wasn't shaking. That was him!",
+   "scene": 34.309,
+   "start": 34.369,
+   "end": 36.232,
+   "next": 36.94
+  },
+  {
+   "id": "a5",
+   "text": "He writes it on the wall. Day one, twelve seconds. That's his start.",
+   "scene": 36.94,
+   "start": 37.0,
+   "end": 40.351,
+   "next": 41.007
+  },
+  {
+   "id": "f1",
+   "text": "Day two. Same thing. But look at him from the side. Can you see the mistake?",
+   "scene": 41.007,
+   "start": 41.067,
+   "end": 44.576,
+   "next": 45.553
+  },
+  {
+   "id": "f2",
+   "text": "His hips are hanging down, like an old bridge. So his lower back does all the work!",
+   "scene": 45.553,
+   "start": 45.613,
+   "end": 50.819,
+   "next": 51.294
+  },
+  {
+   "id": "f3",
+   "text": "Let's fix it. Four checks. Do them with me!",
+   "scene": 51.294,
+   "start": 51.354,
+   "end": 54.002,
+   "next": 54.643
+  },
+  {
+   "id": "f4",
+   "text": "One. Put your elbows right under your shoulders.",
+   "scene": 54.643,
+   "start": 54.703,
+   "end": 57.142,
+   "next": 57.514
+  },
+  {
+   "id": "f5",
+   "text": "Two. Make one straight line, from your head to your heels.",
+   "scene": 57.514,
+   "start": 57.574,
+   "end": 60.919,
+   "next": 61.342
+  },
+  {
+   "id": "f6",
+   "text": "Three. Squeeze your butt, and pull your belly tight. Like someone is about to poke you!",
+   "scene": 61.342,
+   "start": 61.402,
+   "end": 65.369,
+   "next": 65.887
+  },
+  {
+   "id": "f7",
+   "text": "Four. Look at the floor, and breathe. Don't hold your breath!",
+   "scene": 65.887,
+   "start": 65.947,
+   "end": 69.356,
+   "next": 69.715
+  },
+  {
+   "id": "f8",
+   "text": "Now it feels much harder. Good! That means it's working.",
+   "scene": 69.715,
+   "start": 69.775,
+   "end": 72.773,
+   "next": 73.543
+  },
+  {
+   "id": "l1",
+   "text": "Is that too hard for you? No problem. You have options!",
+   "scene": 73.543,
+   "start": 73.603,
+   "end": 76.858,
+   "next": 77.371
+  },
+  {
+   "id": "l2",
+   "text": "Put your knees on the floor. Same straight line, but less weight to hold.",
+   "scene": 77.371,
+   "start": 77.431,
+   "end": 81.016,
+   "next": 81.438
+  },
+  {
+   "id": "l3",
+   "text": "Still too hard? Put your elbows on a sofa, or on a strong table. Higher is easier!",
+   "scene": 81.438,
+   "start": 81.498,
+   "end": 86.718,
+   "next": 87.179
+  },
+  {
+   "id": "l4",
+   "text": "Start where you can hold ten good seconds. That's your level. And everybody starts somewhere!",
+   "scene": 87.179,
+   "start": 87.239,
+   "end": 92.104,
+   "next": 92.921
+  },
+  {
+   "id": "m1",
+   "text": "Day three. He laughs at a joke. Big mistake!",
+   "scene": 92.921,
+   "start": 92.981,
+   "end": 95.811,
+   "next": 96.509
+  },
+  {
+   "id": "m2",
+   "text": "His belly is so sore! That's normal when an exercise is new. It usually goes away in a few days.",
+   "scene": 96.509,
+   "start": 96.569,
+   "end": 101.902,
+   "next": 102.251
+  },
+  {
+   "id": "m3",
+   "text": "Day five. Twenty seconds! Wait. How did he get better so fast?",
+   "scene": 102.251,
+   "start": 102.311,
+   "end": 106.548,
+   "next": 107.036
+  },
+  {
+   "id": "m4",
+   "text": "His muscles didn't grow in five days. His brain got better at using them!",
+   "scene": 107.036,
+   "start": 107.096,
+   "end": 111.287,
+   "next": 111.82
+  },
+  {
+   "id": "m5",
+   "text": "All the muscles around his middle are learning to work as a team.",
+   "scene": 111.82,
+   "start": 111.88,
+   "end": 115.244,
+   "next": 115.887
+  },
+  {
+   "id": "c1",
+   "text": "And that team is bigger than you think. It's not just the six pack!",
+   "scene": 115.887,
+   "start": 115.947,
+   "end": 118.861,
+   "next": 119.237
+  },
+  {
+   "id": "c2",
+   "text": "There are muscles on the front, on the sides, and on your back. Like a belt, all around you!",
+   "scene": 119.237,
+   "start": 119.297,
+   "end": 124.028,
+   "next": 124.5
+  },
+  {
+   "id": "c3",
+   "text": "Their job is to keep you steady. When you run, when you jump, and when you carry all the shopping in one trip!",
+   "scene": 124.5,
+   "start": 124.56,
+   "end": 130.613,
+   "next": 131.198
+  },
+  {
+   "id": "d1",
+   "text": "Day ten. Thirty seconds! But the last ten are ugly. His hips are falling again!",
+   "scene": 131.198,
+   "start": 131.258,
+   "end": 136.786,
+   "next": 137.179
+  },
+  {
+   "id": "d2",
+   "text": "So he tries something smart. Three planks of ten seconds, with a short rest between them.",
+   "scene": 137.179,
+   "start": 137.239,
+   "end": 141.64,
+   "next": 141.964
+  },
+  {
+   "id": "d3",
+   "text": "Same thirty seconds. But now, every second is a good one!",
+   "scene": 141.964,
+   "start": 142.024,
+   "end": 145.211,
+   "next": 145.553
+  },
+  {
+   "id": "d4",
+   "text": "Remember this. When your hips drop, the plank is over. Bad seconds don't count!",
+   "scene": 145.553,
+   "start": 145.613,
+   "end": 150.08,
+   "next": 150.816
+  },
+  {
+   "id": "b1",
+   "text": "Then, day fourteen. He's tired. It's late. And the bed is right there.",
+   "scene": 150.816,
+   "start": 150.876,
+   "end": 155.427,
+   "next": 156.318
+  },
+  {
+   "id": "b2",
+   "text": "Just one day off, he says. And he goes to sleep.",
+   "scene": 156.318,
+   "start": 156.378,
+   "end": 158.972,
+   "next": 159.907
+  },
+  {
+   "id": "b3",
+   "text": "The next morning, he feels like he ruined everything. He wants to quit!",
+   "scene": 159.907,
+   "start": 159.967,
+   "end": 163.617,
+   "next": 164.452
+  },
+  {
+   "id": "b4",
+   "text": "But one missed day changes almost nothing. Quitting changes everything!",
+   "scene": 164.452,
+   "start": 164.512,
+   "end": 169.47,
+   "next": 169.954
+  },
+  {
+   "id": "b5",
+   "text": "So he makes a rule. Never miss two days in a row. And he gets back on the floor!",
+   "scene": 169.954,
+   "start": 170.014,
+   "end": 174.612,
+   "next": 175.218
+  },
+  {
+   "id": "p1",
+   "text": "Day seventeen. Ouch! His lower back hurts. And this one is important.",
+   "scene": 175.218,
+   "start": 175.278,
+   "end": 179.256,
+   "next": 179.763
+  },
+  {
+   "id": "p2",
+   "text": "A burning belly is fine. A painful back is not! Stop, and rest.",
+   "scene": 179.763,
+   "start": 179.823,
+   "end": 183.914,
+   "next": 184.309
+  },
+  {
+   "id": "p3",
+   "text": "Then try again with your knees down. And if the pain stays, see a doctor.",
+   "scene": 184.309,
+   "start": 184.369,
+   "end": 188.075,
+   "next": 188.854
+  },
+  {
+   "id": "e1",
+   "text": "Day twenty. Forty five seconds! And something is different.",
+   "scene": 188.854,
+   "start": 188.914,
+   "end": 192.029,
+   "next": 192.442
+  },
+  {
+   "id": "e2",
+   "text": "He stands taller. He carries the shopping without a fight. And he's not shaking anymore!",
+   "scene": 192.442,
+   "start": 192.502,
+   "end": 196.861,
+   "next": 197.466
+  },
+  {
+   "id": "e3",
+   "text": "So he runs to the mirror. He lifts his shirt. And? Where is my six pack?",
+   "scene": 197.466,
+   "start": 197.526,
+   "end": 201.839,
+   "next": 202.73
+  },
+  {
+   "id": "e4",
+   "text": "Here's the truth. A plank does not melt belly fat. One minute burns only a few calories!",
+   "scene": 202.73,
+   "start": 202.79,
+   "end": 207.651,
+   "next": 207.993
+  },
+  {
+   "id": "e5",
+   "text": "The plank builds the muscle. But what you eat decides if you can see it.",
+   "scene": 207.993,
+   "start": 208.053,
+   "end": 211.899,
+   "next": 212.299
+  },
+  {
+   "id": "e6",
+   "text": "So eat enough protein. Eat a lot of vegetables. And sleep well. Boring? Yes. But it works!",
+   "scene": 212.299,
+   "start": 212.359,
+   "end": 217.564,
+   "next": 218.28
+  },
+  {
+   "id": "s1",
+   "text": "Here's something cool. Scientists looked at two hundred and seventy studies about exercise and blood pressure.",
+   "scene": 218.28,
+   "start": 218.34,
+   "end": 224.523,
+   "next": 224.978
+  },
+  {
+   "id": "s2",
+   "text": "Exercises where you hold still, like a wall sit, helped to lower it. In fact, they came out on top!",
+   "scene": 224.978,
+   "start": 225.038,
+   "end": 230.979,
+   "next": 231.438
+  },
+  {
+   "id": "s3",
+   "text": "So holding still is real exercise! But if you have high blood pressure, ask your doctor first.",
+   "scene": 231.438,
+   "start": 231.498,
+   "end": 236.832,
+   "next": 237.419
+  },
+  {
+   "id": "t1",
+   "text": "Day twenty five. Fifty two seconds. He forgets to look at the clock!",
+   "scene": 237.419,
+   "start": 237.479,
+   "end": 240.915,
+   "next": 241.246
+  },
+  {
+   "id": "t2",
+   "text": "His friend tries it too. How hard can it be? Nine seconds!",
+   "scene": 241.246,
+   "start": 241.306,
+   "end": 245.103,
+   "next": 246.031
+  },
+  {
+   "id": "y1",
+   "text": "And then, day thirty!",
+   "scene": 246.031,
+   "start": 246.091,
+   "end": 247.564,
+   "next": 248.423
+  },
+  {
+   "id": "y2",
+   "text": "Twenty seconds. Smooth. Forty seconds. Here comes the fire!",
+   "scene": 248.423,
+   "start": 248.483,
+   "end": 252.508,
+   "next": 252.969
+  },
+  {
+   "id": "y3",
+   "text": "Fifty! His arms are shaking. Fifty five! Don't drop those hips!",
+   "scene": 252.969,
+   "start": 253.029,
+   "end": 256.834,
+   "next": 257.275
+  },
+  {
+   "id": "y4",
+   "text": "Fifty eight! Fifty nine! One full minute!",
+   "scene": 257.275,
+   "start": 257.335,
+   "end": 259.568,
+   "next": 260.864
+  },
+  {
+   "id": "y5",
+   "text": "From twelve seconds, to sixty. That's five times longer! In thirty days, on his bedroom floor.",
+   "scene": 260.864,
+   "start": 260.924,
+   "end": 268.151,
+   "next": 268.758
+  },
+  {
+   "id": "y6",
+   "text": "Same guy. Same floor. But look how he stands now!",
+   "scene": 268.758,
+   "start": 268.818,
+   "end": 271.918,
+   "next": 273.065
+  },
+  {
+   "id": "z1",
+   "text": "So, should you go for two minutes? Five minutes? Ten? No! You don't need that.",
+   "scene": 273.065,
+   "start": 273.125,
+   "end": 277.315,
+   "next": 277.849
+  },
+  {
+   "id": "z2",
+   "text": "When you can hold one clean minute, don't go longer. Go harder!",
+   "scene": 277.849,
+   "start": 277.909,
+   "end": 282.005,
+   "next": 282.395
+  },
+  {
+   "id": "z3",
+   "text": "Here is your plan. Step one. Hold a clean plank, and count your seconds. That's your number.",
+   "scene": 282.395,
+   "start": 282.455,
+   "end": 288.011,
+   "next": 288.376
+  },
+  {
+   "id": "z4",
+   "text": "Step two. Do half your number. Three times, with a short rest. Three or four days a week.",
+   "scene": 288.376,
+   "start": 288.436,
+   "end": 293.611,
+   "next": 294.117
+  },
+  {
+   "id": "z5",
+   "text": "Step three. Every week, add five seconds.",
+   "scene": 294.117,
+   "start": 294.177,
+   "end": 296.536,
+   "next": 296.988
+  },
+  {
+   "id": "z6",
+   "text": "Step four. When you reach one minute, lift one foot. Then try a side plank!",
+   "scene": 296.988,
+   "start": 297.048,
+   "end": 301.433,
+   "next": 301.773
+  },
+  {
+   "id": "z7",
+   "text": "And add squats and push-ups on the same days. Now you train your whole body, at home, for free!",
+   "scene": 301.773,
+   "start": 301.833,
+   "end": 307.43,
+   "next": 308.232
+  },
+  {
+   "id": "w1",
+   "text": "He didn't start strong. He started with twelve seconds, and his face on the floor.",
+   "scene": 308.232,
+   "start": 308.292,
+   "end": 312.166,
+   "next": 313.017
+  },
+  {
+   "id": "w2",
+   "text": "So, what's your number? Try it right now, and write your seconds in the comments. No number is too small!",
+   "scene": 313.017,
+   "start": 313.077,
+   "end": 318.649,
+   "next": 320.433
+  },
+  {
+   "id": "w3",
+   "text": "And if you missed it, watch him do one more push-up every day, for a whole year.",
+   "scene": 320.433,
+   "start": 320.493,
+   "end": 325.287,
+   "next": 325.696
+  },
+  {
+   "id": "w4",
+   "text": "See you there. Plus one!",
+   "scene": 325.696,
+   "start": 325.756,
+   "end": 327.091,
+   "next": 333.591
+  }
+ ]
+}

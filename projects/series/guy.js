@@ -132,6 +132,7 @@ function front(f, num, mood, act) { // f = 0 (day 1) .. 1 (day 365): shoulders, 
   let late = null;
   if (act === "slump") { for (const k of [-1, 1]) arm(k, [k * 158, 78], [k * 162, 244], (H) => fist(H[0], H[1] + 26, Math.PI, -k)); }
   if (act === "hip") { arm(1, [212, 70], [196, 236], (H) => fist(H[0], H[1] + 26, Math.PI, -1)); late = arm(-1, [-236, 46], [-136, 190], (H) => fist(H[0] + 8, H[1] + 8, 2.2, 1)); }
+  if (act === "side") { arm(1, [sw + 138, -100], [sw + 134, -262], (H) => fist(H[0], H[1] - 20, 0, 1)); late = arm(-1, [-236, 46], [-136, 190], (H) => fist(H[0] + 8, H[1] + 8, 2.2, 1)); } // side plank: lay the whole figure down with a rotation of about 1.36
   if (act === "flex") { for (const k of [-1, 1]) { arm(k, [k * 306, -92], [k * 262, -262], (H) => fist(H[0] - k * 4, H[1] - 34, -0.12 * k, k)); line([[k * 214, -166], [k * 250, -184], [k * 280, -156]], soft, 6); } }
   if (act?.bar !== undefined) for (const k of [-1, 1]) { const S = [k * (sw - 22), -120 + drop], H = [k * 262, act.bar + 26], dx = H[0] - S[0], dy = H[1] - S[1], d = Math.hypot(dx, dy), a = 236, h = Math.sqrt(Math.max(0, a * a - (d / 2) ** 2)), nx = (-dy / d) * k, ny = (dx / d) * k; arm(k, [S[0] + dx / 2 + nx * h * k * k, S[1] + dy / 2 + ny * h], H, (q) => fist(q[0], q[1] - 26, 0, k)); } // hands stay on a bar at height act.bar
   const side = (k) => `C${k * 62} -204 ${k * (sw - 50)} ${-198 + drop} ${k * sw} ${-172 + drop}`, y0 = -172 + drop;
