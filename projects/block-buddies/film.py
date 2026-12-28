@@ -4,7 +4,9 @@ env: ASPECT=16:9|9:16  SC=resolution scale  SPP=samples
 x = screen right, z = up, characters face -y (towards the camera)."""
 import bpy, bmesh, math, os, sys, time, random
 from mathutils import Vector, Matrix
-import timing as T
+from mathutils.bvhtree import BVHTree
+import numpy as np
+import timing as T, face as FC
 ASPECT = os.environ.get("ASPECT", "16:9"); TALL = ASPECT == "9:16"
 SC = float(os.environ.get("SC", ".5")); SPP = int(os.environ.get("SPP", "12"))
 sin, cos, pi = math.sin, math.cos, math.pi
@@ -67,9 +69,38 @@ def tube(pts, r, m, parent=None, loc=(0, 0, 0), rot=(0, 0, 0)):
 INK = mat("ink", "1d1420", .18, coat=.8); WHITE = mat("white", "ffffff", .3, emit=.5); MOUTH = mat("mouth", "5a1626", .5); TONGUE = mat("tongue", "e8606c", .4)
 
 # ------------------------------------------------------------------ characters
+def decal(shell, head, style):
+    """a thin sheet that hugs the front of the head and carries the drawn face"""
+    bvh = BVHTree.FromPolygons([v.co[:] for v in shell.data.vertices], [p.vertices[:] for p in shell.data.polygons]); off = shell.location; nx, nz = 72, 58; V, uv, ids, F = [], [], {}, []
+    for j in range(nz + 1):
+        for i in range(nx + 1):
+            u, v = i / nx, j / nz; x, z = FC.X0 + (FC.X1 - FC.X0) * u, FC.Z0 + (FC.Z1 - FC.Z0) * v; hit = bvh.ray_cast(Vector((x, -2, z)) - off, Vector((0, 1, 0)))
+            if hit[0] and hit[1].y < -.12: ids[i, j] = len(V); V.append(hit[0] + off + hit[1] * .0022); uv.append((u, v))
+    for j in range(nz):
+        for i in range(nx):
+            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            if all(k in ids for k in q): F.append([ids[k] for k in q])
+    me = bpy.data.meshes.new("face"); me.from_pydata(V, [], F); lay = me.uv_layers.new(name="UV")
+    for lp in me.loops: lay.data[lp.index].uv = uv[lp.vertex_index]
+    for p in me.polygons: p.use_smooth = True
+    m = bpy.data.materials.new("face"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; tx = nt.nodes.new("ShaderNodeTexImage"); tx.interpolation = "Cubic"; tx.extension = "CLIP"
+    nt.links.new(tx.outputs[0], b.inputs["Base Color"]); nt.links.new(tx.outputs[1], b.inputs["Alpha"]); nt.links.new(tx.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .16; b.inputs["Roughness"].default_value = .38; me.materials.append(m)
+    return put(bpy.data.objects.new("face", me), head), tx
+def acting(who, t):
+    """blend from one drawn expression to the next, add blinks and speech"""
+    K = T.ACT[who]; i = [k for k, a in enumerate(K) if a[0] <= t][-1]; e = FC.expr(K[i][1], **K[i][2])
+    if i and t - K[i][0] < .30:
+        u = (t - K[i][0]) / .30; u = 1 - math.exp(-7 * u) * cos(7.5 * u); p = FC.expr(K[i - 1][1], **K[i - 1][2]); e = FC.blend(p, e, u)
+        for k in ("mo", "open", "w", "blush", "teeth", "tongue", "spark", "well", "tear", "sweat", "gloom", "lo"): e[k] = max(0, e[k])
+        if (p["open"] == 0) != (FC.expr(K[i][1])["open"] == 0): e["open"] = max(0, e["open"])
+    b = blink(t, .55 if who == "nour" else 1.2); e["open"] *= 1 - b; e["arc"] = e["arc"] if K[i][1] in ("laugh", "cry") else lerp(e["arc"], -.35, b > 0)
+    v = T.syllable(who, t)
+    if v: (o, w, r), k = v; e.update(mo=max(.014, o * k), w=w, round=r, teeth=.8 * (r < .5), tongue=.7, wob=0, smile=e["smile"] * .5)
+    return e
+OLD = []
 class Buddy:
     """pivots: root > hips > (legs) torso > (arms) head"""
-    def __init__(s, skin, cheek, top, sleeve, legs, shoe, brow):
+    def __init__(s, style, skin, top, sleeve, legs, shoe):
         s.root = empty(); s.hips = empty(s.root, (0, 0, .44)); s.torso = empty(s.hips); s.neck = empty(s.torso, (0, 0, .50))
         s.leg, s.arm, s.elbow, s.hand = {}, {}, {}, {}
         box((.56, .38, .56), .13, top, s.torso, (0, 0, .24), top=(.80, .84), puff=.10)
@@ -81,37 +112,24 @@ class Buddy:
             box((.19, .205, .055), .026, sleeve, E, (0, 0, -.135))
             H = s.hand[k] = empty(E, (0, 0, -.215)); box((.15, .165, .165), .068, skin, H, puff=.1); box((.06, .075, .11), .028, skin, H, (-k * .085, -.03, .02), (0, k * .5, 0))
         h = s.head = empty(s.neck)
-        box((.74, .62, .60), .185, skin, h, (0, 0, .29), puff=.07); ball(.05, skin, h, (0, -.345, .245))
+        shell = box((.74, .62, .60), .185, skin, h, (0, 0, .29), puff=.07)
         for k in (-1, 1): box((.08, .15, .16), .038, skin, h, (k * .385, .02, .27))
-        s.eye, s.brow = {}, {}
-        for k in (-1, 1):
-            e = s.eye[k] = empty(h, (k * .165, -.322, .325)); ball((.047, .022, .070), INK, e); ball((.017, .008, .019), WHITE, e, (.015, -.020, .026)); ball(.0085, WHITE, e, (-.014, -.021, -.024))
-            s.brow[k] = box((.125, .03, .034), .014, brow, h, (k * .17, -.325, .455))
-            ball((.062, .012, .038), cheek, h, (k * .245, -.313, .212))
-        s.smile = tube([(-.075, -.334, .155), (-.045, -.343, .122), (.045, -.343, .122), (.075, -.334, .155)], .0105, INK, h)
-        s.frown = tube([(-.06, -.334, .125), (-.03, -.341, .148), (.03, -.341, .148), (.06, -.334, .125)], .0105, INK, h)
-        s.open = empty(h, (0, -.330, .150)); mo = ball((.088, .020, .082), MOUTH, s.open); ball((.050, .012, .026), TONGUE, s.open, (0, -.012, -.046))
-        for v in mo.data.vertices: v.co.z *= .16 if v.co.z > 0 else 1                                       # flat top = grin
-        s.glee = [tube([(k * .165 - .058, -.332, .300), (k * .165 - .035, -.345, .362), (k * .165 + .035, -.345, .362), (k * .165 + .058, -.332, .300)], .0135, INK, h) for k in (-1, 1)]
-    def pose(s, x=0, y=0, z=0, yaw=0, bob=0, lean=0, side=0, squash=0, head=(0, 0, 0), legs=((0, 0), (0, 0)), L=(0, .12, 0, 0), R=(0, .12, 0, 0), blink=0, talk=0, brow=0, sad=0, joy=0, glee=0):
+        s.style, s.faceob, s.tex = style, *decal(shell, h, style)
+    def pose(s, x=0, y=0, z=0, yaw=0, bob=0, lean=0, side=0, squash=0, head=(0, 0, 0), legs=((0, 0), (0, 0)), L=(0, .12, 0, 0), R=(0, .12, 0, 0), e=None, t=0., take=0):
         """angles in radians; arms = (forward, outward, elbow forward, elbow inward)"""
         s.root.location = (x, y, z); s.root.rotation_euler = (0, 0, yaw); q = 1 - squash; s.root.scale = (1 + squash * .55, 1 + squash * .55, q)
         s.hips.location.z = .44 + bob; s.torso.rotation_euler = (lean, side, 0); s.head.rotation_euler = head
         for k, (sw, up) in zip((-1, 1), legs): s.leg[k].rotation_euler = (-sw, 0, 0); s.leg[k].location.z = .02 + up - bob
         for k, a in ((-1, L), (1, R)): s.arm[k].rotation_euler = (-a[0], -k * a[1], 0); s.elbow[k].rotation_euler = (-a[2], k * a[3], 0)
-        for k in (-1, 1):
-            s.eye[k].scale = (1 + .25 * blink, 1, max(.10, 1 - blink)); s.brow[k].location.z = .455 + brow; s.brow[k].rotation_euler = (0, k * (.10 + .38 * sad) , 0)
-        for g in s.glee: g.hide_render = glee < .5
-        for k in (-1, 1):
-            for m in s.eye[k].children: m.hide_render = glee >= .5
-        o = max(talk, joy); s.open.scale = (.62 + .5 * joy, 1, max(.05, .2 + .85 * o)); show = o > .12
-        for m in s.open.children: m.hide_render = not show
-        s.smile.hide_render = show or sad > .5; s.frown.hide_render = show or sad <= .5
+        a = FC.draw(s.style, e, t); old = s.tex.image; img = bpy.data.images.new("face", FC.W, FC.H, alpha=True); img.alpha_mode = "STRAIGHT"      # a new image each frame: Cycles caches old ones
+        img.pixels.foreach_set(a[::-1].ravel()); img.update(); s.tex.image = img; OLD.append(old)                                  # freeing at once lets the other face inherit the cached picture
+        if len(OLD) > 40: o = OLD.pop(0); o and bpy.data.images.remove(o)
+        s.head.scale = (1 - .5 * take, 1 - .5 * take, 1 + take)
 
 SOLE = mat("sole", "f6ead8", .6)
 def make_nour():
     skin = mat("skinN", "b9764a", .5, sss=.12); hair = mat("hairN", "3a2030", .42, .010, 22, coat=.25); shirt = mat("shirtN", "ff8a70", .8, .004, 120); den = mat("denN", "2f8f7c", .8, .005, 140); boot = mat("bootN", "ffc531", .25, coat=.6)
-    b = Buddy(skin, mat("chN", "e0694f", .7), den, shirt, den, boot, hair); h = b.head; gold = mat("gold", "ffd977", .3, coat=.5)
+    b = Buddy(FC.NOUR, skin, den, shirt, den, boot); h = b.head; gold = mat("gold", "ffd977", .3, coat=.5)
     box((.50, .37, .15), .07, shirt, b.torso, (0, 0, .45), top=(.86, .86))                                     # shirt above the bib
     box((.20, .03, .13), .03, mat("pock", "26796a", .8, .004, 140), b.torso, (0, -.205, .20), (-.05, 0, 0))
     for k in (-1, 1): box((.065, .43, .035), .015, den, b.torso, (k * .145, 0, .525)); box((.065, .035, .16), .015, den, b.torso, (k * .145, -.195, .44), (-.12, 0, 0)); ball((.026, .014, .026), gold, b.torso, (k * .145, -.222, .385))
@@ -124,7 +142,7 @@ def make_nour():
     return b
 def make_milo():
     skin = mat("skinM", "f2bd97", .5, sss=.15); hair = mat("hairM", "d9622b", .5, .010, 24, coat=.15); knit = mat("knit", "3f5fb0", .9, .007, 90); shirt = mat("shirtM", "f7efe0", .8, .004, 120); sh = mat("shorts", "c58b4e", .85, .005, 140); shoe = mat("shoeM", "e5484d", .4, coat=.3)
-    b = Buddy(skin, mat("chM", "f58a7c", .7), knit, shirt, sh, shoe, hair); h = b.head
+    b = Buddy(FC.MILO, skin, knit, shirt, sh, shoe); h = b.head
     box((.30, .33, .08), .035, shirt, b.torso, (0, -.01, .505)); box((.545, .375, .07), .03, mat("trim", "ffc84a", .9, .006, 90), b.torso, (0, 0, .03))
     for i, x in enumerate((-.10, 0, .10)): box((.055, .02, .055), .008, mat(f"dia{i}", "ffc84a", .9), b.torso, (x, -.205, .22), (-.05, pi / 4, 0))
     strap = mat("strap", "8a4f2d", .5, .003, 80)
@@ -135,8 +153,6 @@ def make_milo():
     for x, a in ((-.23, .35), (-.06, .15), (.11, -.1), (.26, -.35)): box((.19, .13, .15), .06, hair, h, (x, -.29, .535), (.2, a, 0), puff=.12)
     hat = mat("hat", "f0a63a", .85, .006, 100); rot = (-.06, .05, 0)                                           # bucket hat
     box((.80, .70, .27), .12, hat, h, (0, .01, .695), rot, top=(.80, .80), puff=.05); box((1.02, .93, .075), .035, hat, h, (0, .0, .585), rot, top=(.84, .84)); box((.835, .735, .055), .025, mat("hatband", "e5484d", .8), h, (0, .008, .625), rot)
-    for x, z in ((.21, .27), (.265, .255), (.235, .235)):
-        for k in (-1, 1): ball((.008, .005, .008), hair, h, (k * x, -.330, z), n=8)
     return b
 nour, milo = make_nour(), make_milo()
 
@@ -233,11 +249,19 @@ nt.links.new(tc.outputs["Generated"], sx.inputs[0]); nt.links.new(sx.outputs[2],
 el = cr_.color_ramp.elements; el[0].position = 0; el[0].color = hexc("ffc08a"); el[1].position = .75; el[1].color = hexc("6f7fd0")
 for p, c in ((.12, "ff9f8f"), (.28, "e58fb4"), (.48, "a98ad0")): e = el.new(p); e.color = hexc(c)
 cd = bpy.data.cameras.new("cam"); cam = put(bpy.data.objects.new("cam", cd)); sc.camera = cam; cd.dof.use_dof = True; cd.dof.aperture_fstop = 1.1; cd.sensor_fit = "VERTICAL"; cd.sensor_height = 24
+NF, MF = (-.88, -.02), (.85, -.02)
+def cu(c, yaw, d0, d1, z, tz, dx=0., side=0.): a = lambda d: (c[0] + d * sin(yaw + side), c[1] - d * cos(yaw + side), z); return a(d0), a(d1), (c[0] + dx, c[1], tz), (c[0] + dx, c[1], tz)
+SHOT = dict(     # start position, end position, start aim, end aim, lens
+    wide=((-.5, -8.8, 1.75), (-.3, -8.6, 1.75), (0, 0, 1.25), (0, 0, 1.25), 34) if TALL else ((-.9, -7.6, 1.65), (-.7, -7.3, 1.65), (.1, 0, 1.12), (.1, 0, 1.12), 50),
+    wide2=((-.3, -8.6, 1.75), (0, -8.3, 1.75), (0, 0, 1.25), (0, 0, 1.25), 35) if TALL else ((-.6, -7.3, 1.65), (-.2, -7.0, 1.65), (.1, 0, 1.12), (.1, 0, 1.12), 50),
+    nourCU=(*cu(NF, .42, 3.7, 3.3, 1.22, 1.13, .06 if TALL else .25), 43 if TALL else 60), miloCU=(*cu(MF, -.30, 3.7, 3.35, 1.25, 1.17, 0 if TALL else -.25), 40 if TALL else 56), nourCU2=(*cu(NF, .30, 3.6, 3.05, 1.18, 1.12, 0 if TALL else .25), 42 if TALL else 60),
+    pot=((0, -4.5, 1.25), (0, -4.0, 1.25), (0, 0, .98), (0, 0, .98), 32) if TALL else ((0, -3.2, 1.1), (0, -2.85, 1.1), (0, 0, .92), (0, 0, .92), 38),
+    shock=((0, -7.3, 1.35), (0, -6.6, 1.35), (0, 0, 1.18), (0, 0, 1.18), 34) if TALL else ((0, -4.1, 1.30), (0, -3.6, 1.30), (0, 0, 1.17), (0, 0, 1.17), 47),
+    party=((-.4, -8.0, 1.35), (.3, -7.6, 1.35), (0, 0, 1.36), (0, 0, 1.36), 34) if TALL else ((-.5, -7.0, 1.15), (.3, -6.7, 1.15), (0, 0, 1.18), (0, 0, 1.18), 48),
+    end=((0, -7.4, 1.35), (0, -6.7, 1.35), (0, 0, 1.18), (0, 0, 1.18), 34) if TALL else ((0, -4.4, 1.25), (0, -4.0, 1.25), (0, 0, 1.12), (0, 0, 1.12), 46))
 def shot(t):
-    i = [k for k, c in enumerate(T.CUTS) if c <= t][-1]; u = (t - T.CUTS[i]) / ((T.CUTS + [T.DUR])[i + 1] - T.CUTS[i]); e = u * u * (3 - 2 * u)
-    if TALL: S = [((-.5 + .5 * e, -8.8 + .4 * e, 1.75), (0, 0, 1.25), 34), ((.35 - .3 * e, -6.6 + .25 * e, 1.45), (0, -.1, 1.05), 33), ((0, -3.6 + .35 * e, 1.15), (0, 0, .90), 33), ((-.3 + .5 * e, -8.0 - .4 * e, 1.35), (0, 0, 1.36), 34)]
-    else: S = [((-.9 + .7 * e, -7.6 + .6 * e, 1.65), (.1, 0, 1.12), 50), ((.55 - .5 * e, -5.6 + .2 * e, 1.35), (0, -.1, .98), 60), ((0, -3.2 + .35 * e, 1.1), (0, 0, .86), 41), ((-.5 + .8 * e, -7.0 - .4 * e, 1.15), (0, 0, 1.18), 48)]
-    p, a, l = S[i]; return Vector(p), Vector(a), l
+    i = [k for k, c in enumerate(T.CUTS) if c[0] <= t][-1]; t1 = T.CUTS[i + 1][0] if i + 1 < len(T.CUTS) else T.DUR; u = (t - T.CUTS[i][0]) / (t1 - T.CUTS[i][0]); u = 1 - (1 - u) ** 2; p, q, a, b, l = SHOT[T.CUTS[i][1]]
+    return Vector(p).lerp(Vector(q), u), Vector(a).lerp(Vector(b), u), l
 
 # ------------------------------------------------------------------ performance
 def blink(t, off):
@@ -253,33 +277,28 @@ def jump(t):
         s = max(s, .13 * clamp(1 - abs(t - a + .04) / .09), .13 * clamp(1 - abs(t - a - d - .04) / .09))
     return z, s
 def frame(t):
-    br = sin(t * 2.6); end = sm(8.85, 9.15, t); near = sm(5.75, 6.15, t) * (1 - sm(T.POP, T.POP + .12, t)); shock = sm(T.POP, T.POP + .08, t) * (1 - sm(6.95, 7.05, t)); hap = sm(6.95, 7.05, t); jz, js = jump(t)
-    up = hap * (1 - end); pour = sm(.15, .45, t) * (1 - sm(1.65, 2.0, t)); look = sm(1.75, 2.15, t) * (1 - sm(5.7, 6.0, t))
-    wv = .45 * sin(t * 15); GL = float(7.05 < t < 8.95)
-    # Nour: waters, notices Milo, shakes her head, celebrates, waves
-    shake = .28 * sin((t - 4.95) * 13) * sm(4.9, 5.05, t) * (1 - sm(5.6, 5.8, t)); hi = sm(2.15, 2.4, t) * (1 - sm(3.05, 3.3, t)); held = t < T.CUTS[1]
-    yaw = lerp(lerp(.95, .72, look), .30, hap); yaw = lerp(yaw, .12, end)
-    R = [lerp(.55, 1.30, pour), .10, lerp(.35, .60, pour), 0] if held else [.12 + .04 * br, .14, .25, .1]; L = [.15, .14 + 2.35 * hi, .2 * (1 - hi), -.35 * hi + wv * hi]
-    talk = T.mouth("nour", t); L = [L[0] + .75 * talk ** .3 * (t > 4) * .6, L[1], L[2] + .5 * (talk > 0), L[3]]
-    kn = .3 * near
-    A = lambda a, wave: [lerp(a[0], 0, up), lerp(a[1], 2.55 + .15 * sin(t * 18), up), lerp(a[2], 0, max(up, 0)), lerp(a[3], 0, up)]
-    L, R = A(L, 0), A(R, 0); L = [lerp(p, q, end) for p, q in zip(L, (0, 2.3, 0, -.25 + wv))]; R = [lerp(p, q, end) for p, q in zip(R, (.1, .16, .2, .1))]
-    if shock: L = [lerp(p, q, shock) for p, q in zip(L, (.5, .9, .8, 0))]; R = [lerp(p, q, shock) for p, q in zip(R, (.5, .9, .8, 0))]
-    nour.pose(-.88 - .10 * shock + .05 * near, -.02, jz, yaw, bob=.008 * br, lean=.10 * pour + kn - .12 * shock, squash=js, head=(.24 * pour + .20 * near - .06 * look - .08 * hap, .05 * sin(t * 1.7) + .10 * end, .15 * look + shake),
-              L=L, R=R, blink=max(blink(t, .9) * (1 - hap), .0), talk=talk, brow=.025 * look + .05 * shock + .03 * hap, sad=1. if (t < 1.8 or 4.85 < t < 5.75) else 0., joy=max(hap, .8 * shock), glee=GL)
-    # Milo: walks in waving, asks, leans in, celebrates, waves
+    br = sin(t * 2.6); end = sm(T.END - .05, T.END + .2, t); near = sm(5.8, 6.15, t) * (1 - sm(T.POP, T.POP + .12, t)); shock = sm(T.POP, T.POP + .08, t) * (1 - sm(7.62, 7.85, t)); awe = sm(7.65, 7.9, t) * (1 - sm(8.1, 8.25, t)); hap = sm(8.1, 8.25, t); jz, js = jump(t)
+    up = hap * (1 - end); pour = sm(.05, .30, t) * (1 - sm(1.75, 2.0, t)); look = sm(2.05, 2.35, t) * (1 - sm(5.7, 6.0, t)); wv = .45 * sin(t * 15); take = .10 * math.exp(-5 * max(0, t - T.POP)) * sin(26 * max(0, t - T.POP)); face = sm(7.1, 7.2, t); wob = shock * .02 * sin(t * 70)
+    A = lambda a: [lerp(a[0], 0, up), lerp(a[1], 2.55 + .15 * sin(t * 18), up), lerp(a[2], 0, up), lerp(a[3], 0, up)]
+    mixl = lambda a, b, u: [lerp(p, q, u) for p, q in zip(a, b)]
+    # Nour
+    sob = sm(5.65, 5.8, t) * (1 - sm(5.9, 6.0, t)); sigh = sm(1.3, 1.6, t) * (1 - sm(1.8, 2.05, t)); shake = .26 * sin((t - 4.95) * 12) * sm(4.9, 5.05, t) * (1 - sm(5.6, 5.75, t)); hi = sm(2.4, 2.6, t) * (1 - sm(3.1, 3.35, t)); held = t < T.CUTS[3][0]; droop = sm(4.95, 5.4, t) * (1 - sm(5.85, 6.05, t))
+    yaw = lerp(lerp(.80, .66, look), .34, max(face, hap)); yaw = lerp(yaw, .12, end); talk = T.mouth("nour", t)
+    R = [lerp(.55, 1.30, pour), .10, lerp(.35, .60, pour), 0] if held else [.12 + .04 * br, .14, .25, .1]; L = [.15, .14 + 2.35 * hi, .2 * (1 - hi), -.35 * hi + wv * hi]; L = mixl(L, (.75, .25, .9, .2 + .15 * sin(t * 13)), sm(4.95, 5.1, t) * (1 - sm(5.6, 5.75, t)))
+    L, R = mixl(L, (.5, .9, .8, 0), shock), mixl(R, (.5, .9, .8, 0), shock); L, R = mixl(L, (1.1, -.05, 1.75, .35), awe), mixl(R, (1.1, -.05, 1.75, .35), awe); L, R = A(L), A(R); L = mixl(L, (0, 2.3, 0, -.25 + wv), end); R = mixl(R, (.1, .16, .2, .1), end)
+    nour.pose(-.88 - .10 * shock + .05 * near, -.02, jz, yaw, bob=.008 * br - .02 * sigh + .012 * sob * sin(t * 38), lean=.08 * pour + .05 * sigh + .30 * near + .06 * droop - .12 * shock, squash=js,
+              head=(.10 * pour + .10 * sigh + .20 * near + .12 * droop - .05 * look - .06 * shock - .08 * hap, .05 * sin(t * 1.7) + .14 * end * sm(10.6, 10.8, t) + wob - .08 * droop, .10 * look + shake - .22 * sm(.7, .8, t) * (1 - sm(1.75, 1.85, t)) - .20 * sm(4.7, 4.8, t) * (1 - sm(5.8, 5.95, t))),
+              L=L, R=R, e=acting("nour", t), t=t, take=take)
+    # Milo
     a, b = T.WALK; u = clamp((t - a) / (b - a)); eu = u * (1.35 - .35 * u); x = lerp(*T.WALK_X, eu); mv = sm(a - .1, a + .1, t) * (1 - sm(b - .2, b, t)); ph = (T.WALK_X[0] - x) / T.STEP * pi
-    leg = lambda q: (.62 * sin(q) * mv, .07 * max(0, cos(q)) * mv); hi = sm(1.7, 1.95, t) * (1 - sm(3.05, 3.3, t)); talk = T.mouth("milo", t); point = sm(3.65, 3.85, t) * (1 - sm(4.7, 4.95, t))
-    yaw = lerp(lerp(-1.25, -.78, sm(2.7, 3.2, t)), -.30, hap); yaw = lerp(yaw, -.12, end)
-    L = [.55 * sin(ph) * mv + .10, .14, .30, .0]; L = [lerp(p, q, point) for p, q in zip(L, (1.15 + .08 * sin(t * 12), .05, .15, .1))]
-    R = [-.55 * sin(ph) * mv + .10, .14, .30, 0]; R = [lerp(p, q, hi) for p, q in zip(R, (0, 2.45, 0, -.25 + wv))]
-    L, R = A(L, 0), A(R, 0); R = [lerp(p, q, end) for p, q in zip(R, (0, 2.3, 0, -.25 - wv))]; L = [lerp(p, q, end) for p, q in zip(L, (.1, .16, .2, .1))]
-    if shock: L = [lerp(p, q, shock) for p, q in zip(L, (.5, .9, .8, 0))]; R = [lerp(p, q, shock) for p, q in zip(R, (.5, .9, .8, 0))]
-    milo.pose(x + .10 * shock - .05 * near, -.02, jz, yaw, bob=.035 * abs(sin(ph)) * mv + .008 * sin(t * 2.6 + 1), lean=.07 * mv + kn - .12 * shock, side=.05 * sin(ph) * mv, squash=js,
-              head=(.16 * point + .20 * near - .05 * mv - .08 * hap, .06 * sin(ph) * mv + .10 * point * sin(t * 6) - .10 * end, -.05 + .55 * hi), legs=(leg(ph), leg(ph + pi)), L=L, R=R,
-              blink=blink(t, 1.6) * (1 - hap), talk=talk, brow=.03 * point + .05 * shock + .03 * hap, joy=max(hap, .8 * shock, .55 * hi), glee=GL)
+    leg = lambda q: (.62 * sin(q) * mv, .07 * max(0, cos(q)) * mv); hi = sm(2.1, 2.3, t) * (1 - sm(3.1, 3.35, t)); talk = T.mouth("milo", t); point = sm(3.5, 3.7, t) * (1 - sm(4.65, 4.9, t))
+    yaw = lerp(lerp(-1.25, -.66, sm(2.8, 3.3, t)), -.34, max(face, hap)); yaw = lerp(yaw, -.12, end)
+    L = mixl([.55 * sin(ph) * mv + .10, .14, .30, .0], (1.15 + .08 * sin(t * 12), .05, .15, .1), point); R = mixl([-.55 * sin(ph) * mv + .10, .14, .30, 0], (0, 2.45, 0, -.25 + wv), hi)
+    L, R = mixl(L, (.5, .9, .8, 0), shock), mixl(R, (.5, .9, .8, 0), shock); L, R = mixl(L, (1.1, -.05, 1.75, .35), awe), mixl(R, (1.1, -.05, 1.75, .35), awe); L, R = A(L), A(R); R = mixl(R, (0, 2.3, 0, -.25 - wv), end); L = mixl(L, (.1, .16, .2, .1), end)
+    milo.pose(x + .10 * shock - .05 * near, -.02, jz, yaw, bob=.035 * abs(sin(ph)) * mv + .008 * sin(t * 2.6 + 1), lean=.07 * mv + .30 * near + .05 * point - .12 * shock, side=.05 * sin(ph) * mv, squash=js,
+              head=(.10 * point + .20 * near - .05 * mv - .06 * shock - .08 * hap, .06 * sin(ph) * mv + .16 * point - .14 * end * sm(10.8, 11.0, t) + wob, -.05 * (1 - end) + .45 * hi + .22 * point), legs=(leg(ph), leg(ph + pi)), L=L, R=R, e=acting("milo", t), t=t, take=take)
     # pot, sprout, flower
-    q = sm(6.15, T.POP, t) * (1 - sm(T.POP, T.POP + .25, t)); potE.rotation_euler = (0, .10 * q * sin(t * 55), .05 * q * sin(t * 41)); k = 1 + .10 * q; potE.scale = (k, k, 1 - .10 * q + .12 * math.exp(-max(0, t - T.POP) * 9) * (t > T.POP))
+    q = sm(6.2, T.POP, t) * (1 - sm(T.POP, T.POP + .25, t)); potE.rotation_euler = (0, .10 * q * sin(t * 55), .05 * q * sin(t * 41)); k = 1 + .10 * q; potE.scale = (k, k, 1 - .10 * q + .12 * math.exp(-max(0, t - T.POP) * 9) * (t > T.POP))
     g = pop((t - T.POP) * 1.25); gone = t > T.POP; sprout.scale = (0.001,) * 3 if gone else (1 + .2 * q,) * 3; sprout.rotation_euler = (0, .25 + .12 * sin(t * 2) , 0)
     for o in flower.children_recursive: o.hide_render = not gone
     flower.scale = (max(.01, g ** .8 if g > 0 else 0),) * 2 + (max(.01, g),); flower.rotation_euler = (0, .06 * sin(t * 5) * gone, 0); bloom.rotation_euler = (.10, .12 * sin(t * 4.4), 0); f = max(.01, pop((t - T.POP - .08) * 1.2)); bloom.scale = (f,) * 3
@@ -289,7 +308,7 @@ def frame(t):
     else: can.location = (-1.55, -.55, .32); can.rotation_euler = (0, 0, .7)
     bpy.context.view_layer.update(); tip = can.matrix_world @ TIP
     for i, o in enumerate(drops):
-        life = .30; a = (t + i * life / 42) % life; born = t - a; o.hide_render = not (.42 < born < 1.68) or t > 2.1; r = random.Random(i)
+        life = .30; a = (t + i * life / 42) % life; born = t - a; o.hide_render = not (.25 < born < 1.78) or t > 2.2; r = random.Random(i)
         d = Vector((PX, PY, 0)) - Vector((tip.x, tip.y, 0)); o.location = (tip.x + d.x * a / life * .9 + r.uniform(-.03, .03) * (.3 + a * 3), tip.y + d.y * a / life * .9 + r.uniform(-.03, .03) * (.3 + a * 3), tip.z + .1 * a - 4.9 * a * a)
         if o.location.z < .43: o.hide_render = True
     # petal confetti
@@ -297,7 +316,7 @@ def frame(t):
     for o, (vx, vy, vz, sp) in zip(conf, cr):
         o.hide_render = a < 0
         if a >= 0: dr = 1 - math.exp(-2.2 * a); z = .8 + 1.9 * vz * dr * 1.15 - .52 * max(0, a - .35) ** 1.15; o.location = (PX + 1.75 * vx * dr + .12 * sin(sp * t), PY + (.5 + .7 * abs(vy)) * dr, max(.05, z)); s_ = 1 if z > .05 else .0; o.rotation_euler = (sp * a * 1.2, sp * a * .8, sp * a)
-    p, tg, lens = shot(t); im = math.exp(-max(0, t - T.POP) * 7) * (t > T.POP) * .03; tg = tg + Vector((im * sin(t * 90), 0, im * cos(t * 77))); cam.location = p; cam.rotation_euler = (tg - p).to_track_quat("-Z", "Y").to_euler(); cd.lens = lens; cd.dof.focus_distance = (Vector((0, -.2, .9)) - p).length
+    p, tg, lens = shot(t); im = math.exp(-max(0, t - T.POP) * 7) * (t > T.POP) * .03; tg = tg + Vector((im * sin(t * 90), 0, im * cos(t * 77))); cam.location = p; cam.rotation_euler = (tg - p).to_track_quat("-Z", "Y").to_euler(); cd.lens = lens; cd.dof.focus_distance = (Vector((tg.x, -.36, 1.1)) - p).length; cd.dof.aperture_fstop = 1.1 if (tg - p).length > 4.5 else 2.4
 
 r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = round(SC * 100); r.use_persistent_data = True; r.threads_mode = "FIXED"; r.threads = int(os.environ.get("THREADS", "4"))
 c = sc.cycles; c.samples = SPP; c.use_adaptive_sampling = False; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 8; c.caustics_reflective = c.caustics_refractive = False
@@ -310,4 +329,5 @@ if __name__ == "__main__":
         for i in range(st, int(T.DUR * T.FPS), step):
             fn = f"{out}/{i:05d}.png"
             if os.path.exists(fn): continue
+            if i < int(os.environ.get("FROM", 0)): continue
             frame(i / T.FPS); r.filepath = fn + ".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(fn + ".tmp.png", fn); print("F", i, flush=True)
