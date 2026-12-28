@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Push-up year neon thumbnails</title><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+// Neon thumbnails for the long push-up film: ?k=pushup (1, then 365?) or ?k=change (day 1 against day 365).
+import { makeGuy } from "../series/guy.js";
+const ctx = document.getElementById("c").getContext("2d"), k = new URLSearchParams(location.search).get("k"); await document.fonts.ready;
+const RED = "#FF2E63", CY = "#19F0FF", YE = "#FFE14A";
+// a glowing sign: wide soft glow, coloured tube, white-hot middle
+const neon = (s, x, y, z, col, sx = 0.88) => { ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1.08); ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.strokeStyle = "#07040F"; ctx.lineWidth = z * 0.24; ctx.strokeText(s, 0, 0); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.lineWidth = z * 0.1; for (const b of [70, 40, 18]) { ctx.shadowBlur = b; ctx.strokeText(s, 0, 0); } ctx.shadowBlur = 10; ctx.fillStyle = "#fff"; ctx.fillText(s, 0, 0); ctx.restore(); };
+const tube = (a, b, col, w = 8) => { ctx.save(); ctx.lineCap = "round"; ctx.shadowColor = col; for (const [c, l, g] of [[col, w * 1.8, 50], [col, w * 1.5, 24], ["#fff", w * 0.6, 6]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.shadowBlur = g; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); } ctx.restore(); };
+const room = (y0, h, col, gx) => { ctx.fillStyle = "#0B0618"; ctx.fillRect(0, y0, 1280, h); const g = ctx.createRadialGradient(gx, y0 + h * 0.5, 20, gx, y0 + h * 0.5, 760); g.addColorStop(0, col + "70"); g.addColorStop(0.55, col + "22"); g.addColorStop(1, col + "00"); ctx.fillStyle = g; ctx.fillRect(0, y0, 1280, h); };
+// the guy is drawn on his own layer, then given a glowing coloured edge
+const guy = (x, y, s, body, o, col) => { const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const q = c.getContext("2d"), G = makeGuy(q); q.translate(x, y); q.scale(s, s); G.setBody(body); G.man(o.u || 0, 1, { pl: 1, ...o }); ctx.save(); ctx.filter = `drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px ${col}) drop-shadow(0 0 22px ${col})`; ctx.drawImage(c, 0, 0); ctx.restore(); };
+const clip = (y, h, f) => { ctx.save(); ctx.beginPath(); ctx.rect(0, y, 1280, h); ctx.clip(); f(); ctx.restore(); };
+const layer = (f, col) => { const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const q = c.getContext("2d"); f(makeGuy(q), q); ctx.save(); ctx.filter = `drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px ${col}) drop-shadow(0 0 24px ${col})`; ctx.drawImage(c, 0, 0); ctx.restore(); };
+const shine = (y, h) => { ctx.save(); ctx.beginPath(); ctx.rect(0, y, 1280, h); ctx.clip(); ctx.globalAlpha = 0.22; ctx.filter = "blur(5px)"; const c = document.createElement("canvas"); c.width = 1280; c.height = 720; c.getContext("2d").drawImage(ctx.canvas, 0, 0); ctx.translate(0, 2 * y); ctx.scale(1, -1); ctx.drawImage(c, 0, 0); ctx.restore(); }; // the wet-floor reflection
+const OR = "#FF8A1F";
+if (k === "pushup") {
+  room(0, 720, "#FF3D9A", 640); neon("1", 235, 140, 200, RED); neon("365?", 890, 140, 200, YE);
+  tube([375, 145], [545, 145], CY, 11); tube([505, 100], [547, 145], CY, 11); tube([505, 190], [547, 145], CY, 11);
+  layer((G, q) => { q.translate(130, 649); q.scale(1.06, 1.06); G.setBody(0.95); G.man(0.55, 1, { num: 365, pain: 1, sweat: 1, shake: 1.2, angry: 1, m: { chest: 1, tri: 1 } }); }, OR);
+  tube([40, 664], [1240, 664], OR, 9); shine(676, 44);
+} else {
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 640, 720); ctx.clip(); room(0, 720, RED, 320); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(640, 0, 640, 720); ctx.clip(); room(0, 720, CY, 960); ctx.restore();
+  layer((G, q) => { q.translate(320, 655); q.scale(0.72, 0.72); G.front(0, 1, "worry", "slump"); }, RED);
+  layer((G, q) => { q.translate(962, 660); q.scale(0.74, 0.74); G.front(1, 365, "win", "flex"); }, CY);
+  neon("DAY 1", 320, 112, 138, RED); neon("DAY 365", 962, 112, 138, CY, 0.82); tube([640, -20], [640, 740], YE, 8);
+}
+window.READY = true;
+</script></body></html>

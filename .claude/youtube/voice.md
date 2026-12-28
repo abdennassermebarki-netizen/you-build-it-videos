@@ -39,3 +39,6 @@ Plain lessons do worst. Put "YOU" on screen. Never copy their characters, rooms 
 
 ## Sound (28 December 2026)
 Real recordings, not computer-made ones, placed on what the picture shows: a thud when the body lands, ticks on a countdown, breath when he breathes. No sound for things that only appear. Use projects/series/place.py with a sounds.json per video, check with earshot, and note every source in projects/series/fx/real/SOURCES.md.
+
+## Thumbnails (28 December 2026)
+Long videos use the neon style: dark background, glowing numbers, the guy with a glowing edge, and a question the video answers (0:12 → ?:??). Start from projects/plank-month/thumb-neon.html. The user uploads thumbnails by hand in YouTube Studio.
