@@ -36,7 +36,7 @@ if __name__ == "__main__":
         s = dict(ZERO)
         for t0, d, ch in T.BODY[who]:
             if t < t0: break
-            u = sm(t0, t0 + d, t); u += .12 * sin(pi * clamp((t - t0) / d - .75, 0, 1)) if d < .4 else 0      # small overshoot on quick moves
+            u = sm(t0, t0 + d, t) if t0 > 0 else 1.; u += .12 * sin(pi * clamp((t - t0) / d - .75, 0, 1)) if d < .4 and t0 > 0 else 0      # small overshoot on quick moves
             for k, v in ch.items(): s[k] = tuple(lerp(a, b, u) for a, b in zip(s[k], v)) if isinstance(v, tuple) else lerp(s[k], v, u)
         return s
     def act(who, B, t):
