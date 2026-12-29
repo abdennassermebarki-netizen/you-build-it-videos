@@ -52,7 +52,7 @@ CAP = []
 for l in D["lines"]:
     buf = []
     for w, t in l["words"]:
-        if buf and (len(buf) == 3 or len(" ".join(x[0] for x in buf)+w) > 13): CAP.append(buf); buf = []
+        if buf and (len(buf) == 3 or len(" ".join(x[0] for x in buf)+w) > 16): CAP.append(buf); buf = []
         buf.append((w, t))
         if w[-1] in ".,?": CAP.append(buf); buf = []
     if buf: CAP.append(buf)
@@ -102,9 +102,7 @@ if __name__ == "__main__":
         k = int(os.environ["PART"]); p = subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-threads","2","-preset","fast","-crf","17","-pix_fmt","yuv420p",f"out/p{k}.mp4"], stdin=subprocess.PIPE)
         for i in range(n*k//K, n*(k+1)//K): p.stdin.write(frame(i/FPS).tobytes())
         p.stdin.close(); sys.exit(p.wait())
-    ev = [(S["no"],"whoosh",.28),(cue("no","away"),"pop",.4),(cue("no","plate"),"pop",.4),(S["face"],"whoosh",.3),(but,"whoosh",.3),(lov,"chime",.22),(S["dad"],"whoosh",.3),(cue("give","look"),"marker",.35),(tb-.1,"riser",.16),(S["payoff"],"whoosh",.35),(fed,"chime",.42),(fed+.22,"pop",.3),(fed+.4,"pop",.25),(S["end"],"whoosh",.25),(may,"whoosh",.25)]
-    json.dump([dict(t=round(max(0, a)+.25, 3), sfx=s, gain=g) for a, s, g in ev], open("out/events.json", "w"))
-    subprocess.run([sys.executable, "../../core/audio/mix_master.py", "--duration", str(DUR+.3), "--bgm", "bento_warm", "--bgm-gain", "0.24", "--events-json", "out/events.json", "--voice", "voice_studio.wav", "--out", "out/mix.wav"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([os.environ.get("AUDIO_PY", sys.executable), "sound.py"], check=True)
     ps = [subprocess.Popen([sys.executable, __file__, sys.argv[1]], env={**os.environ, "PART": str(k)}) for k in range(K)]
     assert not any(p.wait() for p in ps); open("out/l.txt", "w").write("".join(f"file 'p{k}.mp4'\n" for k in range(K)))
-    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","out/l.txt","-ss","0.25","-i","out/mix.wav","-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-t",str(n/FPS),"-movflags","+faststart",sys.argv[1]], check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","out/l.txt","-i","out/mix.wav","-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-t",str(n/FPS),"-movflags","+faststart",sys.argv[1]], check=True)

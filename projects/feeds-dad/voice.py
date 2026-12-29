@@ -6,10 +6,16 @@ from faster_whisper import WhisperModel
 M, V = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "af_heart")
 k, wm = Kokoro(f"{M}/kokoro.onnx", f"{M}/voices.bin"), WhisperModel("base.en", device="cpu", compute_type="int8")
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+# espeak spells diphthongs as two letters; Kokoro was trained on single codes (boy = bˈY, face = fˈAs)
+MAP = [("aɪ","I"),("aʊ","W"),("dʒ","ʤ"),("eɪ","A"),("tʃ","ʧ"),("ɔɪ","Y"),("oʊ","O"),("əl","ᵊl"),("ɜːɹ","ɜɹ"),("ɜː","ɜɹ"),("ɚ","əɹ"),("ɐ","ə"),("ɾ","T"),("r","ɹ"),("ː","")]
+def say(text):
+    p = k.tokenizer.phonemize(text, "en-us")
+    for a, b in MAP: p = p.replace(a, b)
+    print(p); return p
 SR = 24000; AFTER = {"face": .75, "give": 1.7, "payoff": .7, "end": 1.0}   # let the action play without talking over it
 pos, out, T = .12, [np.zeros(int(.12*SR))], []
 for s in json.load(open("story.json")):
-    a, _ = k.create(s["text"], voice=V, speed=.98, lang="en-us")
+    a, _ = k.create(say(s["text"]), voice=V, speed=.96, is_phonemes=True)
     l = np.where(np.abs(a) > .012)[0]; a = a[max(0, l[0]-500): l[-1]+1500]
     n = int(len(a)*16000/SR); a16 = np.interp(np.arange(n)*SR/16000, np.arange(len(a)), a).astype(np.float32)
     heard = [w for g in wm.transcribe(a16, word_timestamps=True)[0] for w in g.words]; toks = s["text"].split(); W = [None]*len(toks)
