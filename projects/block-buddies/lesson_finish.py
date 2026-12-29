@@ -38,7 +38,7 @@ def overlay(im, t):
     for q, (i, who, s, _, _, c, _) in enumerate(T.LINES):
         cs, sg = [x.strip() for x in c.split("/")], T.M[i]["segs"]; last = T.LINES[q + 1][2] if q + 1 < len(T.LINES) else 1e9
         for j, (x, (u, w)) in enumerate(zip(cs, sg)):
-            e = s + sg[j + 1][0] if j + 1 < len(sg) else min(s + w + .40, last)
+            e = s + sg[j + 1][0] - .03 if j + 1 < len(sg) else min(s + w + .40, last)
             if x and s + u - .03 <= t < e and not turn: words(d, W / 2, 1420, x, 128 if "|" in x else 150, .78 + .22 * ease((t - s - u + .03) / .16))
     for t0, t1, (px, py) in getattr(T, "MARKS", []):
         for j, (ox, oy, z) in enumerate(((-.16, .035, 130), (.02, 0, 190), (.19, .04, 120))):
@@ -50,8 +50,8 @@ def overlay(im, t):
             words(d, W / 2, 510, T.SAY, 190, .6 + .4 * ease((t - a + .1) / .2)); x, y, r = W / 2, 1480, 118; u = max(0, min(1, (t - a) / (b - a))); d.ellipse((x - r - 16, y - r - 16, x + r + 16, y + r + 16), fill=DARK); d.ellipse((x - r, y - r, x + r, y + r), fill=PINK)
             d.arc((x - r - 8, y - r - 8, x + r + 8, y + r + 8), -90, -90 + 360 * (1 - u), fill=YEL, width=18); mic(d, x, y, 120 + 7 * math.sin(t * 9))
     P = T.PETAL + .1
-    if P <= t < P + 2.05:
-        k = ease((t - P) / .22) * (1 if t < P + 1.85 else max(.01, (P + 2.05 - t) / .2)); r = 88 * k; x, y = W - 175, 420
+    if P <= t < P + 1.7:
+        k = ease((t - P) / .22) * (1 if t < P + 1.5 else max(.01, (P + 1.7 - t) / .2)); r = 88 * k; x, y = W - 175, 420
         if k > .2: d.ellipse((x - r * 1.35, y - r * 1.35, x + r * 1.35, y + r * 1.35), fill=DARK); petals(d, x, y, r, T.N); d.text((x, y), f"{T.N}/30", font=font(56 * k), anchor="mm", fill=CREAM)
     if t >= T.CARD:
         words(d, W / 2, 250, f"*LESSON {T.N + 1}*", 175, .6 + .4 * ease((t - T.CARD) / .22))
