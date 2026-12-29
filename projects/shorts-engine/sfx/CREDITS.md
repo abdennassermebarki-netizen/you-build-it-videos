@@ -3,3 +3,4 @@ All recordings are CC0 (public domain) from Freesound, via the FSD50K dataset; t
 345805 office phone ring · 406233 handset · 337735 needle drop · 71853 record scratch · 139972, 184416, 333405 cheering
 heartbeat.wav is synthesised (own work), no recording.
 171324 laptop ringtone · 406648 blowing out candle · 137022 light rain · 386206, 386208 ratchet · 388407, 60606 baby laughing · 235667 rubber squeak · 249930 puddle · 333404 cheer
+151773 forest birds in Palenque · 400926 eating an apple · 347557 rustling leaves · 405114 sneaker footsteps · 404846 camera shutter · 138113 small applause · 146968 cat growl · 146960 cat hiss · 159645 wooden chair creak
