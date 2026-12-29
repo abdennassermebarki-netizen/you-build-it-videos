@@ -20,12 +20,13 @@ import { mergeGeometries } from "/node_modules/three/examples/jsm/utils/BufferGe
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, lerp, smoothstep as ss, createRng, noise2D, TAU } from "/core/runtime/motion.js";
 
-const COUNT = 33, T0 = 0.95, STEP = 1.2, HOP = 0.74, T_LAST = T0 + (COUNT - 1) * STEP, DUR = 45.4;
+const COUNT = 33, T0 = 0.95, STEP = 1.2, HOP = 0.74, T_LAST = T0 + (COUNT - 1) * STEP, DUR = 47;
 const FIRST = [0, 8, 15, 21, 27, 99];                        // first stone of each world
 const worldOf = i => { let w = 0; while (i >= FIRST[w + 1]) w++; return w; };
 const TXT = {
   hook: "SAY IT WITH ME  ·  33 TIMES", ar: "سُبْحَانَ اللّٰهِ", tr: "SubhanAllah", en: "Glory be to Allah",
   verseAr: "وَإِن مِّن شَيْءٍ إِلَّا يُسَبِّحُ بِحَمْدِهِ", v1: "“There is nothing that does not", v2: "glorify Him with praise.”", ref: "QUR’AN 17:44",
+  brandAr: "خطوة", brand: "Khutwa Dhikr", tag: "One step. One dhikr.",
 };
 const landing = i => T0 + (i - 1) * STEP;
 const events = Array.from({ length: COUNT }, (_, k) => ({ t: +landing(k + 1).toFixed(3), sfx: "land", n: k + 1 }));
@@ -349,6 +350,7 @@ function hud(st, t, J) {
     c.restore(); c.save(); c.translate(X, cy); c.scale(1 + .18 * pulse, 1 + .18 * pulse); st.drawText(String(J.n), 0, 34 * k, { size: 102 * k, weight: 700, family: NUM, color: "#fffaf0", alpha: ro, align: "center", shadowBlur: 16 }); c.restore();
   }
   const inn = ss(T_LAST + 1.5, T_LAST + 2.2, t); if (inn > .01) { const y = P ? 300 : 340, d = (1 - inn) * 24; st.drawText(TXT.verseAr, X, y + d, { size: 88 * k, weight: 700, family: AR, color: "#ffeeb8", alpha: inn, maxWidth: P ? 900 : 760, ...sh }); st.drawText(TXT.v1, X, y + 128 * k + d, { size: 58 * k, weight: 700, family: LA, color: "#fff", alpha: inn, ...sh }); st.drawText(TXT.v2, X, y + 196 * k + d, { size: 58 * k, weight: 700, family: LA, color: "#fff", alpha: inn, ...sh }); st.drawText(TXT.ref, X, y + 266 * k + d, { size: 30 * k, weight: 700, family: NUM, color: "#ffe09a", letterSpacing: 5, alpha: inn, ...sh }); }
+  const bi = ss(T_LAST + 2.7, T_LAST + 3.4, t); if (bi > .01) { const y = P ? 1400 : 760, d = (1 - bi) * 24, g2 = c.createRadialGradient(X, y + 30, 20, X, y + 30, 430 * k); g2.addColorStop(0, `rgba(10,6,44,${.72 * bi})`); g2.addColorStop(1, "rgba(10,6,44,0)"); c.fillStyle = g2; c.fillRect(X - 440, y - 410, 880, 880); st.drawText(TXT.brandAr, X, y - 62 * k + d, { size: 92 * k, weight: 700, family: AR, color: "#ffd98a", alpha: bi, ...sh }); st.drawText(TXT.brand, X, y + 36 * k + d, { size: 74 * k, weight: 700, family: LA, color: "#fff", alpha: bi, ...sh }); st.drawText(TXT.tag, X, y + 98 * k + d, { size: 42 * k, weight: 500, style: "italic", family: LA, color: "#fff0d2", alpha: bi, ...sh }); }
   // veil between worlds: foam, spray, mist, starlight
   if (J.swap || (J.since < .5 && J.n && worldOf(J.n) !== worldOf(J.n - 1))) { const d = J.swap && J.h > 0 ? J.h - .5 : .5 + J.since / HOP, a = Math.exp(-Math.pow(d * (d < 0 ? 5.5 : 4.2), 2)); if (a > .02) { const q = c.createRadialGradient(st.W / 2, st.H * .55, 60, st.W / 2, st.H * .55, st.H * .75), w = J.swap ? worldOf(J.n + 1) : J.w, col = ["255,255,255", "236,255,255", "255,246,250", "255,240,222", "214,222,255"][w]; q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},${a * .82})`); c.fillStyle = q; c.fillRect(0, 0, st.W, st.H); } }
 }

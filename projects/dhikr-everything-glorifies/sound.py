@@ -3,7 +3,7 @@
 sea and gulls -> waterfalls and songbirds -> high wind -> still night. Usage: sound.py out.wav"""
 import sys, wave
 import numpy as np
-SR, COUNT, T0, STEP, HOP, DUR = 48000, 33, 0.95, 1.2, 0.74, 45.4   # keep in sync with index.html
+SR, COUNT, T0, STEP, HOP, DUR = 48000, 33, 0.95, 1.2, 0.74, 47.0   # keep in sync with index.html
 FIRST = [0, 8, 15, 21, 27]                                         # first count of each world
 N = int(DUR * SR); t = np.arange(N) / SR; rng = np.random.default_rng(1744); mix = np.zeros((N, 2))
 def ss(a, b, x): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
