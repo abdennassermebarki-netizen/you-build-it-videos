@@ -22,13 +22,13 @@ def contour(line, octave, glide, seed):
         a, e = beat(b) + r.uniform(-.02, .05), beat(b + l); k = ss(a - glide, a + glide, tl); st = st * (1 - k) + s * k
         am = np.maximum(am, ss(a - .10, a + .22, tl) * (1 - ss(e - .16, e + .20, tl)) * (1 - .22 * ss(a + .3, e, tl))); b += l; prev = s
     return st + octave * 12, am
-FORM = {"mm": ((280, 70, 1.0), (900, 160, .10), (2200, 260, .03)), "oo": ((340, 80, 1.0), (820, 130, .34), (2300, 260, .05)), "aa": ((680, 110, 1.0), (1150, 140, .62), (2650, 240, .14))}
+FORM = {"mm": ((280, 70, 1.0), (900, 160, .10), (2200, 260, .05), (3300, 400, .03)), "oo": ((340, 80, 1.0), (820, 130, .34), (2300, 260, .09), (3400, 420, .07), (5200, 700, .03)), "aa": ((680, 110, 1.0), (1150, 140, .62), (2650, 240, .22), (3600, 420, .16), (5600, 800, .07))}
 def env(f, v): return sum(g / (1 + ((f - c) / w) ** 2) for c, w, g in FORM[v]) + .012
 def choir(line, octave, voices, vowel, seed, spread, glide=.10):
     out = np.zeros((M, 2)); r = np.random.default_rng(seed)
     for v in range(voices):
         st, am = contour(line, octave, glide, seed * 31 + v); vib = np.sin(2 * np.pi * (r.uniform(4.6, 5.5) * tl + r.random())) * r.uniform(.10, .18)
-        drift = .05 * np.sin(2 * np.pi * r.uniform(.12, .3) * tl + r.uniform(0, 6)) + r.uniform(-.07, .07); f0 = hz(st + vib * ss(0, .5, am) + drift); ph = 2 * np.pi * np.cumsum(f0) / LO; x = np.zeros(M); top = int(4200 / f0.max())
+        drift = .05 * np.sin(2 * np.pi * r.uniform(.12, .3) * tl + r.uniform(0, 6)) + r.uniform(-.07, .07); f0 = hz(st + vib * ss(0, .5, am) + drift); ph = 2 * np.pi * np.cumsum(f0) / LO; x = np.zeros(M); top = int(7000 / f0.max())
         mixv = [(k, w) for k, w in vowel(tl)]
         for h in range(1, top + 1):
             fh = f0 * h; a = sum(w * env(fh, k) for k, w in mixv) * h ** -.75; x += a * np.sin(h * ph + r.uniform(0, 6))
@@ -52,14 +52,26 @@ def tak(f=310):
     u = np.arange(int(.20 * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * r * u + r) * np.exp(-u * d) for r, a, d in ((1, 1, 34), (1.59, .7, 42), (2.14, .5, 52), (2.92, .35, 66), (4.06, .22, 85), (5.6, .12, 110))) * ss(0, .0015, u)
 def bead(det):
     u = np.arange(int(.14 * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * det * u) * np.exp(-u * q) for f, a, q in ((1180, 1, 80), (2240, .5, 115), (3650, .22, 175))) * ss(0, .0008, u)
+def whoosh(k=1.0):                                                                                       # one short pass of air per jump, silent in between
+    m = int(.60 * SR); u = np.arange(m) / m; x = np.random.default_rng(int(k * 10)).standard_normal(m); F = np.fft.rfft(x); f = np.fft.rfftfreq(m, 1 / SR); out = np.zeros(m)
+    for c, a, b in ((500, 0, .5), (1100, .2, .75), (2300, .4, .95), (4200, .55, 1.0)): y = np.fft.irfft(F * np.exp(-(np.log((f + 1) / c) / .45) ** 2), m); out += y / np.sqrt(np.mean(y ** 2)) * np.sin(np.pi * np.clip((u - a) / (b - a), 0, 1)) ** 2 * (900 / (c + 400))
+    return out * ss(0, .3, u) * (1 - ss(.86, 1, u)) * k
+def spark(f0):                                                                                           # glassy droplet of light
+    u = np.arange(int(.35 * SR)) / SR; return (np.sin(2 * np.pi * f0 * u) + .4 * np.sin(2 * np.pi * f0 * 2.01 * u) * np.exp(-u * 12)) * np.exp(-u * 15) * ss(0, .002, u)
 def drop(f0, d=9):
     u = np.arange(int(.7 * SR)) / SR; return np.sin(2 * np.pi * f0 * u) * np.exp(-u * d) * ss(0, .004, u)
-MEL = []; [MEL.extend([s] * int(l)) for s, l in LINE]
+air = np.zeros((N, 2)); MEL = []; [MEL.extend([s] * int(l)) for s, l in LINE]
 for n in range(1, COUNT + 1):
     at = beat(n); big = n in (1, 9, 17, 25, 33)
     put(doum(76 if big else 84), at, .62 if big else .48); det = rng.uniform(.98, 1.02); put(bead(det), at, .34, .15); put(bead(det * 1.03), at + .036, .15, .2)
-    if n < COUNT and n > 1: put(tak(), at + STEP / 2, .10 if n % 2 else .15, -.3)
-    if n >= 9 and n % 4 == 0: put(tak(340), at + STEP * .75, .09, .3)
+    w = 0 if n < 9 else 1 if n < 17 else 2 if n < 25 else 3                                                # the rhythm fills out world by world
+    if 1 < n < COUNT:
+        gap = n in (8, 16, 24, 32)                                                                       # a held breath before each new world
+        for frac, g, lvl in ((.5, .16, 0), (.25, .07, 1), (.75, .10, 1), (.375, .05, 3), (.625, .06, 2), (.875, .06, 3)):
+            if w >= lvl and not (gap and frac > .4): put(tak(330 if frac == .5 else 390), at + STEP * frac + rng.uniform(-.006, .006), g, -.3 if frac < .6 else .35)
+        if w >= 2 and not gap: put(doum(98), at + STEP * .75, .20)
+    if n in (8, 16, 24): i = int((at + STEP - .66) * SR); x = whoosh(1.0) * .05; air[i:i + len(x)] += x[:, None]           # only when a new world opens
+    for q in range(7 if big else 4): put(spark(hz(MEL[n - 1] + rng.choice([48, 55, 60, 67]))), at + .05 + q * .055, .055 * (1 - q * .09), rng.uniform(-.8, .8))
     for j, s in enumerate((24, 31) if not big else (24, 31, 36)): put(drop(hz(MEL[n - 1] + s) if s != 31 else hz(MEL[n - 1] + 24) * 1.5), at + .03 + j * .07, .040 if not big else .058, (-.5, .5, 0)[j])   # the blessing appears
 for i in range(16): put(drop(hz(rng.choice([39, 43, 46, 48, 51])), 16), beat(17) + .1 + i * .083 + rng.uniform(0, .03), .020, rng.uniform(-.8, .8))   # raindrops, tonal
 for at0, base in ((beat(21) + .05, 3100), (beat(21) + .75, 3500), (beat(23) + .5, 2900)):                                                             # one bird, clearly
@@ -72,9 +84,20 @@ def clip(name):
 one, two, last = clip("alhamdulillah-1"), clip("alhamdulillah-2"), clip("blessings-cannot-be-counted")
 for n in range(1, COUNT + 1):
     x = last if n == COUNT else one if n % 2 else two; i = int((beat(n) - .03) * SR); x = x * (1 if n in (1, 9, 17, 25, 33) else rng.uniform(.88, .97)); say[i:i + len(x)] += x
-talk = np.sqrt(np.convolve(say ** 2, np.ones(4800) / 4800, "same")); mix *= (.46 * (1 - .5 * np.clip(talk, 0, 1)))[:, None]; dry *= (.56 - .20 * ss(beat(24), beat(26), t))[:, None]; mix *= (1 - .35 * ss(beat(24), beat(26), t) * (1 - ss(beat(COUNT) + 2.5, beat(COUNT) + 4, t)))[:, None]; say *= .19 * (1 + .15 * ss(beat(16), beat(18), t))
+crowd = np.zeros((N, 2)); cr = np.random.default_rng(99)
+for n in range(5, COUNT):
+    people = 2 if n < 9 else 3 if n < 17 else 5 if n < 25 else 7
+    for v in range(people):
+        x = one if n % 2 else two; rate = [.95, 1.05, .98, 1.03, .93, 1.07, 1.01][v] * cr.uniform(.995, 1.005); x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
+        i = int((beat(n) + -.03 + cr.uniform(.004, .032)) * SR); q = cr.uniform(-.9, .9); g = .42 / np.sqrt(people) * (.55 + .15 * (n >= 9) + .15 * (n >= 17) + .15 * (n >= 25))
+        crowd[i:i + len(x), 0] += x[: N - i] * g * np.sqrt((1 - q) / 2); crowd[i:i + len(x), 1] += x[: N - i] * g * np.sqrt((1 + q) / 2)
+crowd *= .19
+talk = np.sqrt(np.convolve(say ** 2, np.ones(4800) / 4800, "same")); mix *= (.46 * (1 - .5 * np.clip(talk, 0, 1)))[:, None]; dry *= (.56 - .20 * ss(beat(24), beat(26), t))[:, None]; mix *= (1 - .35 * ss(beat(24), beat(26), t) * (1 - ss(beat(COUNT) + 2.5, beat(COUNT) + 4, t)))[:, None]; say *= .20 * (1 + .30 * ss(beat(16), beat(18), t))
 L = int(2.6 * SR); u = np.arange(L) / SR; wet = np.zeros((N, 2))                                              # a mosque-like hall
 for c in (0, 1):
-    ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 2600) ** 2) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .55 + say * .55, ir)[:N]
-out = mix + dry + wet * .36 + say[:, None]; out *= (1 - ss(DUR - 1.3, DUR, t))[:, None] * ss(0, .05, t)[:, None]; out = np.tanh(out / np.abs(out).max() * .9); out *= .86 / np.abs(out).max()
+    ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 1500) ** 4) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .55 + say * .55 + crowd[:, c] * .7, ir)[:N]
+out = mix + dry + wet * .36 + say[:, None] + crowd + air; 
+f = np.fft.rfftfreq(N, 1 / SR); tilt = np.interp(np.log(f + 1), np.log(np.array([1, 45, 80, 160, 260, 450, 900, 1800, 3500, 7000, 11000, 16000, 24000]) + 1), [-30, -12, 0, -1, -4, -2, 2, 5, 6.5, 5, 1, -6, -18])
+out = np.fft.irfft(np.fft.rfft(out, axis=0) * (10 ** (tilt / 20))[:, None], N, axis=0)                     # brighter master, so it sparkles on phone speakers
+out *= (1 - ss(DUR - 1.3, DUR, t))[:, None] * ss(0, .05, t)[:, None]; out = np.tanh(out / np.abs(out).max() * .9); out *= .86 / np.abs(out).max()
 with wave.open(sys.argv[1], "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((out * 32767).astype("<i2").tobytes())
