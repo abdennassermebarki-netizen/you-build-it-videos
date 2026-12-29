@@ -12,7 +12,7 @@ def say(text):
     p = k.tokenizer.phonemize(text, "en-us")
     for a, b in MAP: p = p.replace(a, b)
     print(p); return p
-SR = 24000; AFTER = {"face": .75, "give": 1.7, "payoff": .7, "end": 1.0}   # let the action play without talking over it
+SR = 24000; AFTER = {"face": .4, "give": 1.8, "payoff": .55, "end": .04}   # let the action play without talking over it
 pos, out, T = .12, [np.zeros(int(.12*SR))], []
 for s in json.load(open("story.json")):
     a, _ = k.create(say(s["text"]), voice=V, speed=.96, is_phonemes=True)

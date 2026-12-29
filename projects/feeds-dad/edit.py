@@ -6,26 +6,35 @@ W, H, FPS, U = 1080, 1920, 30, 12          # U: camera units are 1/320 of the 4K
 D = json.load(open("timing.json")); L = {x["id"]: x for x in D["lines"]}; DUR = D["duration"]
 def cue(i, w, n=0): return [t for x, t in L[i]["words"] if x.lower().strip(".,?'") == w][n]
 S = {k: L[k]["start"]-.07 for k in L}
-A, B, C = "5125497", "5135468", "5135472"
-N = {c: len(os.listdir(f"frames/{c}")) for c in (A, B, C)}
-no2, lov, tb, may, but = cue("no","then"), cue("alone","suddenly"), cue("give","bite")+.35, cue("end","maybe",1)-.07, S["alone"]
+A, B, C, E, F, G, K_, M = "5125497", "5135468", "5135472", "5135473", "5135469", "5135465", "5135470", "5135466"
+N = {c: len(os.listdir(f"frames/{c}")) for c in (A, B, C, E, F, G, K_, M)}
+surp, he2, looks, lov = cue("tease","about")-.05, cue("bro","he")-.07, cue("mom","looks")-.1, cue("alone","suddenly")-.05
+dad2, tb, bec, rep = cue("dad","and")-.05, L["give"]["end"], cue("end","because")-.07, L["payoff"]["end"]-.3
 # start, end, clip, src0, src1, camera (cx, cy, width) from -> to. width 101 fills the screen; wider views sit on a blurred backdrop
 SHOT = [
- (0, S["no"], A, 0, .75, (214,90,101), (212,84,94)),
- (S["no"], no2, A, .75, 2.0, (212,80,84), (206,82,84)),
- (no2, S["face"], A, 2.75, 4.35, (170,90,101), (165,90,94)),
- (S["face"], but, A, 9.0, 10.16, (188,84,84), (212,62,56)),
- (but, lov, B, .25, 2.3, (176,86,101), (170,78,92)),
- (lov, S["dad"], B, 5.9, 7.2, (212,66,94), (216,62,84)),
- (S["dad"], S["give"], C, 0, .95, (160,90,214), (160,90,204)),
+ (0, 1.2, A, .6, 1.5, (212,82,94), (212,80,86)),
+ (1.2, S["tease"], A, 1.5, 2.5, (212,66,70), (210,64,64)),
+ (S["tease"], surp, K_, 4.4, 5.9, (160,90,316), (176,96,262)),
+ (surp, S["bro"], G, 5.0, 6.6, (228,84,101), (228,72,80)),
+ (S["bro"], he2, A, .1, 1.2, (170,90,160), (176,90,146)),
+ (he2, S["face"], A, 2.75, 4.0, (170,90,101), (165,90,94)),
+ (S["face"], S["mom"], A, 9.0, 10.2, (188,84,84), (212,62,56)),
+ (S["mom"], looks, M, .2, 1.3, (182,90,101), (186,90,97)),
+ (looks, S["alone"], M, 1.4, 2.6, (196,66,86), (198,58,72)),
+ (S["alone"], lov, E, 1.55, 2.95, (206,84,101), (200,72,84)),
+ (lov, S["dad"], B, 5.9, 7.1, (212,66,94), (216,62,84)),
+ (S["dad"], dad2, F, .2, 1.6, (78,90,112), (88,90,104)),
+ (dad2, S["give"], F, 2.5, 4.5, (160,90,316), (160,90,268)),
  (S["give"], tb, C, .95, 2.05, (160,90,204), (158,90,194)),
- (tb, S["payoff"], C, 2.05, 4.0, (158,90,194), (157,90,186)),
- (S["payoff"], L["payoff"]["end"]-.35, C, 1.15, 3.35, (205,90,101), (116,78,84)),
- (L["payoff"]["end"]-.35, S["end"], C, 3.35, 4.3, (116,78,84), (108,72,76)),
- (S["end"], may, B, 10.7, 12.3, (200,72,98), (202,72,90)),
- (may, DUR+1, C, 4.7, 7.4, (160,90,206), (158,90,182)),
+ (tb, S["payoff"], C, 2.05, 4.0, (158,90,194), (157,90,170)),
+ (S["payoff"], rep, C, 1.15, 3.35, (205,90,101), (116,78,84)),
+ (rep, S["end"], C, 3.35, 4.3, (116,78,84), (108,72,76)),
+ (S["end"], bec, F, 7.2, 8.6, (150,90,300), (150,90,262)),
+ (bec, DUR+1, A, .2, 1.9, (212,86,101), (212,79,82)),      # runs into the first frame: the last word starts the first sentence again
 ]
-CUTS = [s[0] for s in SHOT[1:] if s[0] not in (tb, L["payoff"]["end"]-.35, S["give"])]
+SHOT[-1] = (bec, DUR, A, .25, .6, (212,86,101), (212,82,94))
+WHIP = {S["tease"]: 1, S["bro"]: -1, S["mom"]: 1, S["alone"]: -1, S["dad"]: 1, S["end"]: -1}      # story moves to a new person -> fast pan
+CUTS = [s[0] for s in SHOT[1:-1] if s[0] not in (tb, rep, *WHIP)]
 ease = lambda u: u*u*(3-2*u)
 def grade(im):
     a = np.asarray(im).astype(np.float32)/255; a = np.clip((a-.02)*1.05, 0, 1); a = a*a*(3-2*a)*.28+a*.72
@@ -47,7 +56,7 @@ FD = "/usr/share/fonts/opentype/inter/"
 @functools.lru_cache(400)
 def font(s, f="Inter-Black.otf"): return ImageFont.truetype(FD+f, s)
 YEL, WHT = (255,218,58), (255,255,255)
-KEY = {"everyone","pushes","away","plate","face","own","loves","dad","close","look","bite","wouldn't","fed","picky","turn"}
+KEY = {"won't","anyone","someone","surprise","brother","pushes","away","face","mom","own","loves","dad","doesn't","watch","hand","nobody","fed","turn"}
 CAP = []
 for l in D["lines"]:
     buf = []
@@ -56,7 +65,7 @@ for l in D["lines"]:
         buf.append((w, t))
         if w[-1] in ".,?": CAP.append(buf); buf = []
     if buf: CAP.append(buf)
-CT = [(c[0][1]-.04, min(CAP[i+1][0][1]-.04 if i+1 < len(CAP) else DUR-.3, c[-1][1]+.7), c) for i, c in enumerate(CAP)]
+CT = [(c[0][1]-.04, min(CAP[i+1][0][1]-.04 if i+1 < len(CAP) else DUR, c[-1][1]+.7), c) for i, c in enumerate(CAP)]
 def caption(im, t):
     for a, e, c in CT:
         if not a <= t < e: continue
@@ -79,19 +88,55 @@ def heart(im, cx, cy, s, al):
     P = lambda q: [(n*z/2+q*z*s/17*16*math.sin(v)**3, n*z/2-q*z*s/17*(13*math.cos(v)-5*math.cos(2*v)-2*math.cos(3*v)-math.cos(4*v))) for v in np.linspace(0, 2*math.pi, 90)]
     d.polygon(P(1.14), fill=(255,255,255,int(255*al))); d.polygon(P(1), fill=(255,62,84,int(255*al))); o = o.resize((n, n), Image.LANCZOS); im.paste(o, (int(cx-n/2), int(cy-n/2)), o)
 HAND = [(.95,172,135),(1.4,150,130),(1.6,133,102),(2.0,121,96),(2.4,116,91)]; fed = cue("payoff","fed")
-def frame(t):
-    s = next(x for x in SHOT if x[0] <= t < x[1]); u = (t-s[0])/(min(s[1], DUR)-s[0]); u = min(u, 1); e = ease(u)
-    cam = [a+(b-a)*e for a, b in zip(s[5], s[6])]
+def face(c, i, cx, cy, r):
+    f = src(c, i).crop([int(v*U) for v in (cx-r, cy-r, cx+r, cy+r)]).resize((148, 148), Image.LANCZOS); return Image.fromarray((grade(f)*255).astype(np.uint8))
+WHO = [("BROTHER", (C, 29, 157, 66, 20), cue("bro","away")+.25), ("MOM", (G, 59, 91, 89, 28), cue("mom","way")+.2), ("DAD", (C, 29, 85, 70, 32), tb+(3.45-2.05)/(4.0-2.05)*(S["payoff"]-tb)+.08)]
+DISC = None
+def tracker(im, t):                                          # who gets a yes? the open question that is only answered near the end
+    global DISC
+    a, z = S["tease"]+.45, cue("payoff","fed")-.05
+    if not a < t < z: return
+    if DISC is None: DISC = [face(*w[1]) for w in WHO]
+    al = min(1, (z-t)/.2, max(0, (lov-t)/.12, (t-S["dad"]+.05)/.12)); lay = Image.new("RGBA", (W, 330)); d = ImageDraw.Draw(lay)
+    for j, (nm, _, when) in enumerate(WHO):
+        q = t-a-j*.13
+        if q <= 0: continue
+        pop = 1-math.exp(-q*11)*math.cos(q*19); q2 = t-when; done = q2 > 0; yes = j == 2; act = {0: S["bro"] <= t < S["mom"], 1: S["mom"] <= t < S["alone"], 2: t >= S["dad"]}[j]
+        r = int(74*pop*(1.12+.03*math.sin(t*7) if act else 1)); cx, cy = W//2+(j-1)*232, 118
+        if r < 6: continue
+        col = (62,205,110) if done and yes else (255,64,64) if done else YEL if act else WHT
+        d.ellipse((cx-r-9, cy-r-9, cx+r+9, cy+r+9), fill=col); f = DISC[j].resize((2*r, 2*r), Image.BICUBIC); m = Image.new("L", (4*r, 4*r)); ImageDraw.Draw(m).ellipse((0, 0, 4*r-1, 4*r-1), fill=255)
+        if done and not yes: f = ImageEnhance.Color(f).enhance(.15); f = ImageEnhance.Brightness(f).enhance(.62)
+        lay.paste(f, (cx-r, cy-r), m.resize((2*r, 2*r), Image.LANCZOS))
+        d.text((cx, 232), nm, font=font(34, "Inter-ExtraBold.otf"), fill=WHT, anchor="mm", stroke_width=6, stroke_fill=(16,14,20))
+        if done and not yes:
+            g = 46*(1+.9*math.exp(-q2*16)); [d.line((cx-g, cy-g*s_, cx+g, cy+g*s_), fill=(255,64,64), width=19) for s_ in (1, -1)]
+        else:
+            b = (cx+52, cy+48); k = 1+(.8*math.exp(-q2*14) if done else 0); R = 31*k; d.ellipse((b[0]-R, b[1]-R, b[0]+R, b[1]+R), fill=(62,205,110) if done else (16,14,20))
+            if done: d.line([(b[0]-14*k, b[1]+1), (b[0]-4*k, b[1]+12*k), (b[0]+15*k, b[1]-11*k)], fill=WHT, width=9, joint="curve")
+            else: d.text(b, "?", font=font(42), fill=YEL, anchor="mm")
+    if al <= 0: return
+    if al < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v*al)))
+    im.paste(lay, (0, 178), lay)
+def base(s, t):
+    u = min(1, max(0, (t-s[0])/(min(s[1], DUR)-s[0]))); lin = s[2] == A and s[0] in (0, bec); e = u if lin else ease(u); cam = [a+(b-a)*e for a, b in zip(s[5], s[6])]
     for c0 in CUTS:
-        if 0 <= t-c0 < .2: cam[2] *= 1-.05*(1-(t-c0)/.2)**2
-    st = s[3]+(s[4]-s[3])*u; im, (x0, y0, k, top) = view(s[2], st, *cam); P = lambda x, y: ((x*U-x0)*k, (y*U-y0)*k+top)
-    tr = cue("give","look")
+        if s[0] <= c0 <= t < c0+.2: cam[2] *= 1-.06*(1-(t-c0)/.2)**2
+    st = s[3]+(s[4]-s[3])*u; return (st, *view(s[2], st, *cam))
+def frame(t):
+    n = next(i for i, x in enumerate(SHOT) if x[0] <= t < x[1]); s = SHOT[n]; st, im, (x0, y0, k, top) = base(s, t); P = lambda x, y: ((x*U-x0)*k, (y*U-y0)*k+top)
+    for c0, sg in WHIP.items():
+        if abs(t-c0) < .13:
+            m = n if t >= c0 else n+1; a, b = (base(SHOT[m-1], t)[1], im) if t >= c0 else (im, base(SHOT[m], t)[1]); p = (t-c0+.13)/.26; p = p*p*(3-2*p)
+            pair = Image.new("RGB", (2*W, H)); pair.paste(a if sg > 0 else b, (0, 0)); pair.paste(b if sg > 0 else a, (W, 0)); o = int(W*(p if sg > 0 else 1-p)); q = np.asarray(pair).astype(np.float32)
+            B_ = max(1, int(150*math.sin(math.pi*p))); im = Image.fromarray((sum(q[:, np.clip(np.arange(W)+o+int((j/8-.5)*B_), 0, 2*W-1)] for j in range(9))/9).astype(np.uint8))
+    tr = cue("give","watch")
     if tr < t < tb+.35:
         hx, hy = (np.interp(st, [h[0] for h in HAND], [h[j] for h in HAND]) for j in (1, 2)); ring(im, *P(hx, hy), 78, (t-tr)/.35, min(1, (tb+.35-t)/.25))
     for j, (dx, dl, sz) in enumerate([(840, 0, 74), (960, .22, 46), (735, .4, 38)]):
         q = t-fed-dl
-        if 0 < q < 1.7 and t < S["end"]: pop = 1+.35*math.exp(-q*9)*math.sin(q*22); heart(im, W-dx+14*math.sin(q*3+j), 345-q*70, max(6, sz*min(1, q/.12)*pop), min(1, (1.7-q)/.5))
-    caption(im, t); return im
+        if 0 < q < 1.4 and t < S["end"]-.13: pop = 1+.35*math.exp(-q*9)*math.sin(q*22); heart(im, W-dx+14*math.sin(q*3+j), 345-q*70, max(6, sz*min(1, q/.12)*pop), min(1, (1.4-q)/.4))
+    tracker(im, t); caption(im, t); return im
 if __name__ == "__main__":
     if len(sys.argv) > 2:
         ts = [float(x) for x in sys.argv[2].split(",")]; c = 8; sh = Image.new("RGB", (c*272, math.ceil(len(ts)/c)*484))

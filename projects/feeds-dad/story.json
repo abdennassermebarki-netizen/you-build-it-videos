@@ -1,10 +1,12 @@
 [
- {"id":"hook","text":"Everyone is trying to feed this little boy."},
- {"id":"no","text":"He pushes the first bite away. Then he pushes the plate."},
- {"id":"face","text":"And then, look at that face."},
- {"id":"alone","text":"But give him his own plate, and suddenly, he loves it."},
- {"id":"dad","text":"Then Dad leans in close, just to watch."},
- {"id":"give","text":"And look what he does with his next bite."},
- {"id":"payoff","text":"The boy who wouldn't let anyone feed him, just fed his dad."},
- {"id":"end","text":"Maybe he was never being picky. Maybe he just wanted a turn."}
+ {"id":"hook","text":"This little boy won't let anyone feed him."},
+ {"id":"tease","text":"But someone in this kitchen is about to get a surprise."},
+ {"id":"bro","text":"Big brother tries. He pushes the plate away."},
+ {"id":"face","text":"Look at that face."},
+ {"id":"mom","text":"Mom tries. He looks the other way."},
+ {"id":"alone","text":"So he gets his own plate, and suddenly, he loves it."},
+ {"id":"dad","text":"Then Dad sits down. And Dad doesn't try to feed him at all."},
+ {"id":"give","text":"Now, watch his hand."},
+ {"id":"payoff","text":"The boy nobody could feed, just fed his dad."},
+ {"id":"end","text":"Maybe he just wanted a turn. Because,"}
 ]
