@@ -19,7 +19,7 @@ LINES = [
 ]
 def C(t, x, yaw, d0, d1, z, aim, lens, **kw): return t, dict(x=x, yaw=yaw, d0=d0, d1=d1, z=z, aim=aim, lens=lens, **kw)      # camera circles the point (x, 0, aim); d = distance at start and end
 NX, MX, LX = -.72, .70, 2.05
-HM, HL = dict(x=.80, y=.22, yaw=1.30), dict(x=1.92, y=-.24, yaw=-1.30)        # places for the handshake: right hand to right hand
+HM, HL = dict(x=.85, y=.22, yaw=1.30), dict(x=1.87, y=-.24, yaw=-1.30)        # places for the handshake: right hand to right hand
 CUTS = [
  C(0, 1.27, 0, 4.7, 4.3, 1.10, 1.10, 33, hand=1),                         # the hand is still waiting
  C(1.02, NX, -.34, 3.0, 2.6, 1.25, 1.16, 40),                             # your hand!
@@ -33,7 +33,7 @@ CUTS = [
  C(11.98, NX, .10, 2.4, 1.95, 1.12, 1.10, 50),                            # watch her mouth
  C(14.75, MX, .22, 3.1, 2.5, 1.12, 1.15, 40),                             # he can say it
  C(16.50, NX, -.40, 3.2, 2.7, 1.26, 1.16, 40),                            # now you!
- C(19.45, LX, -.05, 3.7, 3.1, 1.22, 1.12, 36),                            # her hand is for the viewer
+ C(19.45, LX, -.05, 4.5, 4.0, 1.25, 1.20, 36),                            # her hand is for the viewer
  C(22.60, LX, .16, 2.9, 2.5, 1.08, 1.13, 41),                             # you, too!
  C(24.35, 1.36, 0, 4.5, 4.0, 1.12, 1.14, 34),                             # the handshake
  C(25.90, 1.36, -.06, 2.5, 2.2, .92, .76, 40),                            # the hands
