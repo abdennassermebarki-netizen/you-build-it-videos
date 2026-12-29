@@ -31,8 +31,9 @@ if __name__ == "__main__":
     F.box((1.90, .06, 1.02), .02, slate, bd, (0, 0, 2.42)); [F.box((2.02, .10, .09), .03, wood, bd, (0, -.01, z)) for z in (1.90, 2.94)]; [F.box((.09, .10, 1.10), .03, wood, bd, (x, -.01, 2.42)) for x in (-.97, .97)]; [F.box((.08, .08, 2.0), .025, wood, bd, (x, .05, 1.0)) for x in (-.80, .80)]
     fnt = bpy.data.fonts.load(f"{HERE}/font/LilitaOne.ttf"); words = []
     for t0, tx in T.BOARD:
-        cu = bpy.data.curves.new("w", "FONT"); cu.body = tx; cu.font = fnt; cu.size = .50 if len(tx) < 8 else .44 if len(tx) < 10 else .31; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = .004; cu.materials.append(chalk); words.append((t0, F.put(bpy.data.objects.new("w", cu), bd, (0, -.04, 2.46), (pi / 2, 0, 0))))
-        if tx: words.append((t0, F.tube([(-.55, -.04, 2.13), (-.1, -.04, 2.17), (.55, -.04, 2.14)], .014, F.petB, bd)))
+        cu = bpy.data.curves.new("w", "FONT"); cu.body = tx; cu.font = fnt; cu.size = .50 if len(tx) < 8 else .44 if len(tx) < 10 else .31; cu.size = .36 if "\n" in tx else cu.size; cu.space_line = .9; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = .004; cu.materials.append(chalk); words.append((t0, F.put(bpy.data.objects.new("w", cu), bd, (0, -.04, 2.50 if "\n" in tx else 2.46), (pi / 2, 0, 0))))
+        dn = .07 if "\n" in tx else 0
+        if tx: words.append((t0, F.tube([(-.55, -.04, 2.13 - dn), (-.1, -.04, 2.17 - dn), (.55, -.04, 2.14 - dn)], .014, F.petB, bd)))
     # camera: it circles a point, pushes in, breathes a little
     def camera(t):
         i = [k for k, c in enumerate(T.CUTS) if c[0] <= t + 1e-6][-1]; t0, c = T.CUTS[i]; t1 = T.CUTS[i + 1][0] if i + 1 < len(T.CUTS) else T.DUR; u = (t - t0) / (t1 - t0); u = u if c.get("ease") == "lin" else 1 - (1 - u) ** 2.2
