@@ -124,3 +124,15 @@ Comment task: "Ask the person above you: What's your name?"
 - **New to build:** Lila (the girl), the lesson badge, the petal counter and the "Your turn!" screen. The rest of the set and both characters are ready.
 - **Review after 7 episodes:** see where people stop watching, then adjust the opening and the ending.
 - **Audience setting:** the cartoon look may lead YouTube to treat this as "made for kids", which turns comments off. Aim the stories and titles at teens and adults, and choose the setting truthfully. If it is for children, drop the comment tasks.
+
+## "Guess the word!" games (between the lessons)
+Studied on 2026-12-29: the 40 latest reels of an English school on Instagram (englishcity.kg, 71K followers). Middle value: about 34K views. The seven most watched are all guessing games: 85.3M, 2.0M, 1.5M, 897K, 240K, 188K, 101K. One account only, so a strong hint, not proof.
+
+What the three we watched have in common, and what our games keep:
+- The puzzle is on screen from the first moment and stays there until somebody solves it.
+- One calm shot of the group; close-ups only for reactions.
+- Wrong guesses first, with a cross, then the right word with a tick. The viewer gets time to win.
+- The first puzzle is easy, the last one is hard. Ours leaves the last one open and asks for the answer in the comments.
+- Always our own puzzles, characters and pictures. Never their videos.
+
+Game 1 (`game01`): sunflower, butterfly, one in a million, head over heels, and open: read between the lines.

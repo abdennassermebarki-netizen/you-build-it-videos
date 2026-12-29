@@ -32,6 +32,7 @@ def petals(d, x, y, r, n):
     for i in range(29, -1, -1):
         a = i * 2 * math.pi / 30; q = (x + r * math.sin(a), y - r * math.cos(a)); s = r * .10; d.ellipse((q[0] - s, q[1] - s, q[0] + s, q[1] + s), fill=PINK if i < n else "#7a6a8c")
 def overlay(im, t):
+    if getattr(T, "GAME", None): import game; return game.overlay(im, t, T, globals())
     d = ImageDraw.Draw(im); a, b = T.TURN; turn = a - 1.05 <= t < b
     if t < T.CARD: pill(d, 54, 118, [(f"LESSON {T.N}", YEL, DARK), (T.TITLE, CREAM, DARK)], 46)
     if getattr(T, "NEW", None) and .35 <= t < 5.6: k = ease((t - .35) / .22); pill(d, 54 - 900 * (1 - k), 212, [(T.NEW, PINK, CREAM)], 38)

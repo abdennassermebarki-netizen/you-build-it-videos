@@ -17,6 +17,7 @@ def warm(v):
 for i, who, s, *_ in T.LINES: v = rd(f"{EP}/voice/{i}.wav"); v = warm(v); v = v * .16 / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)); add(V, v, s, 1., dict(nour=0, milo=.12, lila=.2)[who])
 a, b = T.TURN; add(X, pluck(1047, .5), a - .10, .05); add(X, pluck(1319, .6), a, .05)          # your turn
 for i, m in enumerate((72, 76, 79, 84)): add(X, pluck(hz(m), .9), T.PETAL + i * .07, .06)        # the petal opens
+for *_, r, _ in getattr(T, "GAME", []): r and [add(X, pluck(f, .5), r + d, .05) for f, d in ((1319, 0), (1760, .09))]        # a right answer in the word game
 env = np.abs(V).max(1); k = SR // 5; env = np.convolve(env, np.ones(k) / k, "same"); mix = V + X
 mix *= np.minimum(1, (T.DUR - np.arange(N) / SR) / .25)[:, None]; print("voice rms", np.sqrt((V[env > .03] ** 2).mean()).round(3), "rest under voice", np.sqrt(((mix - V)[env > .03] ** 2).mean()).round(3)); mix = np.tanh(mix * 1.2); mix *= .9 / np.abs(mix).max()
 with wave.open(OUT, "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((mix * 32767).astype("<i2").tobytes())

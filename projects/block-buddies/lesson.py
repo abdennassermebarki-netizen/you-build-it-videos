@@ -79,6 +79,7 @@ if __name__ == "__main__":
             if a >= 0: dr = 1 - math.exp(-2.2 * a); z = .9 + 1.7 * vz * dr - .52 * max(0, a - .35) ** 1.15; o.location = (F.PX + 1.5 * vx * dr + .12 * sin(sp * t), F.PY + (.5 + .7 * abs(vy)) * dr, max(.05, z)); o.rotation_euler = (sp * a * 1.2, sp * a * .8, sp * a)
         for k, (t0, o) in enumerate(words): t1 = min([q for q, _ in words if q > t0] + [1e9]); o.hide_render = not t0 <= t < t1
         camera(t)
+    if getattr(T, "GAME", None): F.potE.location.x -= 1.3; F.flower.location.x -= 1.3 if F.flower.parent is None else 0; F.sprout.location.x -= 1.3 if F.sprout.parent is None else 0        # the word game needs the free space in front of Nour
     def shoot(t, fn): frame(t); F.r.filepath = fn + ".tmp.png"; bpy.ops.render.render(write_still=True); os.replace(fn + ".tmp.png", fn)
     if MODE == "still":
         for t in map(float, ARGS[1:]): shoot(t, f"{ARGS[0]}_{t:05.2f}.png"); print("T", t, flush=True)
