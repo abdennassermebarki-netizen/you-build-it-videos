@@ -16,4 +16,4 @@ Formula seen in their recent hits: one person or animal, a wrong first impressio
 
 Footage: Pexels licence (free commercial use, editing allowed). Clips are not stored here; ids are in `shorts/*.json`.
 
-Music: real public-domain songs from `music/` (FreePD), set per Short with `track` in the JSON. Versions with the songs are in `out/music/`; the scheduled posts keep the earlier sound until the swap is approved.
+Music: real public-domain songs from `music/` (FreePD), set per Short with `track` in the JSON. The user approved these versions on Dec 29 and all 11 scheduled engine Shorts use them.
