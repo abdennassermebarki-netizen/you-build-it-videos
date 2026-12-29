@@ -3,23 +3,23 @@ N, TITLE = 1, "Hello! & Bye!"
 DUR, FPS = 35.6, 24
 # id, who, start, text ("/" = a teacher's pause), speed, captions for each part ("*" = key word, "|" = new line), length of the pauses
 LINES = [
- ("n1", "nour", .10, "This is Milo. / He speaks zero English.", .92, "THIS IS *MILO* / HE SPEAKS|*ZERO* ENGLISH", .12),
+ ("n1", "nour", .10, "This is Milo! / He speaks zero English!", .92, "THIS IS *MILO* / HE SPEAKS|*ZERO* ENGLISH", .12),
  ("n2", "nour", 3.20, "Hello!", .85, "*HELLO!*", 0),
  ("m1", "milo", 5.30, "Um.", .8, "UM…", 0),
- ("n3", "nour", 6.45, "Listen. / Hello.", .85, "LISTEN… / *HELLO!*", .30),
- ("n4", "nour", 8.75, "Slowly. / Hel, lo.", .70, "SLOWLY… / *HEL · LO*", .30),
+ ("n3", "nour", 6.45, "Listen! / Hello!", .85, "LISTEN… / *HELLO!*", .30),
+ ("n4", "nour", 8.75, "Now, slowly. / Hel, lo.", .76, "NOW, SLOWLY… / *HEL · LO*", .30),
  ("m2", "milo", 11.30, "Hello?", .70, "*HELLO?*", 0),
  ("n5", "nour", 12.45, "Very good!", .92, "VERY GOOD!", 0),
  ("n6", "nour", 13.70, "Now you! / Say hello!", .88, "NOW *YOU!* / SAY *HELLO!*", .20),
  ("n7", "nour", 18.40, "Excellent!", .90, "EXCELLENT!", 0),
  ("m3", "milo", 19.95, "Hello, flower!", .88, "*HELLO,* FLOWER!", 0),
  ("m4", "milo", 22.75, "Wow!", .90, "WOW!", 0),
- ("n8", "nour", 23.95, "And now. / Bye-bye!", .88, "AND NOW… / *BYE-BYE!*", .20),
+ ("n8", "nour", 23.95, "And now! / Bye-bye!", .88, "AND NOW… / *BYE-BYE!*", .20),
  ("m5", "milo", 26.05, "Bye-bye!", .85, "*BYE-BYE!*", 0),
  ("n9", "nour", 28.05, "Wait!", .92, "WAIT!", 0),
  ("n10", "nour", 28.95, "And, you are?", .85, "AND YOU ARE…?", 0),
  ("m6", "milo", 31.15, "Hello?", .75, "*HELLO?*", 0),
- ("n11", "nour", 32.35, "Oh no! / Lesson two, tomorrow. / Bye!", .92, " /  / ", .10),
+ ("n11", "nour", 32.35, "Oh no! / Lesson two, tomorrow! / Bye!", .92, " /  / ", .10),
 ]
 def C(t, x, yaw, d0, d1, z, aim, lens, **kw): return t, dict(x=x, yaw=yaw, d0=d0, d1=d1, z=z, aim=aim, lens=lens, **kw)      # camera circles the point (x, 0, aim); d = distance at start and end
 NX, MX = -.72, .70
