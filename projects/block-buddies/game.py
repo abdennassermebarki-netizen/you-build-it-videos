@@ -1,12 +1,20 @@
 """Graphics of the "Guess the word!" game: the puzzle card that always stays on screen, the guesses with a cross or a tick, and the last question for the viewer.
 lesson_finish.py calls overlay() for a story that has GAME. Emoji pictures in game01/pic: Noto Emoji, Apache 2.0."""
 import os, math
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); CACHE = {}
 def pic(n, s):
     s = max(2, round(s))
     if (n, s) not in CACHE: CACHE[n, s] = Image.open(f"{HERE}/game01/pic/{n}.png").convert("RGBA").resize((s, s), Image.LANCZOS)
     return CACHE[n, s]
+def mark(n, s, ink):
+    """the tick or the cross as a sticker: white edge, dark line around it, so that it stands out on any background"""
+    s = max(8, round(s)); key = ("mark", n, s)
+    if key not in CACHE:
+        p = round(s * .2); im = Image.new("RGBA", (s + 2 * p, s + 2 * p)); a = Image.new("L", im.size); a.paste(pic(n, s).getchannel("A"), (p, p))
+        for r, c in ((.17, ink), (.10, "#ffffff")): im.paste(Image.new("RGBA", im.size, c), (0, 0), a.filter(ImageFilter.MaxFilter(2 * max(1, round(s * r)) + 1)))
+        im.alpha_composite(pic(n, s), (p, p)); CACHE[key] = im
+    return CACHE[key]
 def card(G, what):
     """the puzzle on white paper, drawn once"""
     if what in CACHE: return CACHE[what]
@@ -27,7 +35,7 @@ def paste(im, o, x, y, k=1.):
     im.paste(o, (round(x - o.width / 2), round(y - o.height / 2)), o)
 def guess(im, d, G, kind, s, k):
     if kind == "-": G["words"](d, 540, 420, s, 130, k); return
-    z = 118; f = G["font"]; w = f(z).getlength(s); z *= min(1, 800 / w); w = min(w, 800); G["words"](d, 540 - 62, 420, f"*{s}*" if kind == "v" else s, z, k); paste(im, pic("check-mark-button" if kind == "v" else "cross-mark", 108 * k), 540 + w / 2 + 20, 420)
+    z = 118; f = G["font"]; w = f(z).getlength(s); z *= min(1, 800 / w); w = min(w, 800); G["words"](d, 540 - 62, 420, f"*{s}*" if kind == "v" else s, z, k); paste(im, mark("check-mark-button" if kind == "v" else "cross-mark", 104 * k, G["DARK"]), 540 + w / 2 + 24, 420)
 def overlay(im, t, T, G):
     d = ImageDraw.Draw(im); ease = G["ease"]; i, (a, b, right, what) = [(i, g) for i, g in enumerate(T.GAME) if g[0] <= t + 1e-6][-1]
     G["pill"](d, 54, 118, [("GUESS THE WORD!", G["YEL"], G["DARK"]), (f"{i + 1}/{len(T.GAME)}", G["CREAM"], G["DARK"])], 50)
