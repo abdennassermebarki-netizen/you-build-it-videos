@@ -1,0 +1,74 @@
+{
+ "speed": 1.03,
+ "bpm": 104,
+ "key": ["over", "little", "taller", "faster", "stronger", "blocked", "scores", "done", "off", "mistake", "jumps", "steals", "gone", "stands", "shoots", "misses", "again", "in", "high", "tall"],
+ "look": {"sat": 1.08, "gain": 1.35, "warm": 1.03, "curve": 0.15},
+ "track_y": 195,
+ "shots": [
+  ["hook", 10397709, 0.1, [0.5, 0.45, 1.0], [0.5, 0.4, 1.12]],
+  ["hook.your", 10397709, 0.3, [0.34, 0.75, 1.6], [0.36, 0.78, 1.9]],
+  ["big", 10397704, 1.2, [0.45, 0.45, 1.0], [0.45, 0.42, 1.2], {"whip": 1}],
+  ["big.faster", 10397707, 5.8, [0.45, 0.5, 1.0], [0.48, 0.5, 1.12]],
+  ["big.stronger", 10397711, 3.0, [0.6, 0.5, 1.0], [0.6, 0.45, 1.15]],
+  ["block", 10397707, 7.7, [0.5, 0.5, 1.0], [0.5, 0.5, 1.15]],
+  ["block.makes", 10397702, 18.9, [0.36, 0.5, 1.0], [0.4, 0.5, 1.12]],
+  ["score", 10397711, 10.0, [0.5, 0.5, 1.0], [0.52, 0.5, 1.05]],
+  ["tired", 10397702, 0.4, [0.52, 0.5, 1.0], [0.52, 0.42, 1.25], {"whip": -1}],
+  ["spin", 10397709, 0.1, [0.5, 0.45, 1.0], [0.5, 0.45, 1.12], {"whip": 1}],
+  ["mistake", 10397709, 2.0, [0.42, 0.4, 1.15], [0.55, 0.42, 1.25], {"punch": 1, "speed": 0.68}],
+  ["steal.steals", 10397709, 7.6, [0.35, 0.65, 1.5], [0.5, 0.68, 1.7]],
+  ["look", 10397709, 5.3, [0.6, 0.45, 1.2], [0.6, 0.4, 1.5]],
+  ["shoot", 10397709, 9.7, [0.5, 0.6, 1.35], [0.5, 0.55, 1.4]],
+  ["miss", 10397709, 11.75, [0.6, 0.42, 2.0], [0.6, 0.45, 2.2], {"punch": 1}],
+  ["again", 10397700, 0.2, [0.42, 0.5, 1.0], [0.45, 0.5, 1.2]],
+  ["again$", 10397706, 0.25, [0.55, 0.45, 1.0], [0.55, 0.48, 1.15]],
+  ["stuck", 10397706, 1.45, [0.55, 0.48, 1.3], [0.55, 0.5, 1.6]],
+  ["stuck.not", 10397703, 1.5, [0.55, 0.45, 1.15], [0.55, 0.45, 1.5], {"punch": 1}],
+  ["five", 10397694, 3.9, [0.62, 0.5, 1.0], [0.5, 0.45, 1.05]],
+  ["end", 10397694, 6.0, [0.3, 0.5, 1.0], [0.15, 0.48, 1.0]]
+ ],
+ "tracker": [
+  ["big", "BIG BRO  vs  LITTLE BRO", "0 - 0", "w"],
+  ["score+1.7", "BIG BRO  vs  LITTLE BRO", "1 - 0", "r"],
+  ["steal.steals", "BIG BRO  vs  LITTLE BRO", "HE'S GOT IT!", "y"],
+  ["miss", "BIG BRO  vs  LITTLE BRO", "STILL 1 - 0", "r"],
+  ["stuck", "BIG BRO  vs  LITTLE BRO", "1 - 1", "g"]
+ ],
+ "music": [
+  ["hook", "mistake", "drive"],
+  ["steal", "shoot$", "drive"],
+  ["again", "again$", "tense"],
+  ["stuck", "END", "drive"]
+ ],
+ "hush": [
+  ["mistake$", "steal"],
+  ["shoot$", "again"]
+ ],
+ "sfx": [
+  ["88499", 14.0, 16.2, "big", -19],
+  ["88499", 17.0, 19.0, "block", -19],
+  ["381410", 4.0, 4.7, "score+1.35", -11],
+  ["88499", 5.0, 5.5, "mistake+.35", -9],
+  ["88499", 12.4, 14.2, "steal+.2", -17],
+  ["381410", 4.0, 4.7, "miss-.1", -8],
+  ["88499", 14.0, 15.0, "again", -17],
+  ["381410", 4.0, 4.7, "stuck-.25", -7]
+ ],
+ "lines": [
+  {"id": "hook", "text": "Watch what happens when you hold the ball over your little brother's head.", "after": 0.15},
+  {"id": "big", "text": "Big brother is taller, faster, and stronger."},
+  {"id": "block", "text": "Every move the kid makes gets blocked."},
+  {"id": "score", "text": "So big brother scores, right over him.", "after": 0.4},
+  {"id": "tired", "text": "But look at his face. He's not done.", "after": 0.3},
+  {"id": "spin", "text": "Then big brother decides to show off."},
+  {"id": "mistake", "text": "Big mistake.", "after": 0.55},
+  {"id": "steal", "text": "He jumps, he steals it, and he's gone."},
+  {"id": "look", "text": "Big brother just stands there.", "after": 0.2},
+  {"id": "shoot", "text": "Wide open. He shoots.", "after": 0.75},
+  {"id": "miss", "text": "It misses.", "after": 0.4},
+  {"id": "again", "text": "He shoots again.", "after": 0.95},
+  {"id": "stuck", "text": "It's in. And it's not coming out.", "after": 0.45},
+  {"id": "five", "text": "That one earned a high five.", "after": 0.25},
+  {"id": "end", "text": "So next time you feel tall,", "after": 0.04}
+ ]
+}
