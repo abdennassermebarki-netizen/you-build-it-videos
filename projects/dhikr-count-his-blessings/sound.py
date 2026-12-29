@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Clean nasheed-style soundtrack: humming voices (synthesised, no words), soft daf and tasbih beads.
+"""Clean nasheed-style soundtrack: a real voice says the dhikr on every count (voice/CREDITS.md), over quiet
+synthesised humming, soft daf and tasbih beads.
 No instruments and no noise beds (no wind, rain or room hiss). Usage: sound.py out.wav"""
-import sys, wave
+import os, sys, wave
 import numpy as np
 from scipy.signal import fftconvolve, resample_poly
 SR, LO, COUNT, T0, STEP, DUR = 48000, 24000, 33, 0.95, 1.2, 48.0      # keep in sync with index.html
@@ -64,8 +65,16 @@ for i in range(16): put(drop(hz(rng.choice([39, 43, 46, 48, 51])), 16), beat(17)
 for at0, base in ((beat(21) + .05, 3100), (beat(21) + .75, 3500), (beat(23) + .5, 2900)):                                                             # one bird, clearly
     for j in range(4): m = int(.075 * SR); u = np.arange(m) / m; put(np.sin(2 * np.pi * np.cumsum(base * (1 + .16 * np.sin(np.pi * u * 2)) * (1 + .03 * j)) / SR) * np.sin(np.pi * u) ** 1.6, at0 + j * .115, .022, .5)
 dry *= (1 + .55 * ss(beat(16), beat(17), t) + .75 * ss(beat(24), beat(25), t))[:, None]; since = np.mod(t - T0, STEP); mix *= ((.42 - .05 * ss(beat(16), beat(17), t) - .09 * ss(beat(24), beat(26), t)) * (1 - .42 * np.exp(-since * 6) * ss(0, .01, since) * (t > T0) * (t < beat(COUNT) + STEP)))[:, None]   # voices make room for each count
+VO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice"); say = np.zeros(N)                    # the real voice, on every count
+def clip(name):
+    with wave.open(os.path.join(VO, name + ".wav"), "rb") as f: x = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32768
+    return x / np.sqrt(np.mean(x[np.abs(x) > .02] ** 2))
+one, two, last = clip("alhamdulillah-1"), clip("alhamdulillah-2"), clip("blessings-cannot-be-counted")
+for n in range(1, COUNT + 1):
+    x = last if n == COUNT else one if n % 2 else two; i = int((beat(n) - .03) * SR); x = x * (1 if n in (1, 9, 17, 25, 33) else rng.uniform(.88, .97)); say[i:i + len(x)] += x
+talk = np.sqrt(np.convolve(say ** 2, np.ones(4800) / 4800, "same")); mix *= (.46 * (1 - .5 * np.clip(talk, 0, 1)))[:, None]; dry *= .56; say *= .19
 L = int(2.6 * SR); u = np.arange(L) / SR; wet = np.zeros((N, 2))                                              # a mosque-like hall
 for c in (0, 1):
-    ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 2600) ** 2) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .55, ir)[:N]
-out = mix + dry + wet * .36; out *= (1 - ss(DUR - 1.3, DUR, t))[:, None] * ss(0, .05, t)[:, None]; out = np.tanh(out / np.abs(out).max() * .9); out *= .86 / np.abs(out).max()
+    ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 2600) ** 2) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .55 + say * .55, ir)[:N]
+out = mix + dry + wet * .36 + say[:, None]; out *= (1 - ss(DUR - 1.3, DUR, t))[:, None] * ss(0, .05, t)[:, None]; out = np.tanh(out / np.abs(out).max() * .9); out *= .86 / np.abs(out).max()
 with wave.open(sys.argv[1], "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((out * 32767).astype("<i2").tobytes())
