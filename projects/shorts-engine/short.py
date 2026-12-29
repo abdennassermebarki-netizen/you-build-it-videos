@@ -103,4 +103,4 @@ if __name__ == "__main__":
         p.stdin.close(); sys.exit(p.wait())
     ps = [subprocess.Popen([sys.executable, __file__, NAME], env={**os.environ, "PART": str(k)}) for k in range(K)]
     assert not any([p.wait() for p in ps]); open(f"{OUT}/l.txt", "w").write("".join(f"file 'p{k}.mp4'\n" for k in range(K)))
-    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",f"{OUT}/l.txt","-i",f"{OUT}/mix.wav","-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-t",str(n/FPS),"-movflags","+faststart",f"{HERE}/out/{NAME}.mp4"], check=True); print("done", NAME)
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",f"{OUT}/l.txt","-i",f"{OUT}/mix.wav","-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","256k","-t",str(n/FPS),"-movflags","+faststart",f"{HERE}/out/{NAME}.mp4"], check=True); print("done", NAME)

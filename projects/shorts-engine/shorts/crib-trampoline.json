@@ -53,6 +53,10 @@
   ["quiet", "until"]
  ],
  "track_y": 200,
+ "track": [
+  ["bunnyfriend", 0, "hook", "quiet"],
+  ["bunnyfriend", 24, "until", "END", 1]
+ ],
  "lines": [
   {"id": "hook", "text": "Dad spent all day building this crib, so the baby would finally sleep.", "after": 0.2},
   {"id": "screw", "text": "Every screw, nice and tight.", "after": 0.25},

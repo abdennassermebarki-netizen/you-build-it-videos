@@ -44,6 +44,10 @@
  ],
  "hush": [],
  "track_y": 200,
+ "track": [
+  ["tripnorth", 0, "hook", "close"],
+  ["tripnorth", 12, "close", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "Everyone looks at his legs first.", "after": 0.25},
   {"id": "both", "text": "Two prosthetics, and one great pair of sneakers.", "after": 0.25},

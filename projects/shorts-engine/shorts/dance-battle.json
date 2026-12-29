@@ -64,6 +64,11 @@
   ["calm$", "two"]
  ],
  "track_y": 200,
+ "track": [
+  ["gotta", 20, "hook", "calm"],
+  ["mischief", 0, "calm", "two"],
+  ["gotta", 36, "two", "END", 1]
+ ],
  "lines": [
   {"id": "hook", "text": "Somebody just challenged this grandma to a dance battle.", "after": 0.15},
   {"id": "yes", "text": "She said yes.", "after": 0.75},

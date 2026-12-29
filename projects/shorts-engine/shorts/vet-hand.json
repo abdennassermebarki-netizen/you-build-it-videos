@@ -51,6 +51,10 @@
   ["397882", 11, 14, "rest$-.2", -19, 200]
  ],
  "track_y": 200,
+ "track": [
+  ["pagetopractice", 0, "hook", "see"],
+  ["pagetopractice", 28, "see", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "This old dog is scared of the vet, and the vet knows it.", "after": 0.2},
   {"id": "small", "text": "So he does one small thing that most people miss.", "after": 0.25},

@@ -15,3 +15,5 @@ Formula seen in their recent hits: one person or animal, a wrong first impressio
 | Tue 5 | Boy helps his grandmother | Kids learn to surf on sand | Little chefs |
 
 Footage: Pexels licence (free commercial use, editing allowed). Clips are not stored here; ids are in `shorts/*.json`.
+
+Music: real public-domain songs from `music/` (FreePD), set per Short with `track` in the JSON. Versions with the songs are in `out/music/`; the scheduled posts keep the earlier sound until the swap is approved.

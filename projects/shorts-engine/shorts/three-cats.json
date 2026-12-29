@@ -51,6 +51,10 @@
   ["then.the", "go"]
  ],
  "track_y": 200,
+ "track": [
+  ["mischief", 0, "hook", "then.the"],
+  ["justlikethat", 4, "go", "END", 1]
+ ],
  "lines": [
   {"id": "hook", "text": "Three cats. Two chairs.", "after": 0.25},
   {"id": "white", "text": "The white one has a chair.", "after": 0.12},

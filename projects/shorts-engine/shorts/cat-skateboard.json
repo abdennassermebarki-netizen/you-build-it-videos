@@ -57,6 +57,10 @@
   ["372900", 0, 0.9, "ride$-.05", -15]
  ],
  "track_y": 195,
+ "track": [
+  ["mischief", 0, "hook", "pay"],
+  ["funkeriffic", 2, "pay", "END", 1]
+ ],
  "lines": [
   {"id": "hook", "text": "These two sisters have one mission. Teach this cat to skateboard.", "after": 0.12},
   {"id": "tease", "text": "The cat has other plans.", "after": 0.25},

@@ -54,6 +54,10 @@
   ["88499", 14.0, 15.0, "again", -17],
   ["381410", 4.0, 4.7, "stuck-.25", -7]
  ],
+ "track": [
+  ["funkeriffic", 2, "hook", "again"],
+  ["funkeriffic", 40, "stuck", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "Watch what happens when you hold the ball over your little brother's head.", "after": 0.15},
   {"id": "big", "text": "Big brother is taller, faster, and stronger."},

@@ -48,6 +48,11 @@
  ],
  "hush": [],
  "track_y": 200,
+ "track": [
+  ["pickledpink", 0, "hook", "quiet"],
+  ["pianomagic", 0, "quiet", "back"],
+  ["pickledpink", 24, "back", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "This mom has two babies, and only two arms.", "after": 0.25},
   {"id": "one", "text": "One baby is always hugging her.", "after": 0.15},

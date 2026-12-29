@@ -58,6 +58,11 @@
   ["this", "this$"]
  ],
  "track_y": 200,
+ "track": [
+  ["funshine", 0, "hook", "this"],
+  ["inventingflight", 9, "this$", "end"],
+  ["funshine", 20, "end", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "This dog got brand new rain boots, and his best friend got none.", "after": 0.2},
   {"id": "coat", "text": "They both got raincoats. One yellow, one black.", "after": 0.12},

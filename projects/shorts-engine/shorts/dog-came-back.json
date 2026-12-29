@@ -48,6 +48,10 @@
   ["154835", "hook", "END", -26]
  ],
  "track_y": 200,
+ "track": [
+  ["pianomagic", 0, "hook", "hug"],
+  ["inventingflight", 9, "hug", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "This man has no home, and nothing to give.", "after": 0.12},
   {"id": "tease", "text": "But somebody is about to choose him anyway.", "after": 0.2},

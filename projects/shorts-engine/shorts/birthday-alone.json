@@ -56,6 +56,13 @@
   ["ring", "face"]
  ],
  "track_y": 200,
+ "track": [
+  ["isolation", 0, "hook", "ring"],
+  ["pagetopractice", 28, "face", "dark"],
+  ["pianomagic", 0, "dark", "his"],
+  ["pickledpink", 0, "his", "end.the"],
+  ["isolation", 0, "end.the", "END"]
+ ],
  "lines": [
   {"id": "hook", "text": "She turned 25, and nobody came.", "after": 0.25},
   {"id": "alone", "text": "One cake. One couch. No guests.", "after": 0.15},
