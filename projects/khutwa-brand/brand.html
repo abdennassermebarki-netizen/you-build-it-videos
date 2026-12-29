@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Khutwa Dhikr brand images</title>
+<style>
+@font-face{font-family:Ar;src:url(../dhikr-gardens-and-rivers/fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:La;src:url(../dhikr-gardens-and-rivers/fonts/cormorant-garamond-latin-700-normal.woff2)}
+@font-face{font-family:Li;src:url(../dhikr-gardens-and-rivers/fonts/cormorant-garamond-latin-500-italic.woff2)}
+body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// ?kind=avatar (1080x1080, circle-safe) | ?kind=banner (1640x720, key content inside the central 1280x624)
+const kind = new URLSearchParams(location.search).get("kind") || "avatar", cv = document.getElementById("c"), TAU = Math.PI * 2;
+[cv.width, cv.height] = kind === "avatar" ? [1080, 1080] : [1640, 720]; const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+await Promise.all(["Ar", "La", "Li"].map(f => document.fonts.load(`60px ${f}`, f === "Ar" ? "خطوة" : "Khutwa")));
+const star = (R, r, n, rot = 0) => { g.beginPath(); for (let k = 0; k < n * 2; k++) { const a = rot + k * Math.PI / n, q = k % 2 ? r : R; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); };
+const gold = (R) => { const q = g.createLinearGradient(-R, -R, R, R); q.addColorStop(0, "#fff0bd"); q.addColorStop(.45, "#f3bf55"); q.addColorStop(1, "#b9751f"); return q; };
+function emblem(x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = "round";
+  let q = g.createRadialGradient(0, 0, 200, 0, 0, 560); q.addColorStop(0, "rgba(120,190,255,.75)"); q.addColorStop(1, "rgba(90,120,255,0)"); g.fillStyle = q; g.fillRect(-560, -560, 1120, 1120);
+  for (let i = 0; i < 33; i++) { const a = -Math.PI / 2 + i * TAU / 33, bx = Math.cos(a) * 462, by = Math.sin(a) * 462, r = 26; q = g.createRadialGradient(bx - 9, by - 10, 2, bx, by, r); q.addColorStop(0, "#fffbe6"); q.addColorStop(.4, "#ffc84f"); q.addColorStop(1, "#99560e"); g.fillStyle = q; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); }
+  g.shadowColor = "rgba(0,0,40,.55)"; g.shadowBlur = 40; g.shadowOffsetY = 14; star(415, 318, 8, Math.PI / 8); g.fillStyle = gold(400); g.fill(); g.shadowColor = "transparent";
+  star(392, 300, 8, Math.PI / 8); q = g.createRadialGradient(0, -60, 20, 0, 0, 400); q.addColorStop(0, "#3a55d8"); q.addColorStop(1, "#1a1f78"); g.fillStyle = q; g.fill();
+  star(372, 285, 8, Math.PI / 8); g.strokeStyle = "rgba(190,225,255,.75)"; g.lineWidth = 5; g.stroke();
+  for (const k of [1, 2, 5, 6]) { g.save(); g.rotate(Math.PI / 8 + k * TAU / 8); g.translate(318, 0); star(34, 13, 4); g.fillStyle = "#a99bff"; g.fill(); g.restore(); }
+  g.textAlign = "center"; g.direction = "rtl"; g.font = "312px Ar"; g.shadowColor = "rgba(5,5,50,.7)"; g.shadowBlur = 22; g.shadowOffsetY = 6; g.fillStyle = "#fff6dc";
+  const m = g.measureText("خطوة"); g.fillText("خطوة", (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); g.restore();
+}
+if (kind === "avatar") {
+  let q = g.createRadialGradient(540, 480, 60, 540, 540, 780); q.addColorStop(0, "#5a45c4"); q.addColorStop(.55, "#2d1c80"); q.addColorStop(1, "#0f0a3c"); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 170; i++) { const a = i * 2.39996, r = Math.sqrt(i / 170) * 760; g.fillStyle = `rgba(255,245,220,${.25 + .6 * ((i * 37 % 10) / 10)})`; g.beginPath(); g.arc(540 + Math.cos(a) * r, 540 + Math.sin(a) * r, 1.2 + (i * 53 % 10) / 4, 0, TAU); g.fill(); }
+  emblem(540, 540, 1);
+} else {
+  const im = new Image(); im.src = "scene.jpg"; await im.decode(); const k = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) * .35, im.width * k, im.height * k);
+  const q = g.createLinearGradient(0, 0, 900, 0); q.addColorStop(0, "rgba(10,26,88,.90)"); q.addColorStop(.62, "rgba(10,30,96,.74)"); q.addColorStop(1, "rgba(10,40,110,0)"); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  emblem(430, 262, .40); g.shadowColor = "rgba(0,0,40,.8)"; g.shadowBlur = 20; g.textAlign = "center"; g.fillStyle = "#fff"; g.font = "88px La"; g.fillText("Khutwa Dhikr", 430, 556); g.fillStyle = "#ffe0a0"; g.font = "46px Li"; g.fillText("One step. One dhikr.", 430, 618);
+}
+window.READY = true;
+</script>
