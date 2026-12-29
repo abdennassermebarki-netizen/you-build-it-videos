@@ -110,6 +110,7 @@ def drop(x, z, r):
 
 NOUR = dict(ink="2a1420", iris=("3a1a10", "8a4a1c", "e09a3c", "ffd98a"), blush="e8503f", blush2="a8402c", brow="2e1822", browth=.0125, lash=True, wink=-1, skin=(185, 118, 74))
 MILO = dict(ink="2e1a1c", iris=("0f3d3a", "1f7f6c", "7fd6a0", "d8ffd0"), blush="ff7a70", blush2="d9694f", brow="b84a1c", browth=.0150, lash=False, wink=1, skin=(242, 189, 151), freckles=((.215, .222), (.262, .226), (.238, .204)))
+LILA = dict(ink="1c1018", iris=("2a1546", "6b3fa8", "c79af0", "f0dcff"), blush="d9566a", blush2="8a3038", brow="1c121c", browth=.0120, lash=True, wink=1, skin=(134, 84, 58))
 if __name__ == "__main__":                                            # flat proof sheet: face.py out.png
     import sys; from PIL import Image, ImageDraw
     n = list(X); o = Image.new("RGB", (8 * 300, 4 * 262), "white"); d = ImageDraw.Draw(o)

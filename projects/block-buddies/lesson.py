@@ -17,6 +17,8 @@ if __name__ == "__main__":
     import film as F, bpy
     from mathutils import Vector, Quaternion
     T = F.T = load(EP); sm, lerp, clamp, sin, cos, pi, TALL = F.sm, F.lerp, F.clamp, math.sin, math.cos, math.pi, F.TALL
+    cast = dict(nour=F.nour, milo=F.milo)
+    if "lila" in T.BODY: import lila; cast["lila"] = lila.make(F)
     # flower with thirty petals, one per lesson
     for o in list(F.bloom.children): o.name.startswith("o") and bpy.data.objects.remove(o)
     F.ball((.135, .075, .135), F.core, F.bloom, (0, -.03, 0)); petals = []
@@ -29,7 +31,7 @@ if __name__ == "__main__":
     F.box((1.90, .06, 1.02), .02, slate, bd, (0, 0, 2.42)); [F.box((2.02, .10, .09), .03, wood, bd, (0, -.01, z)) for z in (1.90, 2.94)]; [F.box((.09, .10, 1.10), .03, wood, bd, (x, -.01, 2.42)) for x in (-.97, .97)]; [F.box((.08, .08, 2.0), .025, wood, bd, (x, .05, 1.0)) for x in (-.80, .80)]
     fnt = bpy.data.fonts.load(f"{HERE}/font/LilitaOne.ttf"); words = []
     for t0, tx in T.BOARD:
-        cu = bpy.data.curves.new("w", "FONT"); cu.body = tx; cu.font = fnt; cu.size = .50 if len(tx) < 8 else .44; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = .004; cu.materials.append(chalk); words.append((t0, F.put(bpy.data.objects.new("w", cu), bd, (0, -.04, 2.46), (pi / 2, 0, 0))))
+        cu = bpy.data.curves.new("w", "FONT"); cu.body = tx; cu.font = fnt; cu.size = .50 if len(tx) < 8 else .44 if len(tx) < 10 else .31; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.extrude = .004; cu.materials.append(chalk); words.append((t0, F.put(bpy.data.objects.new("w", cu), bd, (0, -.04, 2.46), (pi / 2, 0, 0))))
         if tx: words.append((t0, F.tube([(-.55, -.04, 2.13), (-.1, -.04, 2.17), (.55, -.04, 2.14)], .014, F.petB, bd)))
     # camera: it circles a point, pushes in, breathes a little
     def camera(t):
@@ -46,6 +48,7 @@ if __name__ == "__main__":
             u = 1. if d < .01 else sm(t0, t0 + d, t) + (.12 * sin(pi * clamp((t - t0) / d - .75, 0, 1)) if d < .4 else 0)      # small overshoot on quick moves
             for k, v in ch.items(): s[k] = tuple(lerp(a, b, u) for a, b in zip(s[k], v)) if isinstance(v, tuple) else lerp(s[k], v, u)
         return s
+    if "lila" in cast: cast["lila"].root.location = (60, 0, 0)
     def act(who, B, t):
         s = body(who, t); vx = (body(who, t + .02)["x"] - body(who, t - .02)["x"]) / .04; mv = clamp(abs(vx) / .35) if t > .1 and abs(vx) < 4 else 0; ph = s["x"] / .30 * pi; z = q = 0
         for w, a, d in T.JUMPS:
@@ -59,7 +62,7 @@ if __name__ == "__main__":
         h = s["head"]; B.pose(s["x"] + sh, -.02, z, s["yaw"], bob=.008 * sin(t * 2.6 + off) + .03 * abs(sin(ph)) * mv, lean=s["lean"], side=.05 * sin(ph) * mv, squash=q, legs=(leg(ph), leg(ph + pi)),
             head=(h[0] - .05 * k, h[1] + .035 * sin(t * 1.7 + off), h[2] + sh * 2), L=arm(s["L"], s["wL"]), R=arm(s["R"], -s["wR"]), e=F.acting(who, t), t=t)
     def frame(t):
-        act("nour", F.nour, t); act("milo", F.milo, t); P = T.PETAL; first = T.N == 1; g = F.pop((t - P + .28) * 1.25) if first else 1.; there = g > 0; tall = .62 + .38 * T.N / 30
+        [act(w, b, t) for w, b in cast.items() if abs(body(w, t)["x"]) < 50 or w in "nour milo"]; P = T.PETAL; first = T.N == 1; g = F.pop((t - P + .28) * 1.25) if first else 1.; there = g > 0; tall = .62 + .38 * T.N / 30
         q = sm(P - 1., P - .28, t) * (1 - sm(P - .28, P, t)); F.potE.rotation_euler = (0, .08 * q * sin(t * 55), .04 * q * sin(t * 41)); F.potE.scale = (1 + .07 * q,) * 2 + (1 - .07 * q,)
         F.sprout.scale = (.001,) * 3 if there else (1.25 + .2 * q,) * 3; F.sprout.rotation_euler = (0, .25 + .12 * sin(t * 2), 0)
         for o in stem: o.hide_render = not there

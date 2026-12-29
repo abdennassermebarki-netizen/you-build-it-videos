@@ -14,7 +14,7 @@ def warm(v):
     v = sosfilt(butter(2, 75, "high", fs=SR, output="sos"), np.concatenate([v, np.zeros(SR // 5)])); v = v + .42 * bp(v, 150, 420) + .10 * bp(v, 2400, 4600); k = SR // 60; e = np.sqrt(np.convolve(v ** 2, np.ones(k) / k, "same")) + 1e-5; r = e.max() * .30; v = v * np.where(e > r, (r / e) ** .40, 1)
     for d, g in ((.013, .10), (.021, .07), (.034, .045)): n = int(d * SR); v[n:] += g * sosfilt(butter(1, 4500, "low", fs=SR, output="sos"), v[:-n])
     return v
-for i, who, s, *_ in T.LINES: v = rd(f"{EP}/voice/{i}.wav"); v = warm(v); v = v * .16 / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)); add(V, v, s, 1., dict(nour=0, milo=.12)[who])
+for i, who, s, *_ in T.LINES: v = rd(f"{EP}/voice/{i}.wav"); v = warm(v); v = v * .16 / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)); add(V, v, s, 1., dict(nour=0, milo=.12, lila=.2)[who])
 a, b = T.TURN; add(X, pluck(1047, .5), a - .10, .05); add(X, pluck(1319, .6), a, .05)          # your turn
 for i, m in enumerate((72, 76, 79, 84)): add(X, pluck(hz(m), .9), T.PETAL + i * .07, .06)        # the petal opens
 env = np.abs(V).max(1); k = SR // 5; env = np.convolve(env, np.ones(k) / k, "same"); mix = V + X
