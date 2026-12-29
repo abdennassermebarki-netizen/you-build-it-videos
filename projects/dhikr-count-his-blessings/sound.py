@@ -72,7 +72,7 @@ def clip(name):
 one, two, last = clip("alhamdulillah-1"), clip("alhamdulillah-2"), clip("blessings-cannot-be-counted")
 for n in range(1, COUNT + 1):
     x = last if n == COUNT else one if n % 2 else two; i = int((beat(n) - .03) * SR); x = x * (1 if n in (1, 9, 17, 25, 33) else rng.uniform(.88, .97)); say[i:i + len(x)] += x
-talk = np.sqrt(np.convolve(say ** 2, np.ones(4800) / 4800, "same")); mix *= (.46 * (1 - .5 * np.clip(talk, 0, 1)))[:, None]; dry *= .56; say *= .19
+talk = np.sqrt(np.convolve(say ** 2, np.ones(4800) / 4800, "same")); mix *= (.46 * (1 - .5 * np.clip(talk, 0, 1)))[:, None]; dry *= (.56 - .20 * ss(beat(24), beat(26), t))[:, None]; mix *= (1 - .35 * ss(beat(24), beat(26), t) * (1 - ss(beat(COUNT) + 2.5, beat(COUNT) + 4, t)))[:, None]; say *= .19 * (1 + .15 * ss(beat(16), beat(18), t))
 L = int(2.6 * SR); u = np.arange(L) / SR; wet = np.zeros((N, 2))                                              # a mosque-like hall
 for c in (0, 1):
     ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 2600) ** 2) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .55 + say * .55, ir)[:N]
