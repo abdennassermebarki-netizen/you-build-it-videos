@@ -11,17 +11,25 @@ def pluck(f, d=.6): t = tt(d); return (np.sin(tau * f * t) + .35 * np.sin(tau * 
 def thud(f): t = tt(.14); return np.sin(tau * f * t * (1 - 1.2 * t)) * np.exp(-32 * t) + .25 * bp(rng.standard_normal(len(t)), 500, 2500) * np.exp(-70 * t)
 def whoosh(d=.28, a=600, b=3500): t = tt(d); return bp(rng.standard_normal(len(t)), a, b) * np.sin(np.pi * t / d) ** 2
 def rd(p): w = wave.open(p); sr = w.getframerate(); return resample_poly(np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768, SR // 1000, sr // 1000)
-for i, who, s, *_ in T.LINES: v = rd(f"{EP}/voice/{i}.wav"); v = v * .16 / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)); add(V, v, s, 1., dict(nour=-.15, milo=.15, narr=0)[who])
+def warm(v):
+    """a teacher close to the microphone: no rumble, soft body, clear consonants, even loudness, a touch of air"""
+    v = sosfilt(butter(2, 75, "high", fs=SR, output="sos"), np.concatenate([v, np.zeros(SR // 5)])); v = v + .22 * bp(v, 160, 380) + .18 * bp(v, 2600, 5200); k = SR // 60; e = np.sqrt(np.convolve(v ** 2, np.ones(k) / k, "same")) + 1e-5; r = e.max() * .30; v = v * np.where(e > r, (r / e) ** .40, 1)
+    for d, g in ((.013, .10), (.021, .07), (.034, .045)): n = int(d * SR); v[n:] += g * sosfilt(butter(1, 4500, "low", fs=SR, output="sos"), v[:-n])
+    return v
+for i, who, s, *_ in T.LINES: v = rd(f"{EP}/voice/{i}.wav"); v = warm(v); v = v * .16 / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)); add(V, v, s, 1., dict(nour=0, milo=.12)[who])
 for w in T.WAVES: [add(X, whoosh(.2, 900, 4000), w + .1 + .21 * i, .10, -.3 + .6 * (i % 2)) for i in range(4)]
 for _, a, d in T.JUMPS: add(X, whoosh(.2), a, .10); add(X, thud(105), a + d, .28)
-for c, n in T.CUTS[1:]: add(X, whoosh(.16, 500, 2500), c - .08, .035)
+for c, n in T.CUTS[1:]: add(X, whoosh(.14, 500, 2500), c - .07, .02)
+for c in T.WHIP: add(X, whoosh(.30, 700, 6000), c - .16, .20)
+for t0, a in T.PUNCH: add(X, thud(90), t0, 1.6 * a)
+for t0, _, _ in T.MARKS: [add(X, pluck(f, .25), t0 + .1 * i, .07) for i, f in enumerate((587, 698, 880))]
 a, b = T.TURN; add(X, pluck(1319, .5), a - 1.05, .13); add(X, pluck(1760, .5), a - .95, .13)
 for i in range(3): add(X, pluck(880, .12), a + i * (b - a) / 3, .09)
 add(X, pluck(1568, .6), b + .02, .12); add(X, pluck(2093, .6), b + .12, .12)
 P = T.PETAL; t = tt(.6); add(X, np.sin(tau * np.cumsum(200 + 480 * (t / .6) ** 2) / SR) * (t / .6) ** 2 * np.minimum(1, (.6 - t) / .02), P - .88, .10); t = tt(.2); add(X, np.sin(tau * np.cumsum(300 + 900 * t / .2) / SR) * np.exp(-14 * t), P - .28, .35)
 for i, m in enumerate((72, 76, 79, 84, 88, 91)): add(X, pluck(hz(m), .9), P + i * .055, .12, -.5 + i * .2)
 for tr, who in ((t0, w) for w in ("nour", "milo") for t0, d, ch in T.BODY[w] if d > 1 and "x" in ch): [add(X, thud(150 + 12 * (k % 2)), tr + .12 + k * .2, .22, .4) for k in range(5)]     # footsteps
-t = tt(.5); add(X, np.sin(tau * np.cumsum(420 - 330 * t / .5) / SR) * np.sin(np.pi * t / .5), T.CARD - .35, .09)       # "uh-oh"
+t = tt(.5); add(X, np.sin(tau * np.cumsum(420 - 330 * t / .5) / SR) * np.sin(np.pi * t / .5), T.CARD - .45, .09)       # "uh-oh"
 add(X, pluck(1047, .6), T.CARD + .75, .10); add(X, pluck(1568, .7), T.CARD + .87, .10)
 beat = .30; ch = [(48, (64, 67, 72)), (45, (60, 64, 69)), (41, (60, 65, 69)), (43, (62, 67, 71))]
 for i in range(int(T.DUR / beat)):
