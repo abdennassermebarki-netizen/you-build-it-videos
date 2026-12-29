@@ -22,10 +22,10 @@
   ["his", 5804940, 0.3, [0.45, 0.5, 1.05], [0.45, 0.5, 1.2], {"whip": 1}],
   ["his.friend", 5804935, 4, [0.45, 0.45, 1.2], [0.45, 0.45, 1.35]],
   ["loud", 5804942, 0.8, [0.33, 0.35, 1.15], [0.33, 0.28, 1.35], {"punch": 1}],
-  ["loud.cheered", 5804937, 3.4, [0.24, 0.35, 1.1], [0.235, 0.32, 1.25]],
+  ["loud.cheering", 5804937, 3.4, [0.24, 0.35, 1.1], [0.235, 0.32, 1.25]],
   ["loud$", 5804942, 2.2, [0.45, 0.45, 1], [0.5, 0.45, 1.08], {"punch": 1}],
   ["full", 5804937, 9.6, [0.62, 0.5, 1], [0.45, 0.5, 1.05]],
-  ["full.and", 5804942, 9.4, [0.35, 0.4, 1.05], [0.34, 0.35, 1.2]],
+  ["full.and", 5804937, 14.1, [0.24, 0.35, 1.1], [0.24, 0.32, 1.3]],
   ["end", 5804937, 12, [0.27, 0.35, 1.25], [0.27, 0.32, 1.4]],
   ["end.the", 5804945, 0.2, [0.5, 0.45, 1.1], [0.48, 0.42, 1.2]]
  ],
@@ -67,7 +67,7 @@
   {"id": "dark", "text": "Then the call ends, and the room goes quiet again.", "after": 0.55},
   {"id": "next", "text": "But she never forgot that feeling.", "after": 0.2},
   {"id": "his", "text": "So when her friend turned 25,", "after": 0.12},
-  {"id": "loud", "text": "guess who cheered the loudest.", "after": 1.0},
+  {"id": "loud", "text": "she was the one cheering the loudest.", "after": 1.0},
   {"id": "full", "text": "The room was full, and she made sure of it.", "after": 0.3},
   {"id": "end", "text": "Because she still remembers the night", "after": 0.05}
  ]

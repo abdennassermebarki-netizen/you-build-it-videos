@@ -8,7 +8,7 @@ Formula seen in their recent hits: one person or animal, a wrong first impressio
 |---|---|---|---|
 | Wed 30 | Homeless man, the dog comes back (made) | Waiting dog and newborn (scheduled 17:10) | Cat on a skateboard (made) |
 | Thu 31 | Little brother steals the ball (made) | Grandma dance battle (made) | Vet and the scared old dog (made) |
-| Fri 1 | Birthday alone, on a laptop | Dogs in matching raincoats | Baby who will not sleep |
+| Fri 1 | Birthday alone (made) | Dog gets rain boots (made) | Dad builds a crib (made) |
 | Sat 2 | Monkey mom with two babies | Man with two prosthetic legs | Three cats, one chair |
 | Sun 3 | Volunteers visit a lonely woman | First steps | Orangutan |
 | Mon 4 | Grandma surfer | Cat and the baby bump | Beekeepers and the smoke |
