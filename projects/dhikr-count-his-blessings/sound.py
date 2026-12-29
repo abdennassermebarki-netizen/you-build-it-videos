@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Clean nasheed-style soundtrack: humming voices (synthesised, no words), soft daf and tasbih beads.
+No instruments and no noise beds (no wind, rain or room hiss). Usage: sound.py out.wav"""
+import sys, wave
+import numpy as np
+from scipy.signal import fftconvolve, resample_poly
+SR, LO, COUNT, T0, STEP, DUR = 48000, 24000, 33, 0.95, 1.2, 48.0      # keep in sync with index.html
+N = int(DUR * SR); M = int(DUR * LO); tl = np.arange(M) / LO; rng = np.random.default_rng(1618)
+def ss(a, b, x): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
+beat = lambda n: T0 + (n - 1) * STEP
+D2 = 73.416
+hz = lambda semi: D2 * 2 ** (semi / 12)
+# (scale step in semitones above D, length in beats); D minor colour opening into F major for the meadow and mosque
+LINE = [(0, 2), (3, 1), (5, 1), (7, 2), (5, 1), (3, 1),  (7, 2), (8, 1), (7, 1), (5, 2), (3, 1), (2, 1),
+        (3, 2), (7, 1), (8, 1), (10, 2), (8, 1), (7, 1),  (10, 2), (12, 2), (10, 1), (8, 1), (7, 1), (5, 1),  (7, 2), (12, 5)]
+BASS = [(0, 8), (0, 4), (-2, 4), (3, 8), (3, 4), (-2, 4), (0, 7)]
+def contour(line, octave, glide, seed):
+    """Glided pitch in semitones plus a gentle breath-like swell on every note."""
+    r = np.random.default_rng(seed); st = np.full(M, float(line[0][0])); am = np.zeros(M); b = 1.0; prev = line[0][0]
+    for s, l in line:
+        a, e = beat(b) + r.uniform(-.02, .05), beat(b + l); k = ss(a - glide, a + glide, tl); st = st * (1 - k) + s * k
+        am = np.maximum(am, ss(a - .10, a + .22, tl) * (1 - ss(e - .16, e + .20, tl)) * (1 - .22 * ss(a + .3, e, tl))); b += l; prev = s
+    return st + octave * 12, am
+FORM = {"mm": ((280, 70, 1.0), (900, 160, .10), (2200, 260, .03)), "oo": ((340, 80, 1.0), (820, 130, .34), (2300, 260, .05)), "aa": ((680, 110, 1.0), (1150, 140, .62), (2650, 240, .14))}
+def env(f, v): return sum(g / (1 + ((f - c) / w) ** 2) for c, w, g in FORM[v]) + .012
+def choir(line, octave, voices, vowel, seed, spread, glide=.10):
+    out = np.zeros((M, 2)); r = np.random.default_rng(seed)
+    for v in range(voices):
+        st, am = contour(line, octave, glide, seed * 31 + v); vib = np.sin(2 * np.pi * (r.uniform(4.6, 5.5) * tl + r.random())) * r.uniform(.10, .18)
+        drift = .05 * np.sin(2 * np.pi * r.uniform(.12, .3) * tl + r.uniform(0, 6)) + r.uniform(-.07, .07); f0 = hz(st + vib * ss(0, .5, am) + drift); ph = 2 * np.pi * np.cumsum(f0) / LO; x = np.zeros(M); top = int(4200 / f0.max())
+        mixv = [(k, w) for k, w in vowel(tl)]
+        for h in range(1, top + 1):
+            fh = f0 * h; a = sum(w * env(fh, k) for k, w in mixv) * h ** -.75; x += a * np.sin(h * ph + r.uniform(0, 6))
+        p = r.uniform(-spread, spread); x *= am * r.uniform(.85, 1.1); out[:, 0] += x * np.sqrt((1 - p) / 2); out[:, 1] += x * np.sqrt((1 + p) / 2)
+    return out / np.sqrt(np.mean(out[am > .5] ** 2))
+open_ = lambda t: (("mm", 1 - ss(beat(1) - .1, beat(3), t) * .55 - .45 * ss(beat(17), beat(19), t)), ("oo", .55 * ss(beat(1) - .1, beat(3), t) * (1 - ss(beat(25), beat(27), t))), ("aa", .45 * ss(beat(17), beat(19), t) + .55 * ss(beat(25), beat(27), t)))
+hum = lambda t: (("mm", np.ones_like(t)),)
+arc = .74 + .10 * ss(beat(9), beat(10), tl) + .08 * ss(beat(17), beat(18), tl) + .14 * ss(beat(25), beat(28), tl)
+low = choir(LINE, 1, 6, open_, 5, .55); high = choir(LINE, 2, 5, open_, 9, .85); bass = choir(BASS, 1, 3, hum, 13, .25, .16); fifth = choir([(s + 7, l) for s, l in BASS], 1, 3, hum, 17, .6, .16)
+voice = (low * .30 + high * (.05 + .17 * ss(beat(15), beat(19), tl) + .10 * ss(beat(25), beat(27), tl))[:, None] + bass * .20 + fifth * .11) * arc[:, None]
+mix = np.stack([resample_poly(voice[:, c], 2, 1)[:N] for c in (0, 1)], 1); dry = np.zeros((N, 2)); t = np.arange(N) / SR
+sw = int(T0 * SR) + 2400; u = np.arange(sw) / SR; k = u / u[-1]                                           # a hummed breath rising into the first burst
+for f, g in ((hz(12), 1), (hz(19), .6), (hz(24), .4)):
+    ph = 2 * np.pi * np.cumsum(f * (1 + .004 * np.sin(2 * np.pi * 5 * u))) / SR; x = sum(env(f * h, "oo") * h ** -.8 * np.sin(h * ph) for h in range(1, 12)); mix[:sw] += (x * k ** 2 * (1 - ss(.94, 1, k)) * .10 * g)[:, None]
+def put(x, at, g=1.0, pan=0.0):
+    i = int(at * SR)
+    if 0 <= i < N: x = x[: N - i]; dry[i:i + len(x), 0] += x * g * np.sqrt((1 - pan) / 2); dry[i:i + len(x), 1] += x * g * np.sqrt((1 + pan) / 2)
+def doum(f=82, s=1.0):                                                                                    # frame drum: circular-membrane modes
+    u = np.arange(int(.75 * SR)) / SR; b = 1 + .22 * np.exp(-u * 38); return sum(a * np.sin(2 * np.pi * np.cumsum(f * r * b) / SR) * np.exp(-u * d) for r, a, d in ((1, 1, 7.5), (1.593, .42, 13), (2.135, .25, 19), (2.295, .16, 22), (2.917, .16, 30), (5.4, .20, 34), (7.3, .12, 42))) * ss(0, .003, u) * s
+def tak(f=310):
+    u = np.arange(int(.20 * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * r * u + r) * np.exp(-u * d) for r, a, d in ((1, 1, 34), (1.59, .7, 42), (2.14, .5, 52), (2.92, .35, 66), (4.06, .22, 85), (5.6, .12, 110))) * ss(0, .0015, u)
+def bead(det):
+    u = np.arange(int(.14 * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * det * u) * np.exp(-u * q) for f, a, q in ((1180, 1, 80), (2240, .5, 115), (3650, .22, 175))) * ss(0, .0008, u)
+def drop(f0, d=9):
+    u = np.arange(int(.7 * SR)) / SR; return np.sin(2 * np.pi * f0 * u) * np.exp(-u * d) * ss(0, .004, u)
+MEL = []; [MEL.extend([s] * int(l)) for s, l in LINE]
+for n in range(1, COUNT + 1):
+    at = beat(n); big = n in (1, 9, 17, 25, 33)
+    put(doum(76 if big else 84), at, .62 if big else .48); det = rng.uniform(.98, 1.02); put(bead(det), at, .34, .15); put(bead(det * 1.03), at + .036, .15, .2)
+    if n < COUNT and n > 1: put(tak(), at + STEP / 2, .10 if n % 2 else .15, -.3)
+    if n >= 9 and n % 4 == 0: put(tak(340), at + STEP * .75, .09, .3)
+    for j, s in enumerate((24, 31) if not big else (24, 31, 36)): put(drop(hz(MEL[n - 1] + s) if s != 31 else hz(MEL[n - 1] + 24) * 1.5), at + .03 + j * .07, .040 if not big else .058, (-.5, .5, 0)[j])   # the blessing appears
+for i in range(16): put(drop(hz(rng.choice([39, 43, 46, 48, 51])), 16), beat(17) + .1 + i * .083 + rng.uniform(0, .03), .020, rng.uniform(-.8, .8))   # raindrops, tonal
+for at0, base in ((beat(21) + .05, 3100), (beat(21) + .75, 3500), (beat(23) + .5, 2900)):                                                             # one bird, clearly
+    for j in range(4): m = int(.075 * SR); u = np.arange(m) / m; put(np.sin(2 * np.pi * np.cumsum(base * (1 + .16 * np.sin(np.pi * u * 2)) * (1 + .03 * j)) / SR) * np.sin(np.pi * u) ** 1.6, at0 + j * .115, .022, .5)
+dry *= (1 + .55 * ss(beat(16), beat(17), t) + .75 * ss(beat(24), beat(25), t))[:, None]; since = np.mod(t - T0, STEP); mix *= ((.42 - .05 * ss(beat(16), beat(17), t) - .09 * ss(beat(24), beat(26), t)) * (1 - .42 * np.exp(-since * 6) * ss(0, .01, since) * (t > T0) * (t < beat(COUNT) + STEP)))[:, None]   # voices make room for each count
+L = int(2.6 * SR); u = np.arange(L) / SR; wet = np.zeros((N, 2))                                              # a mosque-like hall
+for c in (0, 1):
+    ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 2600) ** 2) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .55, ir)[:N]
+out = mix + dry + wet * .36; out *= (1 - ss(DUR - 1.3, DUR, t))[:, None] * ss(0, .05, t)[:, None]; out = np.tanh(out / np.abs(out).max() * .9); out *= .86 / np.abs(out).max()
+with wave.open(sys.argv[1], "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((out * 32767).astype("<i2").tobytes())
