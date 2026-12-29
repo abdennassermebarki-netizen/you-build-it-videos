@@ -1,0 +1,66 @@
+{
+ "speed": 1.0,
+ "bpm": 88,
+ "key": ["two", "arms", "hugging", "leaving", "second", "tree", "snack", "mom", "forget", "quiet", "alone", "back", "bath", "both"],
+ "shots": [
+  ["hook", 7710030, 3.4, [0.47, 0.45, 1], [0.46, 0.42, 1.2]],
+  ["hook.and", 7709984, 0.1, [0.33, 0.55, 1.15], [0.62, 0.55, 1.15]],
+  ["one", 7710013, 2.7, [0.42, 0.55, 1.05], [0.42, 0.6, 1.3]],
+  ["one.hugging", 7709984, 2.0, [0.68, 0.62, 1.4], [0.68, 0.62, 1.7]],
+  ["two", 7709984, 4.2, [0.3, 0.55, 1.2], [0.28, 0.55, 1.45]],
+  ["two.always", 7710030, 5.2, [0.44, 0.5, 1.1], [0.42, 0.55, 1.35]],
+  ["look", 7710013, 22.6, [0.58, 0.45, 1], [0.58, 0.42, 1.12]],
+  ["gone", 7710017, 12.0, [0.54, 0.45, 1], [0.5, 0.42, 1.25], {"whip": 1}],
+  ["snack", 7710018, 0.3, [0.4, 0.45, 1], [0.4, 0.45, 1.15]],
+  ["snack.and", 7710018, 4.2, [0.42, 0.45, 1.0], [0.42, 0.45, 1.12]],
+  ["mom", 7710013, 20, [0.6, 0.4, 1.1], [0.6, 0.36, 1.55], {"punch": 1}],
+  ["quiet", 7709985, 14.5, [0.45, 0.45, 1], [0.45, 0.42, 1.2]],
+  ["quiet.and", 7710016, 9.2, [0.37, 0.5, 1.05], [0.37, 0.48, 1.3]],
+  ["where", 7710018, 15.4, [0.42, 0.45, 1], [0.4, 0.42, 1.15]],
+  ["back", 7709984, 8.0, [0.36, 0.5, 1.05], [0.37, 0.5, 1.2], {"whip": -1}],
+  ["bath", 7710013, 15.0, [0.47, 0.5, 1], [0.45, 0.52, 1.15]],
+  ["bath.every", 7710019, 8.0, [0.52, 0.5, 1.05], [0.55, 0.47, 1.2]],
+  ["bath.bath", 7710013, 17.4, [0.43, 0.6, 1.2], [0.43, 0.62, 1.5]],
+  ["both", 7710030, 6.0, [0.46, 0.5, 1], [0.45, 0.52, 1.15]],
+  ["both.both", 7709984, 9.4, [0.34, 0.5, 1], [0.72, 0.5, 1]],
+  ["both.until", 7709984, 4.6, [0.3, 0.55, 1.2], [0.27, 0.55, 1.4]],
+  ["end", 7710030, 2.6, [0.47, 0.45, 1.1], [0.47, 0.45, 1]]
+ ],
+ "tracker": [
+  ["one", "BABIES WITH MOM", "2 / 2", "g"],
+  ["gone", "BABIES WITH MOM", "1 / 2", "r"],
+  ["back", "BABIES WITH MOM", "2 / 2", "g"],
+  ["both.until", "BABIES WITH MOM", "FOR NOW", "y"]
+ ],
+ "tracker_end": "end",
+ "music": [
+  ["hook", "quiet", "playful"],
+  ["quiet", "back", "lonely"],
+  ["back", "END", "warm"]
+ ],
+ "look": {"sat": 1.18, "gain": 1.35, "warm": 1.03, "cool": 1.0},
+ "sfx": [
+  ["347557", 1, 2.6, "gone-.1", -20, 200],
+  ["400926", 1, 3.2, "snack+.2", -17, 200]
+ ],
+ "amb": [
+  ["151773", "hook", "END", -28]
+ ],
+ "hush": [],
+ "track_y": 200,
+ "lines": [
+  {"id": "hook", "text": "This mom has two babies, and only two arms.", "after": 0.25},
+  {"id": "one", "text": "One baby is always hugging her.", "after": 0.15},
+  {"id": "two", "text": "The other one is always leaving.", "after": 0.25},
+  {"id": "look", "text": "She looks away for one second,", "after": 0.1},
+  {"id": "gone", "text": "and he's halfway up a tree.", "after": 0.3},
+  {"id": "snack", "text": "Then he finds a snack, and forgets he has a mom.", "after": 0.4},
+  {"id": "mom", "text": "Mom did not forget.", "after": 0.45},
+  {"id": "quiet", "text": "But then the forest goes quiet, and he's all alone.", "after": 0.4},
+  {"id": "where", "text": "So where does he go?", "after": 0.4},
+  {"id": "back", "text": "Straight back to Mom.", "after": 0.3},
+  {"id": "bath", "text": "Then comes the part every kid hates. Bath time.", "after": 0.3},
+  {"id": "both", "text": "Two babies. Both home. Until tomorrow,", "after": 0.12},
+  {"id": "end", "text": "because", "after": 0.05}
+ ]
+}

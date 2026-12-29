@@ -1,0 +1,70 @@
+{
+ "speed": 1.0,
+ "bpm": 104,
+ "key": ["three", "two", "chair", "chairs", "floor", "stares", "boss", "paw", "empty", "king", "down", "nobody"],
+ "shots": [
+  ["hook", 6853920, 26.0, [0.48, 0.7, 1.1], [0.48, 0.68, 1.2]],
+  ["hook.two", 6853917, 0.3, [0.2, 0.45, 1.05], [0.7, 0.45, 1.05]],
+  ["white", 6853917, 3.5, [0.19, 0.42, 1.3], [0.19, 0.42, 1.8]],
+  ["black", 6853917, 6.7, [0.68, 0.42, 1.3], [0.68, 0.42, 1.8]],
+  ["black.other", 6853914, 12.3, [0.5, 0.42, 1], [0.5, 0.4, 1.15], {"punch": 1}],
+  ["floor", 6853906, 24.6, [0.55, 0.45, 1], [0.55, 0.35, 1.35]],
+  ["wait", 6853912, 7.8, [0.5, 0.6, 1], [0.62, 0.75, 1.35]],
+  ["wait.and", 6853904, 7.2, [0.42, 0.45, 1], [0.42, 0.38, 1.3]],
+  ["paw", 6853916, 0.6, [0.46, 0.4, 1], [0.44, 0.4, 1.1]],
+  ["paw.he", 6853909, 11.1, [0.62, 0.4, 1], [0.68, 0.6, 1.1]],
+  ["paw.one", 6853909, 14.6, [0.6, 0.6, 1], [0.6, 0.55, 1.1]],
+  ["walk", 6853918, 1.3, [0.84, 0.6, 1], [0.34, 0.6, 1]],
+  ["then", 6853905, 2.5, [0.46, 0.55, 1], [0.62, 0.55, 1]],
+  ["then.the", 6853907, 11.2, [0.58, 0.45, 1], [0.58, 0.42, 1.35]],
+  ["go", 6853902, 0.35, [0.52, 0.5, 1], [0.57, 0.45, 1.1], {"whip": 1}],
+  ["king", 6853903, 16.0, [0.6, 0.4, 1], [0.6, 0.35, 1.2], {"punch": 1}],
+  ["king.king", 6853903, 22.4, [0.6, 0.35, 1.05], [0.65, 0.3, 1.3]],
+  ["check", 6853903, 25.6, [0.5, 0.5, 1], [0.6, 0.45, 1.2]],
+  ["check.he#2", 6853902, 6.3, [0.62, 0.4, 1.15], [0.65, 0.4, 1.5]],
+  ["down", 6853903, 4.7, [0.5, 0.45, 1], [0.55, 0.55, 1]],
+  ["all", 6853901, 4.4, [0.22, 0.5, 1.05], [0.8, 0.5, 1.05]],
+  ["all.and", 6853920, 6.7, [0.5, 0.7, 1.05], [0.45, 0.7, 1.15]],
+  ["all.wants", 6853907, 4.6, [0.55, 0.4, 1.05], [0.55, 0.35, 1.3]],
+  ["end", 6853920, 24.6, [0.48, 0.7, 1.2], [0.48, 0.7, 1.1]]
+ ],
+ "tracker": [
+  ["white", "CHAIRS TAKEN", "1 / 2", "y"],
+  ["black", "CHAIRS TAKEN", "2 / 2", "r"],
+  ["then.the", "CHAIRS TAKEN", "1 FREE!", "g"],
+  ["king", "CHAIRS TAKEN", "FINALLY HIS", "g"],
+  ["all", "CHAIRS TAKEN", "0 / 2", "w"]
+ ],
+ "tracker_end": "end",
+ "music": [
+  ["hook", "then.the", "playful"],
+  ["go", "END", "playful"]
+ ],
+ "look": {"sat": 1.12, "gain": 1.1, "warm": 1.03, "cool": 1.0},
+ "sfx": [
+  ["213346", 0, 1.4, "black.other", -18, 200],
+  ["146968", 0.2, 1.5, "paw$-.1", -24, 150],
+  ["159645", 0, 0.9, "go+.8", -20, 200],
+  ["372900", 0, 1.2, "wait$-.1", -20, 150]
+ ],
+ "hush": [
+  ["then.the", "go"]
+ ],
+ "track_y": 200,
+ "lines": [
+  {"id": "hook", "text": "Three cats. Two chairs.", "after": 0.25},
+  {"id": "white", "text": "The white one has a chair.", "after": 0.12},
+  {"id": "black", "text": "The black one has the other.", "after": 0.15},
+  {"id": "floor", "text": "And this guy gets the floor.", "after": 0.3},
+  {"id": "wait", "text": "So he waits. And he stares.", "after": 0.25},
+  {"id": "paw", "text": "The boss doesn't even move. He just lets one paw hang down.", "after": 0.25},
+  {"id": "walk", "text": "So he goes for a walk.", "after": 0.15},
+  {"id": "then", "text": "And when he comes back, the chair is empty.", "after": 0.35},
+  {"id": "go", "text": "He goes for it!", "after": 0.5},
+  {"id": "king", "text": "Look at him. King of the chair.", "after": 0.3},
+  {"id": "check", "text": "He checks the view. He checks the pillow.", "after": 0.3},
+  {"id": "down", "text": "And then, he gets down.", "after": 0.5},
+  {"id": "all", "text": "Now all three are on the floor, and nobody wants the chairs.", "after": 0.3},
+  {"id": "end", "text": "Okay, one more time.", "after": 0.1}
+ ]
+}
