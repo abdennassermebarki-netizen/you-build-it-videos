@@ -40,7 +40,7 @@ if __name__ == "__main__":
         d = lerp(c["d0"], c["d1"], u); x = lerp(c["x"], c.get("x1", c["x"]), u); y = c["yaw"]; aim = Vector((x, 0, c["aim"])); h = .0035 * d * (1 + 1.6 * c.get("hand", 0)); p = Vector((x + d * sin(y) + h * sin(t * 1.9 + i), -d * cos(y), c["z"] + h * sin(t * 2.7 + 2 * i)))
         sh = .035 * math.exp(-7 * (t - T.PETAL)) if t >= T.PETAL else 0; aim += Vector((sh * sin(t * 90), 0, sh * cos(t * 77))); F.cam.location = p; F.cam.rotation_euler = ((aim - p).to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), c.get("roll", 0))).to_euler()
         F.cd.lens = c["lens"] * (1 if TALL else 1.35); F.cd.dof.focus_distance = c.get("focus", d - .30); F.cd.dof.aperture_fstop = 1.4 if d > 4.2 else 2.8 if d > 2.2 else 5.6
-    ZERO = dict(x=0., yaw=0., lean=0., head=(0, 0, 0), L=T.REST, R=T.REST, wL=0., wR=0., shiver=0.)
+    ZERO = dict(x=0., y=-.02, yaw=0., lean=0., head=(0, 0, 0), L=T.REST, R=T.REST, wL=0., wR=0., shiver=0.)
     def body(who, t):
         s = dict(ZERO)
         for t0, d, ch in T.BODY[who]:
@@ -60,10 +60,26 @@ if __name__ == "__main__":
         v = T.syllable(who, t); k = v[1] if v else 0; off = 0 if who == "nour" else 1; sh = s["shiver"] * .012 * sin(t * 75)
         arm = lambda a, w: (a[0], a[1], a[2], a[3] + w * .45 * sin(t * 15))
         leg = lambda p: (.55 * sin(p) * mv, .07 * max(0, cos(p)) * mv)
-        h = s["head"]; B.pose(s["x"] + sh, -.02, z, s["yaw"], bob=.008 * sin(t * 2.6 + off) + .03 * abs(sin(ph)) * mv, lean=s["lean"], side=.05 * sin(ph) * mv, squash=q, legs=(leg(ph), leg(ph + pi)),
+        h = s["head"]; B.pose(s["x"] + sh, s["y"], z, s["yaw"], bob=.008 * sin(t * 2.6 + off) + .03 * abs(sin(ph)) * mv, lean=s["lean"], side=.05 * sin(ph) * mv, squash=q, legs=(leg(ph), leg(ph + pi)),
             head=(h[0] - .05 * k, h[1] + .035 * sin(t * 1.7 + off), h[2] + sh * 2), L=arm(s["L"], s["wL"]), R=arm(s["R"], -s["wR"]), e=F.acting(who, t), t=t)
+    def shake(t):
+        """two people hold hands: both right arms reach for the same moving point (two bones each)"""
+        for a, b, amp, fq in getattr(T, "HOLD", []):
+            if not a <= t < b: continue
+            p = amp * sin(fq * t); u = sm(a, a + .12, t) if a == T.HOLD[0][0] else 1.; cast["lila"].hips.location.z += .30 * max(0, amp - .05) * sin(fq * t - .8); cast["lila"].head.rotation_euler.x += 1.1 * max(0, amp - .05) * sin(fq * t - 1.4); bpy.context.view_layer.update()
+            sh = {w: cast[w].arm[-1].matrix_world.translation.copy() for w in ("milo", "lila")}; mid = (sh["milo"] + sh["lila"]) / 2; mid.z = .80 + p
+            for w in sh:
+                B = cast[w]; back = (sh[w] - mid); back.z = 0; v = B.torso.matrix_world.to_3x3().inverted() @ (mid + back.normalized() * .05 - sh[w]); l1, l2 = .20, .215; d = min(v.length, l1 + l2 - .002)
+                e = math.acos(clamp((d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1)); f = math.asin(clamp(-v.y / v.length, -1, 1)) - math.atan2(l2 * sin(e), l1 + l2 * cos(e)); o = math.atan2(-v.x, -v.z)
+                if v.z > 0: o = math.atan2(v.x, v.z); f = pi - math.asin(clamp(-v.y / v.length, -1, 1)) - math.atan2(l2 * sin(e), l1 + l2 * cos(e))
+                r0, e0 = B.arm[-1].rotation_euler, B.elbow[-1].rotation_euler; B.arm[-1].rotation_euler = (lerp(r0.x, -f, u), lerp(r0.y, o, u), 0); B.elbow[-1].rotation_euler = (lerp(e0.x, -e, u), lerp(e0.y, 0, u), 0); B.gap = (v.length - d)
+    if getattr(T, "COOKIE", None):
+        ck = F.empty(cast["lila"].hand[-1], (0, -.15, -.05)); F.lathe([(0, -.022), (.115, -.022), (.140, 0), (.118, .026), (0, .032)], F.mat("cookie", "d9944f", .8, .012, 40), ck); chip = F.mat("chip", "4a2a1c", .4, coat=.3)
+        [F.ball((.021, .021, .014), chip, ck, (r * cos(a), r * sin(a), s * .029)) for r, a in ((.02, 1), (.075, .3), (.08, 1.7), (.07, 2.9), (.085, 4.1), (.075, 5.3)) for s in (-1, 1)]
     def frame(t):
-        [act(w, b, t) for w, b in cast.items() if abs(body(w, t)["x"]) < 50 or w in "nour milo"]; P = T.PETAL; first = T.N == 1; g = F.pop((t - P + .28) * 1.25) if first else 1.; there = g > 0; tall = .62 + .38 * T.N / 30
+        if getattr(T, "COOKIE", None):
+            for o in ck.children: o.hide_render = t < T.COOKIE
+        [act(w, b, t) for w, b in cast.items() if abs(body(w, t)["x"]) < 50 or w in "nour milo"]; shake(t); P = T.PETAL; first = T.N == 1; g = F.pop((t - P + .28) * 1.25) if first else 1.; there = g > 0; tall = .62 + .38 * T.N / 30
         q = sm(P - 1., P - .28, t) * (1 - sm(P - .28, P, t)); F.potE.rotation_euler = (0, .08 * q * sin(t * 55), .04 * q * sin(t * 41)); F.potE.scale = (1 + .07 * q,) * 2 + (1 - .07 * q,)
         F.sprout.scale = (.001,) * 3 if there else (1.25 + .2 * q,) * 3; F.sprout.rotation_euler = (0, .25 + .12 * sin(t * 2), 0)
         for o in stem: o.hide_render = not there
