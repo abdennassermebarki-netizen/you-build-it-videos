@@ -33,10 +33,10 @@ def overlay(im, t, T, G):
     G["pill"](d, 54, 118, [("GUESS THE WORD!", G["YEL"], G["DARK"]), (f"{i + 1}/{len(T.GAME)}", G["CREAM"], G["DARK"])], 50)
     k = ease((t - a) / .24) if i else 1.; hit = math.exp(-7 * (t - right)) * .10 if right and t >= right else 0; end = t >= T.END; paste(im, card(G, what), 540, 1430, (.6 + .4 * k) * (1 + hit + (.015 * math.sin(t * 5) if end else 0)))
     for q, (n, who, s, _, _, c, _) in enumerate(T.LINES):
-        cs, sg = [x.strip() for x in c.split("/")], T.M[n]["segs"]; last = T.LINES[q + 1][2] if q + 1 < len(T.LINES) else 1e9
+        cs, sg = [x.strip() for x in c.split("/")], T.M[n]["segs"]; last = T.LINES[q + 1][2] - .04 if q + 1 < len(T.LINES) else 1e9
         for j, (x, (u, w)) in enumerate(zip(cs, sg)):
             x = x.lstrip("-xv ") if c[0:1] in "-xv" and j == 0 else x; e = s + sg[j + 1][0] - .03 if j + 1 < len(sg) else min(s + w + .75, last, b)
-            if x and s + u - .03 <= t < e: guess(im, d, G, c[0], x, .7 + .3 * ease((t - s - u + .03) / .16))
+            if x and not end and s + u - .03 <= t < e: guess(im, d, G, c[0], x, .7 + .3 * ease((t - s - u + .03) / .16))
     if end:
         k = .6 + .4 * ease((t - T.END) / .22); G["words"](d, 540, 375, "WRITE YOUR|*ANSWER!*", 138, k); [paste(im, pic("backhand-index-pointing-down", 130), x, 1745 + 14 * math.sin(t * 8)) for x in (300, 540, 780)]
     return im
