@@ -17,7 +17,7 @@ LINES = [
  ("n8", "nour", 23.95, "And now! / Bye-bye!", .88, "AND NOW… / *BYE-BYE!*", .20),
  ("m5", "milo", 26.05, "Bye-bye!", .85, "*BYE-BYE!*", 0),
  ("n9", "nour", 28.05, "Wait!", .92, "WAIT!", 0),
- ("n10", "nour", 28.95, "And, you are?", .85, "AND YOU ARE…?", 0),
+ ("n10", "nour", 28.95, "And you are?", .82, "AND YOU ARE…?", 0),
  ("m6", "milo", 31.15, "Hello?", .75, "*HELLO?*", 0),
  ("n11", "nour", 32.35, "Oh no! / Lesson two, tomorrow! / Bye!", .92, " /  / ", .10),
 ]

@@ -50,8 +50,8 @@ def overlay(im, t):
             words(d, W / 2, 510, T.SAY, 190, .6 + .4 * ease((t - a + .1) / .2)); x, y, r = W / 2, 1480, 118; u = max(0, min(1, (t - a) / (b - a))); d.ellipse((x - r - 16, y - r - 16, x + r + 16, y + r + 16), fill=DARK); d.ellipse((x - r, y - r, x + r, y + r), fill=PINK)
             d.arc((x - r - 8, y - r - 8, x + r + 8, y + r + 8), -90, -90 + 360 * (1 - u), fill=YEL, width=18); mic(d, x, y, 120 + 7 * math.sin(t * 9))
     P = T.PETAL + .1
-    if P <= t < P + 2.9:
-        k = ease((t - P) / .22) * (1 if t < P + 2.7 else max(.01, (P + 2.9 - t) / .2)); r = 88 * k; x, y = W - 175, 420
+    if P <= t < P + 2.05:
+        k = ease((t - P) / .22) * (1 if t < P + 1.85 else max(.01, (P + 2.05 - t) / .2)); r = 88 * k; x, y = W - 175, 420
         if k > .2: d.ellipse((x - r * 1.35, y - r * 1.35, x + r * 1.35, y + r * 1.35), fill=DARK); petals(d, x, y, r, T.N); d.text((x, y), f"{T.N}/30", font=font(56 * k), anchor="mm", fill=CREAM)
     if t >= T.CARD:
         words(d, W / 2, 250, f"*LESSON {T.N + 1}*", 175, .6 + .4 * ease((t - T.CARD) / .22))
