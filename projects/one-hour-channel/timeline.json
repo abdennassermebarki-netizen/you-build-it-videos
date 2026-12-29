@@ -1,0 +1,1429 @@
+{
+ "duration": 77.54,
+ "scenes": [
+  {
+   "scene": "hook",
+   "start": 0.3,
+   "end": 8.06,
+   "words": [
+    {
+     "text": "Can",
+     "start": 0.3,
+     "end": 0.4
+    },
+    {
+     "text": "a",
+     "start": 0.4,
+     "end": 0.46
+    },
+    {
+     "text": "swarm",
+     "start": 0.46,
+     "end": 0.76
+    },
+    {
+     "text": "of",
+     "start": 0.76,
+     "end": 1.02
+    },
+    {
+     "text": "AI",
+     "start": 1.02,
+     "end": 1.28
+    },
+    {
+     "text": "agents",
+     "start": 1.28,
+     "end": 1.9
+    },
+    {
+     "text": "build",
+     "start": 1.9,
+     "end": 2.52
+    },
+    {
+     "text": "a",
+     "start": 2.52,
+     "end": 2.68
+    },
+    {
+     "text": "YouTube",
+     "start": 2.68,
+     "end": 2.82
+    },
+    {
+     "text": "channel",
+     "start": 2.82,
+     "end": 3.42
+    },
+    {
+     "text": "in",
+     "start": 3.42,
+     "end": 3.7
+    },
+    {
+     "text": "one",
+     "start": 3.7,
+     "end": 3.88
+    },
+    {
+     "text": "hour?",
+     "start": 3.88,
+     "end": 4.26
+    },
+    {
+     "text": "No",
+     "start": 4.661,
+     "end": 4.861
+    },
+    {
+     "text": "filming.",
+     "start": 4.861,
+     "end": 5.241
+    },
+    {
+     "text": "Just",
+     "start": 5.835,
+     "end": 6.015
+    },
+    {
+     "text": "prompts,",
+     "start": 6.015,
+     "end": 6.335
+    },
+    {
+     "text": "and",
+     "start": 6.335,
+     "end": 6.775
+    },
+    {
+     "text": "a",
+     "start": 6.775,
+     "end": 6.855
+    },
+    {
+     "text": "twenty",
+     "start": 6.855,
+     "end": 7.035
+    },
+    {
+     "text": "dollar",
+     "start": 7.035,
+     "end": 7.215
+    },
+    {
+     "text": "plan.",
+     "start": 7.215,
+     "end": 7.735
+    }
+   ]
+  },
+  {
+   "scene": "goal",
+   "start": 8.52,
+   "end": 13.953,
+   "words": [
+    {
+     "text": "The",
+     "start": 8.52,
+     "end": 8.62
+    },
+    {
+     "text": "target?",
+     "start": 8.62,
+     "end": 8.96
+    },
+    {
+     "text": "Faceless",
+     "start": 9.609,
+     "end": 9.989
+    },
+    {
+     "text": "Shorts",
+     "start": 9.989,
+     "end": 10.429
+    },
+    {
+     "text": "channels,",
+     "start": 10.429,
+     "end": 10.789
+    },
+    {
+     "text": "said",
+     "start": 10.789,
+     "end": 11.529
+    },
+    {
+     "text": "to",
+     "start": 11.529,
+     "end": 11.709
+    },
+    {
+     "text": "earn",
+     "start": 11.709,
+     "end": 11.889
+    },
+    {
+     "text": "over",
+     "start": 11.889,
+     "end": 12.129
+    },
+    {
+     "text": "fifty",
+     "start": 12.129,
+     "end": 12.354
+    },
+    {
+     "text": "thousand",
+     "start": 12.354,
+     "end": 12.714
+    },
+    {
+     "text": "dollars",
+     "start": 12.714,
+     "end": 13.029
+    },
+    {
+     "text": "a",
+     "start": 13.029,
+     "end": 13.629
+    },
+    {
+     "text": "month.",
+     "start": 13.629,
+     "end": 13.809
+    }
+   ]
+  },
+  {
+   "scene": "research",
+   "start": 14.413,
+   "end": 20.677,
+   "words": [
+    {
+     "text": "First,",
+     "start": 14.413,
+     "end": 14.693
+    },
+    {
+     "text": "the",
+     "start": 14.873,
+     "end": 14.893
+    },
+    {
+     "text": "agents",
+     "start": 14.893,
+     "end": 15.173
+    },
+    {
+     "text": "go",
+     "start": 15.173,
+     "end": 15.493
+    },
+    {
+     "text": "hunting.",
+     "start": 15.493,
+     "end": 15.793
+    },
+    {
+     "text": "They",
+     "start": 16.388,
+     "end": 16.468
+    },
+    {
+     "text": "find",
+     "start": 16.468,
+     "end": 16.728
+    },
+    {
+     "text": "fifty-six",
+     "start": 16.728,
+     "end": 17.228
+    },
+    {
+     "text": "similar",
+     "start": 17.228,
+     "end": 17.828
+    },
+    {
+     "text": "channels.",
+     "start": 17.828,
+     "end": 18.228
+    },
+    {
+     "text": "Only",
+     "start": 18.855,
+     "end": 19.075
+    },
+    {
+     "text": "twenty-five",
+     "start": 19.075,
+     "end": 19.575
+    },
+    {
+     "text": "pass",
+     "start": 19.575,
+     "end": 19.915
+    },
+    {
+     "text": "the",
+     "start": 19.915,
+     "end": 20.195
+    },
+    {
+     "text": "check.",
+     "start": 20.195,
+     "end": 20.395
+    }
+   ]
+  },
+  {
+   "scene": "money",
+   "start": 21.137,
+   "end": 29.058,
+   "words": [
+    {
+     "text": "But",
+     "start": 21.137,
+     "end": 21.217
+    },
+    {
+     "text": "can",
+     "start": 21.217,
+     "end": 21.357
+    },
+    {
+     "text": "edited",
+     "start": 21.357,
+     "end": 21.697
+    },
+    {
+     "text": "clips",
+     "start": 21.697,
+     "end": 22.057
+    },
+    {
+     "text": "earn",
+     "start": 22.057,
+     "end": 22.377
+    },
+    {
+     "text": "money?",
+     "start": 22.377,
+     "end": 22.637
+    },
+    {
+     "text": "The",
+     "start": 23.149,
+     "end": 23.229
+    },
+    {
+     "text": "answer",
+     "start": 23.229,
+     "end": 23.489
+    },
+    {
+     "text": "they",
+     "start": 23.489,
+     "end": 23.769
+    },
+    {
+     "text": "find",
+     "start": 23.769,
+     "end": 24.109
+    },
+    {
+     "text": "is",
+     "start": 24.109,
+     "end": 24.349
+    },
+    {
+     "text": "yes,",
+     "start": 24.349,
+     "end": 24.629
+    },
+    {
+     "text": "if",
+     "start": 25.089,
+     "end": 25.209
+    },
+    {
+     "text": "the",
+     "start": 25.209,
+     "end": 25.309
+    },
+    {
+     "text": "edits",
+     "start": 25.309,
+     "end": 25.509
+    },
+    {
+     "text": "are",
+     "start": 25.509,
+     "end": 25.789
+    },
+    {
+     "text": "heavy,",
+     "start": 25.789,
+     "end": 26.129
+    },
+    {
+     "text": "and",
+     "start": 26.609,
+     "end": 26.729
+    },
+    {
+     "text": "you",
+     "start": 26.729,
+     "end": 26.849
+    },
+    {
+     "text": "add",
+     "start": 26.849,
+     "end": 27.089
+    },
+    {
+     "text": "your",
+     "start": 27.089,
+     "end": 27.289
+    },
+    {
+     "text": "own",
+     "start": 27.289,
+     "end": 27.529
+    },
+    {
+     "text": "story",
+     "start": 27.529,
+     "end": 27.909
+    },
+    {
+     "text": "and",
+     "start": 27.909,
+     "end": 28.229
+    },
+    {
+     "text": "commentary.",
+     "start": 28.229,
+     "end": 28.609
+    }
+   ]
+  },
+  {
+   "scene": "formula",
+   "start": 29.518,
+   "end": 37.122,
+   "words": [
+    {
+     "text": "Then",
+     "start": 29.518,
+     "end": 29.638
+    },
+    {
+     "text": "they",
+     "start": 29.638,
+     "end": 29.738
+    },
+    {
+     "text": "take",
+     "start": 29.738,
+     "end": 29.958
+    },
+    {
+     "text": "the",
+     "start": 29.958,
+     "end": 30.178
+    },
+    {
+     "text": "winners",
+     "start": 30.178,
+     "end": 30.338
+    },
+    {
+     "text": "apart.",
+     "start": 30.338,
+     "end": 30.738
+    },
+    {
+     "text": "The",
+     "start": 31.349,
+     "end": 31.449
+    },
+    {
+     "text": "twist",
+     "start": 31.449,
+     "end": 31.669
+    },
+    {
+     "text": "comes",
+     "start": 31.669,
+     "end": 32.009
+    },
+    {
+     "text": "late.",
+     "start": 32.009,
+     "end": 32.329
+    },
+    {
+     "text": "Captions",
+     "start": 32.822,
+     "end": 33.262
+    },
+    {
+     "text": "tell",
+     "start": 33.262,
+     "end": 33.442
+    },
+    {
+     "text": "the",
+     "start": 33.442,
+     "end": 33.622
+    },
+    {
+     "text": "story",
+     "start": 33.622,
+     "end": 33.882
+    },
+    {
+     "text": "on",
+     "start": 33.882,
+     "end": 34.222
+    },
+    {
+     "text": "mute.",
+     "start": 34.222,
+     "end": 34.422
+    },
+    {
+     "text": "And",
+     "start": 34.866,
+     "end": 34.946
+    },
+    {
+     "text": "a",
+     "start": 34.946,
+     "end": 35.006
+    },
+    {
+     "text": "Short",
+     "start": 35.006,
+     "end": 35.306
+    },
+    {
+     "text": "that",
+     "start": 35.306,
+     "end": 35.566
+    },
+    {
+     "text": "works",
+     "start": 35.566,
+     "end": 35.806
+    },
+    {
+     "text": "gets",
+     "start": 35.806,
+     "end": 36.126
+    },
+    {
+     "text": "tested",
+     "start": 36.126,
+     "end": 36.506
+    },
+    {
+     "text": "again.",
+     "start": 36.506,
+     "end": 36.866
+    }
+   ]
+  },
+  {
+   "scene": "topic",
+   "start": 37.582,
+   "end": 40.903,
+   "words": [
+    {
+     "text": "Their",
+     "start": 37.582,
+     "end": 37.682
+    },
+    {
+     "text": "theme:",
+     "start": 37.682,
+     "end": 37.982
+    },
+    {
+     "text": "parents",
+     "start": 38.322,
+     "end": 38.582
+    },
+    {
+     "text": "and",
+     "start": 38.582,
+     "end": 38.842
+    },
+    {
+     "text": "kids,",
+     "start": 38.842,
+     "end": 39.122
+    },
+    {
+     "text": "trying",
+     "start": 39.522,
+     "end": 39.682
+    },
+    {
+     "text": "to",
+     "start": 39.682,
+     "end": 39.822
+    },
+    {
+     "text": "outsmart",
+     "start": 39.822,
+     "end": 40.202
+    },
+    {
+     "text": "each",
+     "start": 40.202,
+     "end": 40.482
+    },
+    {
+     "text": "other.",
+     "start": 40.482,
+     "end": 40.722
+    }
+   ]
+  },
+  {
+   "scene": "fail",
+   "start": 41.363,
+   "end": 47.439,
+   "words": [
+    {
+     "text": "But",
+     "start": 41.363,
+     "end": 41.443
+    },
+    {
+     "text": "the",
+     "start": 41.443,
+     "end": 41.523
+    },
+    {
+     "text": "first",
+     "start": 41.523,
+     "end": 41.803
+    },
+    {
+     "text": "edit",
+     "start": 41.803,
+     "end": 42.103
+    },
+    {
+     "text": "flops.",
+     "start": 42.103,
+     "end": 42.583
+    },
+    {
+     "text": "A",
+     "start": 43.169,
+     "end": 43.229
+    },
+    {
+     "text": "robot",
+     "start": 43.229,
+     "end": 43.509
+    },
+    {
+     "text": "voice.",
+     "start": 43.509,
+     "end": 43.929
+    },
+    {
+     "text": "And",
+     "start": 44.626,
+     "end": 44.726
+    },
+    {
+     "text": "one",
+     "start": 44.726,
+     "end": 44.866
+    },
+    {
+     "text": "shot",
+     "start": 44.866,
+     "end": 45.186
+    },
+    {
+     "text": "that",
+     "start": 45.186,
+     "end": 45.466
+    },
+    {
+     "text": "sits",
+     "start": 45.466,
+     "end": 45.626
+    },
+    {
+     "text": "still",
+     "start": 45.626,
+     "end": 45.986
+    },
+    {
+     "text": "for",
+     "start": 45.986,
+     "end": 46.166
+    },
+    {
+     "text": "nine",
+     "start": 46.166,
+     "end": 46.406
+    },
+    {
+     "text": "whole",
+     "start": 46.406,
+     "end": 46.706
+    },
+    {
+     "text": "seconds.",
+     "start": 46.706,
+     "end": 47.106
+    }
+   ]
+  },
+  {
+   "scene": "fix",
+   "start": 47.899,
+   "end": 56.619,
+   "words": [
+    {
+     "text": "So",
+     "start": 47.899,
+     "end": 47.999
+    },
+    {
+     "text": "the",
+     "start": 47.999,
+     "end": 48.099
+    },
+    {
+     "text": "creator",
+     "start": 48.099,
+     "end": 48.459
+    },
+    {
+     "text": "plugs",
+     "start": 48.459,
+     "end": 48.839
+    },
+    {
+     "text": "in",
+     "start": 48.839,
+     "end": 49.199
+    },
+    {
+     "text": "an",
+     "start": 49.199,
+     "end": 49.279
+    },
+    {
+     "text": "editing",
+     "start": 49.279,
+     "end": 49.539
+    },
+    {
+     "text": "tool,",
+     "start": 49.539,
+     "end": 49.999
+    },
+    {
+     "text": "Everygen,",
+     "start": 49.999,
+     "end": 51.219
+    },
+    {
+     "text": "and",
+     "start": 51.219,
+     "end": 51.459
+    },
+    {
+     "text": "doubles",
+     "start": 51.459,
+     "end": 51.739
+    },
+    {
+     "text": "the",
+     "start": 51.739,
+     "end": 52.019
+    },
+    {
+     "text": "stakes",
+     "start": 52.019,
+     "end": 52.299
+    },
+    {
+     "text": "to",
+     "start": 52.299,
+     "end": 52.579
+    },
+    {
+     "text": "a",
+     "start": 52.579,
+     "end": 52.699
+    },
+    {
+     "text": "thousand",
+     "start": 52.699,
+     "end": 52.939
+    },
+    {
+     "text": "dollars.",
+     "start": 52.939,
+     "end": 53.639
+    },
+    {
+     "text": "Thirteen",
+     "start": 54.212,
+     "end": 54.452
+    },
+    {
+     "text": "minutes",
+     "start": 54.452,
+     "end": 54.692
+    },
+    {
+     "text": "later,",
+     "start": 54.692,
+     "end": 55.092
+    },
+    {
+     "text": "five",
+     "start": 55.512,
+     "end": 55.712
+    },
+    {
+     "text": "new",
+     "start": 55.712,
+     "end": 55.932
+    },
+    {
+     "text": "Shorts.",
+     "start": 55.932,
+     "end": 56.252
+    }
+   ]
+  },
+  {
+   "scene": "launch",
+   "start": 57.079,
+   "end": 61.747,
+   "words": [
+    {
+     "text": "They",
+     "start": 57.079,
+     "end": 57.159
+    },
+    {
+     "text": "open",
+     "start": 57.159,
+     "end": 57.459
+    },
+    {
+     "text": "the",
+     "start": 57.459,
+     "end": 57.659
+    },
+    {
+     "text": "channel,",
+     "start": 57.659,
+     "end": 58.019
+    },
+    {
+     "text": "and",
+     "start": 58.019,
+     "end": 58.299
+    },
+    {
+     "text": "schedule",
+     "start": 58.299,
+     "end": 58.659
+    },
+    {
+     "text": "all",
+     "start": 58.659,
+     "end": 59.059
+    },
+    {
+     "text": "five,",
+     "start": 59.059,
+     "end": 59.539
+    },
+    {
+     "text": "with",
+     "start": 60.039,
+     "end": 60.139
+    },
+    {
+     "text": "two",
+     "start": 60.139,
+     "end": 60.319
+    },
+    {
+     "text": "minutes",
+     "start": 60.319,
+     "end": 60.559
+    },
+    {
+     "text": "left",
+     "start": 60.559,
+     "end": 60.819
+    },
+    {
+     "text": "on",
+     "start": 60.819,
+     "end": 61.079
+    },
+    {
+     "text": "the",
+     "start": 61.079,
+     "end": 61.179
+    },
+    {
+     "text": "clock.",
+     "start": 61.179,
+     "end": 61.419
+    }
+   ]
+  },
+  {
+   "scene": "cost",
+   "start": 62.207,
+   "end": 68.659,
+   "words": [
+    {
+     "text": "The",
+     "start": 62.207,
+     "end": 62.327
+    },
+    {
+     "text": "bill?",
+     "start": 62.327,
+     "end": 62.547
+    },
+    {
+     "text": "Ninety-four",
+     "start": 63.129,
+     "end": 63.789
+    },
+    {
+     "text": "percent",
+     "start": 63.789,
+     "end": 64.209
+    },
+    {
+     "text": "of",
+     "start": 64.209,
+     "end": 64.449
+    },
+    {
+     "text": "the",
+     "start": 64.449,
+     "end": 64.549
+    },
+    {
+     "text": "twenty",
+     "start": 64.549,
+     "end": 64.729
+    },
+    {
+     "text": "dollar",
+     "start": 64.729,
+     "end": 64.909
+    },
+    {
+     "text": "plan,",
+     "start": 64.909,
+     "end": 65.449
+    },
+    {
+     "text": "plus",
+     "start": 66.009,
+     "end": 66.329
+    },
+    {
+     "text": "nineteen",
+     "start": 66.329,
+     "end": 66.617
+    },
+    {
+     "text": "dollars",
+     "start": 66.617,
+     "end": 66.869
+    },
+    {
+     "text": "a",
+     "start": 66.869,
+     "end": 67.549
+    },
+    {
+     "text": "month",
+     "start": 67.549,
+     "end": 67.789
+    },
+    {
+     "text": "for",
+     "start": 67.789,
+     "end": 68.009
+    },
+    {
+     "text": "Everygen.",
+     "start": 68.009,
+     "end": 68.659
+    }
+   ]
+  },
+  {
+   "scene": "end",
+   "start": 69.119,
+   "end": 75.68,
+   "words": [
+    {
+     "text": "So,",
+     "start": 69.119,
+     "end": 69.339
+    },
+    {
+     "text": "is",
+     "start": 69.339,
+     "end": 69.559
+    },
+    {
+     "text": "it",
+     "start": 69.559,
+     "end": 69.639
+    },
+    {
+     "text": "profitable?",
+     "start": 69.639,
+     "end": 69.959
+    },
+    {
+     "text": "Too",
+     "start": 70.761,
+     "end": 70.881
+    },
+    {
+     "text": "early",
+     "start": 70.881,
+     "end": 71.201
+    },
+    {
+     "text": "to",
+     "start": 71.201,
+     "end": 71.441
+    },
+    {
+     "text": "know.",
+     "start": 71.441,
+     "end": 71.641
+    },
+    {
+     "text": "One",
+     "start": 72.19,
+     "end": 72.35
+    },
+    {
+     "text": "hour",
+     "start": 72.35,
+     "end": 72.69
+    },
+    {
+     "text": "can",
+     "start": 72.69,
+     "end": 72.95
+    },
+    {
+     "text": "build",
+     "start": 72.95,
+     "end": 73.17
+    },
+    {
+     "text": "a",
+     "start": 73.17,
+     "end": 73.31
+    },
+    {
+     "text": "channel.",
+     "start": 73.31,
+     "end": 73.63
+    },
+    {
+     "text": "It",
+     "start": 74.149,
+     "end": 74.229
+    },
+    {
+     "text": "can't",
+     "start": 74.229,
+     "end": 74.529
+    },
+    {
+     "text": "build",
+     "start": 74.529,
+     "end": 74.709
+    },
+    {
+     "text": "an",
+     "start": 74.709,
+     "end": 74.909
+    },
+    {
+     "text": "audience.",
+     "start": 74.909,
+     "end": 75.189
+    }
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "start": 0.3,
+   "end": 0.76,
+   "text": "Can a swarm"
+  },
+  {
+   "start": 0.76,
+   "end": 1.9,
+   "text": "of AI agents"
+  },
+  {
+   "start": 1.9,
+   "end": 3.42,
+   "text": "build a YouTube channel"
+  },
+  {
+   "start": 3.42,
+   "end": 4.46,
+   "text": "in one hour?"
+  },
+  {
+   "start": 4.661,
+   "end": 5.441,
+   "text": "No filming."
+  },
+  {
+   "start": 5.835,
+   "end": 6.335,
+   "text": "Just prompts,"
+  },
+  {
+   "start": 6.335,
+   "end": 6.855,
+   "text": "and a"
+  },
+  {
+   "start": 6.855,
+   "end": 7.935,
+   "text": "twenty dollar plan."
+  },
+  {
+   "start": 8.52,
+   "end": 9.16,
+   "text": "The target?"
+  },
+  {
+   "start": 9.609,
+   "end": 10.429,
+   "text": "Faceless Shorts"
+  },
+  {
+   "start": 10.429,
+   "end": 10.789,
+   "text": "channels,"
+  },
+  {
+   "start": 10.789,
+   "end": 11.889,
+   "text": "said to earn"
+  },
+  {
+   "start": 11.889,
+   "end": 12.714,
+   "text": "over fifty thousand"
+  },
+  {
+   "start": 12.714,
+   "end": 14.009,
+   "text": "dollars a month."
+  },
+  {
+   "start": 14.413,
+   "end": 14.873,
+   "text": "First,"
+  },
+  {
+   "start": 14.873,
+   "end": 15.993,
+   "text": "the agents go hunting."
+  },
+  {
+   "start": 16.388,
+   "end": 16.728,
+   "text": "They find"
+  },
+  {
+   "start": 16.728,
+   "end": 18.428,
+   "text": "fifty-six similar channels."
+  },
+  {
+   "start": 18.855,
+   "end": 19.575,
+   "text": "Only twenty-five"
+  },
+  {
+   "start": 19.575,
+   "end": 20.595,
+   "text": "pass the check."
+  },
+  {
+   "start": 21.137,
+   "end": 21.697,
+   "text": "But can edited"
+  },
+  {
+   "start": 21.697,
+   "end": 22.837,
+   "text": "clips earn money?"
+  },
+  {
+   "start": 23.149,
+   "end": 23.769,
+   "text": "The answer they"
+  },
+  {
+   "start": 23.769,
+   "end": 24.829,
+   "text": "find is yes,"
+  },
+  {
+   "start": 25.089,
+   "end": 25.309,
+   "text": "if the"
+  },
+  {
+   "start": 25.309,
+   "end": 26.329,
+   "text": "edits are heavy,"
+  },
+  {
+   "start": 26.609,
+   "end": 27.289,
+   "text": "and you add your"
+  },
+  {
+   "start": 27.289,
+   "end": 28.809,
+   "text": "own story and commentary."
+  },
+  {
+   "start": 29.518,
+   "end": 29.958,
+   "text": "Then they take"
+  },
+  {
+   "start": 29.958,
+   "end": 30.938,
+   "text": "the winners apart."
+  },
+  {
+   "start": 31.349,
+   "end": 32.529,
+   "text": "The twist comes late."
+  },
+  {
+   "start": 32.822,
+   "end": 33.622,
+   "text": "Captions tell the"
+  },
+  {
+   "start": 33.622,
+   "end": 34.622,
+   "text": "story on mute."
+  },
+  {
+   "start": 34.866,
+   "end": 35.566,
+   "text": "And a Short that"
+  },
+  {
+   "start": 35.566,
+   "end": 37.066,
+   "text": "works gets tested again."
+  },
+  {
+   "start": 37.582,
+   "end": 38.182,
+   "text": "Their theme:"
+  },
+  {
+   "start": 38.322,
+   "end": 39.322,
+   "text": "parents and kids,"
+  },
+  {
+   "start": 39.522,
+   "end": 39.822,
+   "text": "trying to"
+  },
+  {
+   "start": 39.822,
+   "end": 40.922,
+   "text": "outsmart each other."
+  },
+  {
+   "start": 41.363,
+   "end": 41.523,
+   "text": "But the"
+  },
+  {
+   "start": 41.523,
+   "end": 42.783,
+   "text": "first edit flops."
+  },
+  {
+   "start": 43.169,
+   "end": 44.129,
+   "text": "A robot voice."
+  },
+  {
+   "start": 44.626,
+   "end": 45.186,
+   "text": "And one shot"
+  },
+  {
+   "start": 45.186,
+   "end": 46.166,
+   "text": "that sits still for"
+  },
+  {
+   "start": 46.166,
+   "end": 47.306,
+   "text": "nine whole seconds."
+  },
+  {
+   "start": 47.899,
+   "end": 48.839,
+   "text": "So the creator plugs"
+  },
+  {
+   "start": 48.839,
+   "end": 49.999,
+   "text": "in an editing tool,"
+  },
+  {
+   "start": 49.999,
+   "end": 51.219,
+   "text": "Everygen,"
+  },
+  {
+   "start": 51.219,
+   "end": 52.299,
+   "text": "and doubles the stakes"
+  },
+  {
+   "start": 52.299,
+   "end": 53.839,
+   "text": "to a thousand dollars."
+  },
+  {
+   "start": 54.212,
+   "end": 55.292,
+   "text": "Thirteen minutes later,"
+  },
+  {
+   "start": 55.512,
+   "end": 56.452,
+   "text": "five new Shorts."
+  },
+  {
+   "start": 57.079,
+   "end": 58.019,
+   "text": "They open the channel,"
+  },
+  {
+   "start": 58.019,
+   "end": 59.739,
+   "text": "and schedule all five,"
+  },
+  {
+   "start": 60.039,
+   "end": 60.819,
+   "text": "with two minutes left"
+  },
+  {
+   "start": 60.819,
+   "end": 61.619,
+   "text": "on the clock."
+  },
+  {
+   "start": 62.207,
+   "end": 62.747,
+   "text": "The bill?"
+  },
+  {
+   "start": 63.129,
+   "end": 64.549,
+   "text": "Ninety-four percent of the"
+  },
+  {
+   "start": 64.549,
+   "end": 65.649,
+   "text": "twenty dollar plan,"
+  },
+  {
+   "start": 66.009,
+   "end": 67.549,
+   "text": "plus nineteen dollars a"
+  },
+  {
+   "start": 67.549,
+   "end": 68.859,
+   "text": "month for Everygen."
+  },
+  {
+   "start": 69.119,
+   "end": 69.339,
+   "text": "So,"
+  },
+  {
+   "start": 69.339,
+   "end": 70.159,
+   "text": "is it profitable?"
+  },
+  {
+   "start": 70.761,
+   "end": 71.841,
+   "text": "Too early to know."
+  },
+  {
+   "start": 72.19,
+   "end": 72.95,
+   "text": "One hour can"
+  },
+  {
+   "start": 72.95,
+   "end": 73.83,
+   "text": "build a channel."
+  },
+  {
+   "start": 74.149,
+   "end": 74.529,
+   "text": "It can't"
+  },
+  {
+   "start": 74.529,
+   "end": 75.189,
+   "text": "build an audience."
+  }
+ ]
+}

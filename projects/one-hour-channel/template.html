@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Can AI agents build a YouTube channel in one hour?</title></head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { drawStyledCaptions } from "/core/runtime/cinema.js";
+import { TAU, lerp, clamp, smoothstep, spring, noise2D, createRng, Easing } from "/core/runtime/motion.js";
+
+// ---------------- Timeline from the measured narration ----------------
+const TL = /*TIMELINE*/;
+const VO = 0.25;                       // mixer's voice offset
+const DUR = TL.duration + VO;
+const lines = TL.scenes.map(s => ({ ...s, start: s.start + VO, end: s.end + VO }));
+const CAPTIONS = TL.captions.map(c => ({ ...c, start: c.start + VO, end: c.end + VO }));
+const SCENES = lines.map((l, i) => ({
+  kind: l.scene, words: l.words,
+  start: i ? (lines[i - 1].end + l.start) / 2 : 0,
+  end: i < lines.length - 1 ? (l.end + lines[i + 1].start) / 2 : DUR
+}));
+const S = k => SCENES.find(s => s.kind === k);
+// Moment a word is spoken (nth match, prefix, case-insensitive).
+const cue = (kind, word, nth = 0) => {
+  const hits = S(kind).words.filter(w => w.text.toLowerCase().startsWith(word));
+  if (!hits[nth]) throw new Error(`no cue ${kind}/${word}`);
+  return hits[nth].start + VO;
+};
+const on = (t, at, cfg) => spring(t - at, cfg ?? { stiffness: 210, damping: 17 });
+const fade = (t, at, d = .3) => smoothstep(at, at + d, t);
+
+const C = { ink: "#1d1740", white: "#fff7e8", gold: "#ffd23f", goldD: "#e0a21b", coral: "#ff5d6c", coralD: "#c93f56",
+  teal: "#35c9b5", tealD: "#1f9488", sky: "#5aa9ff", violet: "#a47bff", grey: "#8b93b8", green: "#5fdc8a" };
+const BOTS = [C.coral, C.teal, C.gold, C.sky, C.violet];
+
+const pops = (k, w, n = 0, sfx = "pop", gain = .6) => ({ t: cue(k, w, n), sfx, gain });
+const FAILTIMER = [cue("fail", "still"), S("fail").words.at(-1).end + VO];
+const events = [
+  ...[0, 1, 2, 3, 4].map(i => ({ t: .3 + i * .13, sfx: "pop", gain: .5 })),
+  pops("hook", "filming", 0, "stamp", .5), pops("hook", "prompts", 0, "keystroke", .6), pops("hook", "twenty", 0, "chime", .4),
+  pops("goal", "faceless"), { t: cue("goal", "fifty") - .9, sfx: "riser", gain: .35 }, pops("goal", "fifty", 0, "chime", .55),
+  pops("research", "fifty-six", 0, "data_tick", .6), pops("research", "agents", 0, "radar_ping", .4), pops("research", "twenty-five", 0, "stamp", .55),
+  { t: cue("money", "earn"), sfx: "click", gain: .6 }, pops("money", "edits", 0, "click", .7), pops("money", "story", 0, "click", .7), pops("money", "commentary", 0, "click", .7),
+  { t: cue("money", "commentary") + .45, sfx: "chime", gain: .6 },
+  pops("formula", "twist", 0, "riser", .35), pops("formula", "late", 0, "pop", .8), pops("formula", "captions", 0, "click", .6), pops("formula", "works", 0, "whoosh", .6),
+  pops("topic", "parents"), pops("topic", "kids"), pops("topic", "outsmart", 0, "chime", .5),
+  pops("fail", "flops", 0, "sub_drop", .7), pops("fail", "robot", 0, "glitch", .4),
+  ...Array.from({ length: 9 }, (_, i) => ({ t: lerp(FAILTIMER[0], FAILTIMER[1], (i + 1) / 9), sfx: "data_tick", gain: .4 })),
+  pops("fix", "plugs", 0, "click", .8), pops("fix", "everygen", 0, "chime", .45), pops("fix", "doubles", 0, "stamp", .6),
+  ...[0, 1, 2, 3, 4].map(i => ({ t: cue("fix", "five") + i * .11, sfx: "pop", gain: .6 })),
+  ...[0, 1, 2, 3, 4].map(i => ({ t: cue("launch", "schedule") + i * .2, sfx: "shutter", gain: .35 })), pops("launch", "two", 0, "radar_ping", .5),
+  pops("cost", "ninety-four", 0, "riser", .35), pops("cost", "nineteen", 0, "pop", .8),
+  pops("end", "early", 0, "sub_drop", .4), pops("end", "channel", 0, "chime", .4),
+  ...SCENES.slice(1).map(s => ({ t: s.start - .16, sfx: "whoosh", gain: .4 }))
+].sort((a, b) => a.t - b.t);
+
+const stage = new ExplainerStage({
+  id: "one-hour-channel", title: document.title, duration: DUR, fps: 30, bg: C.ink, captions: CAPTIONS, events,
+  chapters: SCENES.map(s => ({ start: s.start, title: s.kind }))
+});
+stage.meta.bgm = "bento_warm";
+const ctx = stage.ctx;
+let P = false; // portrait
+
+// ---------------- Drawing kit (scene units, origin at the scene centre) ----------------
+const at = (x, y, s, r, fn) => { ctx.save(); ctx.translate(x, y); if (r) ctx.rotate(r); ctx.scale(s, s); if (s > .001) fn(); ctx.restore(); };
+const rr = (x, y, w, h, r, fill, stroke, lw = 6) => {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+};
+const circ = (x, y, r, fill, stroke, lw = 6) => {
+  ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+};
+const oval = (x, y, a, b, fill) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, TAU); ctx.fillStyle = fill; ctx.fill(); };
+const poly = (pts, fill, stroke, lw = 6, close = true) => {
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); if (close) ctx.closePath();
+  ctx.lineJoin = ctx.lineCap = "round";
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+};
+const text = (s, x, y, size, o = {}) => stage.drawText(s, x, y, { size, weight: 800, color: C.white, align: "center", baseline: "middle", ...o });
+const alpha = (a, fn) => { if (a <= .003) return; ctx.save(); ctx.globalAlpha *= clamp(a); fn(); ctx.restore(); };
+const tick = (x, y, s, col = C.green) => at(x, y, s, 0, () => { circ(0, 0, 26, col); poly([[-11, 1], [-3, 9], [12, -9]], null, C.ink, 7, false); });
+const cross = (x, y, r, p, col = C.coral, lw = 18) => {
+  if (p <= 0) return; ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+  ctx.moveTo(x - r, y - r); ctx.lineTo(x - r + 2 * r * clamp(p), y - r + 2 * r * clamp(p)); ctx.stroke(); ctx.restore();
+};
+
+// Robot, feet at (x, y), about 210 units tall at s = 1.
+function bot(t, x, y, s, col, o = {}) {
+  const { seed = 0, mood = "ok", look = 0, up = 0, hop = 0 } = o;
+  const bob = Math.sin(t * 3.1 + seed * 1.7) * 3.5, blink = ((t * .37 + seed * .29) % 1) < .035 ? .1 : 1;
+  const droop = mood === "sad" ? 1 : 0;
+  oval(x, y + 2, 62 * s * Math.max(.1, 1 - hop / 400), 11 * s, "rgba(15,8,45,.28)");
+  at(x, y - hop * s, s, 0, () => {
+    rr(-34, -30, 20, 30, 7, C.ink); rr(14, -30, 20, 30, 7, C.ink);
+    for (const d of [-1, 1]) {        // arms
+      const a = lerp(.35, 2.5, up) + Math.sin(t * 5 + seed + d) * .12 * (1 + up);
+      ctx.strokeStyle = col; ctx.lineWidth = 17; ctx.lineCap = "round"; ctx.beginPath();
+      ctx.moveTo(d * 44, -84 + bob * .5); ctx.lineTo(d * (44 + Math.sin(a) * 40), -84 + bob * .5 + Math.cos(a) * 44); ctx.stroke();
+    }
+    rr(-48, -108 + bob * .5, 96, 84, 26, col); rr(-24, -84 + bob * .5, 48, 34, 10, "rgba(29,23,64,.28)");
+    ctx.translate(0, bob + droop * 8); ctx.rotate(droop * .09);
+    poly([[0, -196], [droop * 14, -218]], null, C.ink, 7, false); circ(droop * 16, -222, 10, mood === "sad" ? C.grey : C.gold);
+    rr(-62, -200, 124, 92, 32, col); rr(-50, -186, 100, 60, 24, C.ink);
+    for (const d of [-1, 1]) {
+      const ex = d * 21 + look * 9;
+      if (mood === "happy") { ctx.strokeStyle = C.white; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(ex, -152, 10, Math.PI, TAU); ctx.stroke(); }
+      else oval(ex, -156 + droop * 5, 9.5, 12.5 * blink * (droop ? .55 : 1), C.white);
+    }
+  });
+}
+// Clock whose gold wedge is the time left (0..1).
+function clock(x, y, r, left, t) {
+  at(x, y, r / 100, 0, () => {
+    circ(0, 7, 108, "rgba(15,8,45,.3)"); circ(0, 0, 108, C.white); circ(0, 0, 92, "#2b2359");
+    if (left > .001) { ctx.fillStyle = left < .12 ? C.coral : C.gold; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 84, -TAU / 4 - left * TAU, -TAU / 4); ctx.closePath(); ctx.fill(); }
+    for (let i = 0; i < 12; i++) at(0, 0, 1, i * TAU / 12, () => rr(-3, -86, 6, 12, 3, "rgba(255,247,232,.75)"));
+    at(0, 0, 1, -left * TAU, () => rr(-5, -74, 10, 80, 5, C.white)); circ(0, 0, 10, C.white);
+  });
+}
+// Phone, centred, 220 x 390 units; draw(screen) is clipped to the glass.
+function phone(x, y, s, r, screen, draw) {
+  at(x, y, s, r, () => {
+    rr(-110, -187, 220, 390, 34, "rgba(15,8,45,.3)"); rr(-110, -195, 220, 390, 34, C.ink);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-98, -183, 196, 366, 24); ctx.clip();
+    ctx.fillStyle = screen; ctx.fillRect(-98, -183, 196, 366); draw?.(); ctx.restore();
+  });
+}
+const playIcon = (x, y, s, col = C.white) => at(x, y, s, 0, () => poly([[-20, -28], [30, 0], [-20, 28]], col, col, 10));
+const coin = (x, y, r) => { circ(x, y + r * .12, r, C.goldD); circ(x, y, r, C.gold); circ(x, y, r * .72, null, C.goldD, r * .12); };
+function tag(x, y, s, r, label, col, sub) {
+  at(x, y, s, r, () => {
+    const w = 270, h = sub ? 150 : 120;
+    rr(-w / 2, -h / 2 + 9, w, h, 26, "rgba(15,8,45,.3)"); rr(-w / 2, -h / 2, w, h, 26, col); circ(-w / 2 + 28, 0, 10, C.ink);
+    text(label, 14, sub ? -18 : 2, 66, { color: C.ink, weight: 900 }); if (sub) text(sub, 14, 40, 27, { color: C.ink, weight: 700 });
+  });
+}
+function person(x, y, s, o) {          // simple bust-and-body figure, feet at (x, y)
+  const { shirt, skin, hair, h = 300, look = 0, arm = 0, t = 0, grin = 0, bun } = o;
+  oval(x, y, 82 * s, 13 * s, "rgba(15,8,45,.25)");
+  at(x, y, s, 0, () => {
+    const b = Math.sin(t * 2.4 + h) * 3, hy = -h + b;
+    rr(-40, -95, 32, 95, 12, "#3a3170"); rr(8, -95, 32, 95, 12, "#3a3170");
+    rr(-62, hy + 62, 124, h - 132 - b, 38, shirt);
+    if (bun) circ(-look * 34, hy - 62, 30, hair);
+    circ(0, hy, 68, hair); oval(look * 9, hy + 12, 56, 56, skin);
+    for (const d of [-1, 1]) oval(d * 19 + look * 22, hy + 8, 6.5, 8.5, C.ink);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(look * 22, hy + 24 - (1 - grin) * 3, 17, .25 + (1 - grin) * .35, Math.PI - .25 - (1 - grin) * .35); ctx.stroke();
+    ctx.strokeStyle = shirt; ctx.lineWidth = 30; ctx.beginPath(); ctx.moveTo(look * 44, hy + 96); ctx.lineTo(look * lerp(74, 142, arm), hy + lerp(170, 82, arm)); ctx.stroke();
+    circ(look * lerp(74, 150, arm), hy + lerp(176, 80, arm), 17, skin);
+  });
+}
+
+// ---------------- Backdrops ----------------
+const BG = {
+  hook: ["#3a2a86", "#7a49a8", "#e58a86", "#4a2f7e"], goal: ["#13506b", "#1f8a8c", "#8ad6b0", "#0f4157"],
+  research: ["#17163f", "#2a2a72", "#4a4bab", "#121133"], money: ["#0f5560", "#1f8f86", "#a9dfae", "#0d4650"],
+  formula: ["#33206e", "#5a3a9e", "#a86bc0", "#281a58"], topic: ["#ffb85c", "#ffcf7d", "#ffe7b0", "#d9803f"],
+  fail: ["#3d3550", "#5b4a63", "#8a6470", "#2d2740"], fix: ["#1c3f8f", "#3473c9", "#8cc4ee", "#17326f"],
+  launch: ["#5b3aa8", "#e0688a", "#ffc27a", "#4a2c80"], cost: ["#104a58", "#1c7a7c", "#6cc3a6", "#0c3a47"], end: ["#120f30", "#231c52", "#3d2f7a", "#0c0a22"]
+};
+function backdrop(kind, t, floorY) {
+  const [a, b, c, f] = BG[kind], { W, H } = stage, g = ctx.createLinearGradient(0, 0, 0, floorY);
+  g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, c); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const rng = createRng("bg" + kind);
+  for (let i = 0; i < 9; i++) {         // slow drifting bokeh
+    const r = 40 + rng() * 150, x = ((rng() * (W + 400) + t * (6 + rng() * 14)) % (W + 400)) - 200, y = rng() * floorY * .95;
+    circ(x, y, r, "rgba(255,255,255,.045)");
+  }
+  ctx.fillStyle = f; ctx.fillRect(0, floorY, W, H - floorY);
+  ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fillRect(0, floorY, W, 8);
+}
+const headlineQueue = [];
+const headline = (...a) => headlineQueue.push(a);   // drawn after the artwork, in canvas pixels
+function headline0(s, t, t0, o = {}) {
+  const p = on(t, t0), { W } = stage;
+  alpha(clamp(p * 1.4), () => text(s, W / 2 - (P ? 0 : o.dx ?? 0), (P ? 330 : 128) + (1 - p) * -50, o.size ?? (P ? 82 : 78), {
+    weight: 900, color: o.color ?? C.white, maxWidth: P ? 930 : 1400, shadowBlur: 16, shadowColor: "rgba(20,10,50,.45)", role: "headline" }));
+}
+
+// ---------------- Scenes. L: seconds in scene; floor: ground line in scene units ----------------
+const draw = {
+  hook(t, sc, F) {
+    headline("A channel in one hour?", t, .15);
+    const cx = P ? 0 : -430, cy = P ? -270 : -95, r = P ? 185 : 205, tp = cue("hook", "hour?");
+    clock(cx, cy, r * on(t, .05), 1 - .06 * smoothstep(tp, sc.end, t), t);
+    const px = P ? [-310, 0, 310] : [70, 385, 700], py = P ? 80 : -100;
+    at(px[0], py, 1.05 * on(t, cue("hook", "no")), -.05, () => {   // camera, crossed out
+      rr(-80, -48, 160, 110, 20, C.white); rr(-34, -74, 68, 34, 10, C.white); circ(0, 8, 38, C.ink); circ(0, 8, 22, C.sky);
+      cross(0, 6, 92, (t - cue("hook", "filming")) / .22);
+    });
+    at(px[1], py, 1.05 * on(t, cue("hook", "prompts")), 0, () => {
+      poly([[-30, 50], [-52, 98], [22, 55]], C.white); rr(-125, -66, 250, 128, 30, C.white);
+      const n = clamp((t - cue("hook", "prompts") - .1) / .8);
+      [150, 110].forEach((w, i) => rr(-92, -30 + i * 38, Math.max(1, w * clamp(n * 2 - i)), 18, 9, i ? C.violet : C.coral));
+      if (Math.floor(t * 3) % 2) rr(-92 + 110 * clamp(n * 2 - 1) + 10, 3, 7, 28, 3, C.ink);
+    });
+    tag(px[2], py, on(t, cue("hook", "twenty")), .06 + Math.sin(t * 2) * .02, "$20", C.gold);
+    const sp = P ? 190 : 270;
+    BOTS.forEach((c, i) => { const p = clamp((t - .15 - i * .13) / .4); bot(t, (i - 2) * sp, F, P ? .98 : 1.02, c, { seed: i, hop: (1 - Easing.easeOutCubic(p)) * 900 + Math.max(0, Math.sin((t - tp) * 7 - i * .8)) * 26 * fade(t, tp) * (1 - fade(t, tp + 1.4)), look: P ? 0 : (i > 2 ? -.4 : 0) }); });
+  },
+  goal(t, sc, F) {
+    headline("The target", t, sc.start + .1);
+    const x = P ? 0 : -470, y = P ? -210 : -45, tf = cue("goal", "faceless");
+    phone(x, y, (P ? 1.12 : 1.28) * on(t, sc.start + .1), Math.sin(t * 1.3) * .015, "#ffb0a0", () => {
+      const s = on(t, tf); oval(0, 190, 120, 110, C.violet); circ(0, 20, 66, "#5b3aa8"); rr(-42, -8, 84, 74, 38, C.white);
+      at(0, 32, s, 0, () => text("?", 0, 0, 66, { color: C.coral, decorative: true }));
+      playIcon(68, -150, .4);
+    });
+    const tm = cue("goal", "fifty"), n = 50 * Easing.easeOutCubic(clamp((t - tm + .5) / 1.1)), nx = P ? 0 : 330;
+    alpha(fade(t, tm - .5), () => {
+      text(`$${Math.round(n)},000+`, nx, P ? 150 : -170, P ? 142 : 156, { color: C.gold, weight: 900, shadowBlur: 14 });
+      text("a month, reportedly", nx, P ? 250 : -62, 50, { weight: 700 });
+    });
+    const cols = P ? 7 : 8, hts = [3, 5, 4, 7, 6, 8, 5, 6], m = P ? 5 : 7;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < Math.min(m, hts[i]); j++) {
+      const k = clamp((t - tm + .4 - i * .06 - j * .09) / .3); if (k <= 0) continue;
+      const cx = nx + (i - (cols - 1) / 2) * (P ? 122 : 118), cyy = F - 14 - j * 26 - (1 - Easing.easeInCubic(k)) * 700;
+      rr(cx - 50, cyy - 13, 100, 26, 11, C.goldD); rr(cx - 50, cyy - 17, 100, 22, 11, C.gold);
+    }
+  },
+  research(t, sc, F) {
+    const t56 = cue("research", "fifty-six"), t25 = cue("research", "twenty-five");
+    headline(t < t25 - .1 ? "56 similar channels" : "Only 25 pass", t, t < t25 - .1 ? t56 - .1 : t25 - .1);
+    const cols = P ? 7 : 14, rows = 56 / cols, gx = P ? 128 : 122, gy = P ? 112 : 128, y0 = P ? -390 : -270;
+    const rng = createRng(11), order = [...Array(56).keys()].map(i => [rng(), i]).sort((a, b) => a[0] - b[0]).map(a => a[1]), pass = new Set(order.slice(0, 25));
+    const u = clamp((t - sc.start - .3) / (t56 + .7 - sc.start)), lens = { x: lerp(-1, 1, (Math.sin(t * 1.9) + 1) / 2) * (cols - 1) * gx / 2, y: y0 + ((Math.sin(t * 1.13 + 1) + 1) / 2) * (rows - 1) * gy };
+    for (let i = 0; i < 56; i++) {
+      const c = i % cols, r = Math.floor(i / cols), x = (c - (cols - 1) / 2) * gx, y = y0 + r * gy, rank = order.indexOf(i);
+      const s = on(t, sc.start + .25 + (rank / 56) * (t56 + .5 - sc.start)), ok = pass.has(i), judged = fade(t, t25 + (c / cols) * .5, .25);
+      alpha(ok ? 1 : 1 - .82 * judged, () => at(x, y, s * (ok ? 1 + .06 * judged : 1 - .14 * judged), 0, () => {
+        rr(-50, -40, 100, 80, 18, ok || judged < .5 ? BOTS[(i * 7 + r) % 5] : C.grey); circ(0, -8, 17, C.white); rr(-26, 16, 52, 11, 5, "rgba(29,23,64,.45)");
+        if (ok) tick(38, -32, .74 * on(t, t25 + .15 + (c / cols) * .5));
+      }));
+    }
+    alpha(1 - fade(t, t25 - .15), () => at(lens.x, lens.y, 1, 0, () => {
+      rr(46, 46, 24, 1, 1, null); at(0, 0, 1, -TAU / 8, () => rr(-14, 84, 28, 110, 14, C.coral)); circ(0, 0, 84, "rgba(170,215,255,.22)", C.white, 15);
+    }));
+    BOTS.forEach((c, i) => bot(t, (i - 2) * (P ? 190 : 300), F, P ? .86 : .74, c, { seed: i, look: clamp((lens.x - (i - 2) * 190) / 300, -1, 1), up: fade(t, t25) * .9, mood: t > t25 + .3 ? "happy" : "ok" }));
+  },
+  money(t, sc, F) {
+    const k = [cue("money", "edits"), cue("money", "story"), cue("money", "commentary")], open = on(t, k[2] + .4, { stiffness: 120, damping: 13 });
+    headline(t < cue("money", "yes") - .05 ? "Can edited clips earn?" : "Yes, if you add…", t, t < cue("money", "yes") - .05 ? sc.start + .1 : cue("money", "yes") - .05);
+    const x = P ? 0 : -400, by = F, w = P ? 560 : 580, h = P ? 330 : 330;
+    // glow and coins behind the lid
+    alpha(clamp(open), () => { const g = ctx.createRadialGradient(x, by - h, 10, x, by - h, 420); g.addColorStop(0, "rgba(255,225,110,.85)"); g.addColorStop(1, "rgba(255,225,110,0)"); ctx.fillStyle = g; ctx.fillRect(x - 440, by - h - 440, 880, 640); });
+    for (let i = 0; i < 9; i++) coin(x + (i - 4) * 56, by - h + 34 - clamp(open) * (30 + Math.sin(i * 1.4) * 14) - Math.max(0, Math.sin((t - k[2]) * 5 - i)) * 40 * clamp(open), 42);
+    ctx.save(); ctx.translate(x - w / 2, by - h + 20); ctx.rotate(-open * .5); ctx.translate(w / 2, 0);
+    ctx.beginPath(); ctx.roundRect(-w / 2 - 12, -118, w + 24, 122, [64, 64, 10, 10]); ctx.fillStyle = "#b0563c"; ctx.fill(); rr(-w / 2 - 12, -26, w + 24, 28, 6, C.gold); ctx.restore();
+    oval(x, by, w * .56, 18, "rgba(5,30,40,.35)"); rr(x - w / 2, by - h + 24, w, h - 24, 22, "#93422f"); rr(x - w / 2, by - h + 24, w, 26, 6, C.goldD);
+    for (const d of [-1, 1]) rr(x + d * (w / 2 - 40) - 17, by - h + 24, 34, h - 24, 6, C.goldD);
+    ["Heavy edits", "Your own story", "Commentary"].forEach((lab, i) => {
+      const p = on(t, k[i], { stiffness: 260, damping: 14 }), lx = x + (i - 1) * 140, ly = by - h + 178, a = fade(t, k[i], .15);
+      ctx.save(); ctx.translate(lx, ly + p * 6); ctx.strokeStyle = C.white; ctx.lineWidth = 15; ctx.beginPath(); ctx.translate(26, -30); ctx.rotate(p * .6); ctx.translate(-26, 0);
+      ctx.moveTo(-26, 12); ctx.lineTo(-26, -20 - p * 12); ctx.arc(0, -20 - p * 12, 26, Math.PI, 0); ctx.lineTo(26, 0); ctx.stroke(); ctx.restore();
+      rr(lx - 48, ly - 26, 96, 82, 18, a > .5 ? C.green : C.coral); circ(lx, ly + 10, 11, C.ink); rr(lx - 5, ly + 10, 10, 24, 5, C.ink);
+      // the three conditions, as a list
+      const tx = P ? -300 : 90, ty = P ? -400 + i * 105 : -190 + i * 125;
+      alpha(a, () => { tick(tx, ty, 1.25 * p); text(lab, tx + 58, ty + 2, P ? 62 : 66, { align: "left" }); });
+    });
+    // a raw clip bounces off the locked chest
+    const te = cue("money", "earn"), q = clamp((t - sc.start - .1) / (te - sc.start)), b = clamp((t - te) / .9);
+    const fx = P ? lerp(-420, -40, q) - b * 700 : lerp(620, x + 40, q) + b * 900, fy = P ? lerp(-460, by - h - 170, q * q) - Math.sin(b * Math.PI) * 220 : lerp(-250, by - h - 170, q * q) - Math.sin(b * Math.PI) * 170;
+    if (b < 1) at(fx, fy, 1.15, q * 1.5 - b * 5, () => { rr(-80, -55, 160, 110, 14, C.ink); rr(-52, -40, 104, 80, 8, C.sky); playIcon(0, 0, .8); for (let i = 0; i < 4; i++) for (const d of [-1, 1]) rr(d * 66 - 7, -44 + i * 25, 14, 14, 3, C.white); });
+  },
+  formula(t, sc, F) {
+    const a = cue("formula", "twist"), b = cue("formula", "captions"), c = cue("formula", "short"), y0 = P ? -80 : -30;
+    headline(t < a - .15 ? "What do winners do?" : t < b - .15 ? "1. A late twist" : t < c - .15 ? "2. Works on mute" : "3. Tested again", t, t < a - .15 ? sc.start + .1 : (t < b - .15 ? a : t < c - .15 ? b : c) - .15);
+    const vis = (s, e) => fade(t, s - .12, .22) * (1 - fade(t, e - .3, .16));
+    alpha(1 - fade(t, a - .3, .16), () => {  // three winning phones being pulled apart
+      const sp = Easing.easeOutCubic(clamp((t - cue("formula", "winners")) / .6));
+      [-1, 0, 1].forEach(i => phone(i * (P ? 290 : 380), y0, (P ? 1 : 1.25) * on(t, sc.start + .1 + (i + 1) * .1), i * .05, BOTS[i + 1], () => {
+        [C.white, "rgba(29,23,64,.35)", C.white, "rgba(29,23,64,.35)"].forEach((k, j) => rr(-72, -140 + j * 72 + (j - 1.5) * sp * 14, 144, 56, 14, k));
+      }));
+    });
+    alpha(vis(a, b), () => {           // story line that stays flat, then spikes near the end
+      const w = P ? 860 : 1280, u = clamp((t - a) / (cue("formula", "late") + .35 - a)), f = v => v < .74 ? Math.sin(v * 18) * 16 : v < .8 ? 90 * smoothstep(.74, .8, v) : lerp(90, -330, Easing.easeOutBack((v - .8) / .2));
+      rr(-w / 2, y0 + 230, w, 18, 9, "rgba(255,255,255,.2)"); rr(-w / 2, y0 + 230, Math.max(18, w * u), 18, 9, C.coral); circ(-w / 2 + w * u, y0 + 239, 24, C.white);
+      const pts = []; for (let i = 0; i <= 140 * u; i++) pts.push([-w / 2 + w * i / 140, y0 + 60 + f(i / 140)]);
+      if (pts.length > 1) { poly(pts, null, C.gold, 20, false); circ(...pts.at(-1), 28, C.white); }
+      const s = on(t, cue("formula", "late") + .3); at(w / 2 - (P ? 150 : 190), y0 - 215, s, -.08, () => { rr(-135, -58, 270, 116, 28, C.coral); text("Twist!", 0, 2, 70); });
+    });
+    alpha(vis(b, c), () => {
+      phone(P ? 0 : -260, y0, P ? 1.75 : 1.5, 0, C.teal, () => {
+        person(-42, 100, .5, { shirt: C.coral, skin: "#f2b98f", hair: "#4a2c1d", h: 260, look: 1, t, arm: 1 }); person(58, 100, .4, { shirt: C.gold, skin: "#c98a5e", hair: "#1d1740", h: 200, look: -1, t });
+        rr(-86, 112, 172, 48, 12, C.ink); ["#ffd23f", C.white, C.white].forEach((k, i) => rr(-72 + i * 50, 128, 42 * clamp((t - b) * 2.6 - i * .8), 16, 8, k));
+      });
+      at(P ? 270 : 330, P ? y0 - 300 : y0, (P ? 1.05 : 1.7) * on(t, cue("formula", "mute")), 0, () => {
+        circ(0, 0, 104, C.white); poly([[-52, -20], [-24, -20], [10, -52], [10, 52], [-24, 20], [-52, 20]], C.ink, C.ink, 8);
+        for (const r of [28, 50]) { ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(16, 0, r, -.7, .7); ctx.stroke(); } cross(0, 0, 66, (t - cue("formula", "mute") - .15) / .2);
+      });
+    });
+    alpha(fade(t, c - .12, .22), () => {  // a winning Short goes back out to a bigger crowd
+      const w1 = cue("formula", "works"), n1 = 10, n2 = 24, rx = P ? 330 : 420;
+      for (let i = 0; i < n1 + n2; i++) {
+        const outer = i >= n1, m = outer ? n2 : n1, th = (outer ? i - n1 : i) / m * TAU + t * (outer ? -.12 : .16), s = on(t, outer ? w1 + .35 + (i - n1) * .022 : c + i * .02);
+        const x = Math.cos(th) * rx * (outer ? (P ? 1.24 : 1.7) : (P ? .82 : .95)), y = y0 + Math.sin(th) * (outer ? (P ? 500 : 350) : (P ? 330 : 255));
+        at(x, y, s * (P ? .9 : .8), 0, () => { circ(0, -16, 24, BOTS[i % 5]); ctx.beginPath(); ctx.arc(0, 42, 36, Math.PI, 0); ctx.fillStyle = BOTS[i % 5]; ctx.fill(); });
+      }
+      const pulse = Math.max(0, Math.sin((t - c) * 5)) * .04;
+      phone(0, y0, (P ? 1.05 : 1) + pulse, 0, C.coral, () => { playIcon(-6, -30, 1.4); tick(0, 100, 1.5 * on(t, w1)); });
+      for (let i = 0; i < 2; i++) { const q = clamp((t - w1 - i * .35) / .9); if (q > 0 && q < 1) alpha(1 - q, () => circ(0, y0, 150 + q * 420, null, C.gold, 12)); }
+    });
+  },
+  topic(t, sc, F) {
+    headline("Parents vs. kids", t, sc.start + .1, { color: "#4a2358" });
+    const dx = P ? 290 : 430, o = cue("topic", "outsmart"), lift = on(t, o, { stiffness: 140, damping: 11 }), tw = P ? 330 : 420;
+    alpha(.5, () => { rr(-(P ? 380 : 560), -370, P ? 760 : 1120, P ? 380 : 330, 30, "#fff3d0"); });
+    ctx.fillStyle = "#e8935a"; for (let i = 0; i < 8; i++) { const a = (P ? 95 : 140); if (i % 2) ctx.fillRect(-(P ? 380 : 560) + i * a, -370, a, 60); }
+    person(-dx, F, P ? 1.42 : 1.36, { shirt: C.tealD, skin: "#e8ab80", hair: "#4a2c1d", h: 345, look: 1, t, arm: fade(t, o - .2) * .9, grin: 1, bun: true });
+    person(dx, F, P ? 1.38 : 1.32, { shirt: C.coral, skin: "#e8ab80", hair: "#6b3d22", h: 232, look: -1, t: t + 1, arm: fade(t, cue("topic", "kids")) * .8, grin: 1 - fade(t, o + .25) });
+    // table, cookie jar with the swap inside
+    rr(-tw / 2, F - 190, tw, 30, 12, "#8a4a2c"); for (const d of [-1, 1]) rr(d * (tw / 2 - 34) - 13, F - 162, 26, 162, 8, "#753c22");
+    const jy = F - 190;
+    at(0, jy - 150 - clamp(lift, 0, 1.2) * 95, 1.05 * clamp(lift * 1.2), Math.sin(t * 6) * .05, () => { rr(-15, 6, 30, 62, 12, "#7fbf5a"); for (const [x, y, r] of [[-34, -4, 32], [34, -4, 32], [0, -30, 40], [0, 4, 30]]) circ(x, y, r, "#3f9a4c"); });
+    rr(-92, jy - 170, 184, 170, 38, "rgba(200,235,255,.92)", "#4a78a8", 7); rr(-72, jy - 104, 144, 58, 14, C.white); text("Cookies", 0, jy - 74, 34, { color: "#6b3d22" });
+    at(lift * 105, jy - 184 - lift * 90, 1, lift * .9, () => { rr(-84, -20, 168, 38, 14, C.coral); circ(0, -30, 18, C.coralD); });
+    [[-dx, P ? -345 : -330, "parents"], [dx, P ? -175 : -180, "kids"]].forEach(([x, y, w], i) => at(x * (P ? 1 : 1), y, on(t, cue("topic", w)), Math.sin(t * 3 + i) * .06, () => {
+      for (let k = 0; k < 7; k++) at(0, 0, 1, (k - 3) * .52, () => rr(-4, -78 - Math.sin(t * 8) * 4, 8, 20, 4, "#fff"));
+      circ(0, 0, 40, C.gold, "#fff", 6); rr(-17, 34, 34, 24, 7, "#6b5a86");
+    }));
+  },
+  fail(t, sc, F) {
+    const f = cue("fail", "flops"), rb = cue("fail", "robot"), [n0, n1] = FAILTIMER, sec = clamp((t - n0) / (n1 - n0)) * 9;
+    headline(t < rb - .1 ? "The first edit flops" : t < cue("fail", "and") - .1 ? "Robot voice" : "9 seconds, no movement", t, t < rb - .1 ? f - .3 : t < cue("fail", "and") - .1 ? rb - .1 : cue("fail", "and") - .1);
+    const fl = Easing.easeOutBack(clamp((t - f) / .5)), x = P ? 0 : -330, y = P ? -130 : -35;
+    const late = fade(t, n0 - .2, .3);
+    phone(x, y + fl * 26, P ? 1.55 : 1.5, fl * .13, "#75708c", () => {     // the shot that never moves
+      ctx.fillStyle = "#5c5774"; ctx.fillRect(-98, 60, 196, 130); circ(0, -10, 46, "#a29dbb"); rr(-52, 44, 104, 120, 34, "#8d88a8");
+      rr(-84, 150, 168, 12, 6, "rgba(0,0,0,.35)"); rr(-84, 150, Math.max(12, 168 * sec / 9), 12, 6, C.coral);
+    });
+    if (t > f + .1) at(x, y + 26, P ? 1.55 : 1.5, .13, () => poly([[30, -186], [12, -128], [44, -92], [18, -50]], null, "rgba(255,255,255,.75)", 5, false));
+    const vx = P ? 0 : 400, vy = P ? 285 : -90;
+    alpha(fade(t, rb) * (1 - fade(t, n0 - .25, .2)), () => {               // square-wave monotone voice
+      const w = P ? 800 : 640, pts = []; for (let i = 0; i <= 24; i++) { const yy = vy + (Math.floor(i / 2 + Math.floor(t * 9)) % 2 ? -62 : 62); pts.push([vx - w / 2 + i * w / 24, yy]); } poly(pts, null, C.coral, 14, false);
+    });
+    alpha(late, () => text(`${Math.floor(sec + .02)} s`, vx, P ? 285 : -90, P ? 190 : 250, { weight: 900, color: C.coral }));
+    [[1, -1], [3, 1]].forEach(([i, d]) => bot(t, P ? d * 390 : vx + d * 170, F, P ? .82 : .95, BOTS[i], { seed: i, mood: t > f ? "sad" : "ok", look: P ? -d * .7 : -.8 }));
+  },
+  fix(t, sc, F) {
+    const pl = cue("fix", "plugs"), ev = cue("fix", "everygen"), db = cue("fix", "doubles"), th = cue("fix", "thousand"), m = cue("fix", "thirteen"), five = cue("fix", "five");
+    const h = t < db - .1 ? ["Plug in an editing tool", sc.start + .1] : t < m - .1 ? ["Double the stakes", db - .1] : t < five - .1 ? ["13 minutes later…", m - .1] : ["5 new Shorts", five - .1];
+    headline(h[0], t, h[1]);
+    alpha(1 - fade(t, m - .3, .2), () => {
+      const cy = P ? -210 : -60, sx = P ? 190 : 160, u = Easing.easeInOutCubic(clamp((t - pl + .2) / .75)), px = lerp(P ? -330 : -620, sx - 148, u), lit = fade(t, pl + .55, .1);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 22; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-1100, cy + 160); ctx.bezierCurveTo(-700, cy + 230, px - 260, cy + 60 * Math.sin(t * 2), px - 60, cy); ctx.stroke();
+      rr(px + 20, cy - 40, 62, 16, 5, C.white); rr(px + 20, cy + 24, 62, 16, 5, C.white); rr(px - 84, cy - 66, 116, 132, 26, C.coral);
+      alpha(lit * (.6 + .3 * Math.sin(t * 9)), () => circ(sx + 60, cy, P ? 230 : 260, "rgba(255,225,110,.3)"));
+      rr(sx - 86, cy - 135, 300, 270, 40, lit > .5 ? C.gold : C.grey);
+      circ(sx + 64, cy - 32, 58, C.ink); at(sx + 64, cy - 32, 1, t * 2.4 * lit, () => { for (let i = 0; i < 5; i++) at(0, 0, 1, i * TAU / 5, () => rr(-6, -44, 12, 30, 6, C.white)); circ(0, 0, 12, C.white); });
+      text("Everygen", sx + 64, cy + 78, 52, { color: C.ink, alpha: clamp(.35 + fade(t, ev)) });
+      const p = on(t, db), flip = clamp((t - th + .1) / .4), cs = Math.abs(Math.cos(flip * Math.PI)); 
+      ctx.save(); ctx.translate(P ? 0 : 620, P ? 200 : -60); ctx.scale(p * Math.max(.02, cs) * (P ? 1.5 : 1.15), p * (P ? 1.5 : 1.15));
+      tag(0, 0, 1, 0, flip < .5 ? "$500" : "$1,000", flip < .5 ? C.white : C.coral, "at stake"); ctx.restore();
+    });
+    alpha(fade(t, m - .1, .2) * (1 - fade(t, five - .28, .18)), () => { const u = clamp((t - m) / (five - m)); clock(0, P ? -100 : -20, P ? 300 : 250, lerp(.5, .5 - 13 / 60, Easing.easeInOutCubic(u)), t); });
+    for (let i = 0; i < 5; i++) {
+      const s = on(t, five + i * .11), k = i - 2; if (s <= 0) continue;
+      phone(k * (P ? 172 : 270) , (P ? -90 : -10) + Math.abs(k) * (P ? 46 : 22), (P ? .95 : 1.12) * s, k * .08, BOTS[i], () => { rr(-70, 100, 140, 26, 13, C.white); playIcon(-4, -30, 1.1); });
+    }
+    [0, 1, 2, 3, 4].forEach(i => bot(t, (i - 2) * (P ? 190 : 330), F, P ? .8 : .66, BOTS[i], { seed: i, mood: t > five ? "happy" : "ok", up: fade(t, five), hop: Math.max(0, Math.sin((t - five) * 8 - i)) * 40 * fade(t, five) }));
+  },
+  launch(t, sc, F) {
+    const o = cue("launch", "channel"), q = cue("launch", "schedule"), tw = cue("launch", "two");
+    headline(t < tw - .1 ? "All five scheduled" : "2 minutes left", t, t < tw - .1 ? sc.start + .1 : tw - .1);
+    const w = P ? 900 : 1080, bx = P ? 0 : -290, y = P ? -110 : -20, h = P ? 520 : 520, s = on(t, sc.start + .15);
+    at(bx, y, s, 0, () => {
+      rr(-w / 2, -h / 2 + 12, w, h, 38, "rgba(40,15,70,.35)"); rr(-w / 2, -h / 2, w, h, 38, C.white);
+      ctx.save(); ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, 150, [38, 38, 0, 0]); ctx.clip(); ctx.fillStyle = C.coral; ctx.fillRect(-w / 2, -h / 2, w, 150);
+      for (let i = 0; i < 6; i++) circ(-w / 2 + 120 + i * 200, -h / 2 + 30, 90, "rgba(255,255,255,.12)"); ctx.restore();
+      circ(-w / 2 + 120, -h / 2 + 150, 66, C.ink, C.white, 10); playIcon(-w / 2 + 117, -h / 2 + 150, .85 * on(t, o), C.gold);
+      rr(-w / 2 + 210, -h / 2 + 172, 330, 26, 13, "#cfc6e2");
+      for (let i = 0; i < 5; i++) {
+        const g = w / 5.35, x = (i - 2) * g, yy = 125, a = q + i * .2, u = Easing.easeOutCubic(clamp((t - a + .3) / .35));
+        ctx.setLineDash([14, 12]); rr(x - g * .42, yy - 105, g * .84, 210, 20, "#efe8f7", "#c4b8dc", 5); ctx.setLineDash([]);
+        if (u > 0) { at(x, yy - (1 - u) * 500, 1, (1 - u) * .8, () => { rr(-g * .42, -105, g * .84, 210, 20, BOTS[i]); playIcon(-3, -16, .85); }); tick(x + g * .3, yy + 74, 1.1 * on(t, a + .12)); }
+      }
+    });
+    const cx = P ? 0 : 640, cy = P ? 330 : -70, cs = on(t, tw - .15);
+    if (P) alpha(cs, () => { clock(-170, cy - 12, 105 * cs, 2 / 60, t); text("2:00", 110, cy - 8, 150, { weight: 900, color: C.white, shadowBlur: 14 }); });
+    else alpha(cs, () => { clock(cx, cy - 40, 175 * cs, 2 / 60, t); text("2:00", cx, cy + 230, 130, { weight: 900, shadowBlur: 14 }); });
+  },
+  cost(t, sc, F) {
+    const n = cue("cost", "ninety-four"), e = cue("cost", "nineteen"), u = Easing.easeInOutCubic(clamp((t - n) / 1.3)) * .94;
+    headline("The bill", t, sc.start + .05);
+    const x = P ? 0 : -360, w = P ? 440 : 420, h = P ? 540 : 560, y = P ? -390 : -280;
+    at(x, 0, on(t, sc.start + .1), 0, () => {
+      rr(x * 0 - w / 2, y + 12, w, h, 60, "rgba(5,25,35,.35)"); rr(-w / 2, y, w, h, 60, "rgba(255,255,255,.2)");
+      ctx.save(); ctx.beginPath(); ctx.roundRect(-w / 2, y, w, h, 60); ctx.clip();
+      const ly = y + h * (1 - u); ctx.fillStyle = C.coral; ctx.beginPath(); ctx.moveTo(-w / 2, y + h); for (let i = 0; i <= 24; i++) ctx.lineTo(-w / 2 + w * i / 24, ly + Math.sin(i * .6 + t * 4) * (u > 0 ? 9 : 0)); ctx.lineTo(w / 2, y + h); ctx.fill();
+      for (let i = 0; i < 9; i++) { const k = (t * .35 + i * .137) % 1; if (y + h - k * h * u > ly + 20) circ(-w / 2 + 50 + (i * 97) % (w - 90), y + h - k * h * u, 8 + i % 3 * 4, "rgba(255,255,255,.22)"); }
+      ctx.restore(); rr(-w / 2, y, w, h, 60, null, C.white, 12);
+      text(`${Math.round(u * 100)}%`, 0, y + h / 2 - 20, 150, { weight: 900 }); text("of the $20 plan", 0, y + h / 2 + 82, 46, { weight: 700 });
+    });
+    at(P ? 0 : 370, P ? 285 : -60, on(t, e), -.02, () => {
+      const W2 = P ? 800 : 640; rr(-W2 / 2, -98, W2, 214, 36, "rgba(5,25,35,.35)"); rr(-W2 / 2, -110, W2, 214, 36, C.gold);
+      text("+ $19 a month", 0, -36, P ? 92 : 80, { weight: 900, color: C.ink }); text("Everygen, on its annual plan", 0, 48, P ? 46 : 39, { weight: 700, color: C.ink });
+    });
+  },
+  end(t, sc, F) {
+    const e = cue("end", "early"), ch = cue("end", "one"), au = cue("end", "can't");
+    headline(t < e - .1 ? "Profitable?" : t < ch - .1 ? "Too early to know" : t < au - .2 ? "One hour: a channel" : "Not an audience", t, t < e - .1 ? sc.start + .1 : t < ch - .1 ? e - .1 : t < au - .2 ? ch - .1 : au - .2);
+    const sy = P ? 110 : 90, half = P ? 480 : 800;   // stage lip
+    const g = ctx.createLinearGradient(0, -560, 0, sy); g.addColorStop(0, "rgba(255,236,170,.04)"); g.addColorStop(1, "rgba(255,236,170,.34)");
+    const sw = Math.sin(t * .9) * 30; poly([[-70 + sw, -700], [70 + sw, -700], [half * .92, sy], [-half * .92, sy]], g);
+    for (const d of [-1, 1]) for (let i = 0; i < 3; i++) { const cw = P ? 62 : 110; rr(d * (half + 60 - i * cw * .82) - cw / 2, -900, cw, 900 + sy + Math.sin(t * 1.2 + i) * 5, 24, i % 2 ? C.coralD : "#a8304a"); }
+    rr(-half - 200, sy, 2 * half + 400, 70, 10, "#7a4630"); rr(-half - 200, sy, 2 * half + 400, 14, 6, "#b56f48");
+    phone(0, P ? -195 : -140, P ? .95 : .82, Math.sin(t * 1.5) * .02, C.coral, () => { playIcon(-4, -40, 1.6, C.white); rr(-64, 90, 128, 24, 12, C.white); });
+    const gx = P ? [-330, -190, 190, 330, 0] : [-560, -330, 330, 560, 0];
+    BOTS.slice(0, 4).forEach((c, i) => bot(t, gx[i], sy + 2, P ? .84 : .86, c, { seed: i, mood: t > ch && t < au - .2 ? "happy" : "ok", up: fade(t, ch) * (1 - fade(t, au - .2)), look: Math.sin(t * 1.4 + i) * .9 * fade(t, au) }));
+    for (let r = 0; r < (P ? 4 : 3); r++) {          // rows of empty seats
+      const n = P ? 6 - (r % 2) : 12 - (r % 2), w = P ? 150 : 158, yy = sy + 150 + r * (P ? 100 : 78);
+      for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (w + 14), k = on(t, sc.start + .1 + r * .08 + i * .015); rr(x - w / 2, yy + (1 - k) * 200, w, 170, 34, ["#4b3a94", "#40317f", "#352869", "#2b2056"][r]); rr(x - w / 2 + 14, yy + 14 + (1 - k) * 200, w - 28, 90, 24, "rgba(255,255,255,.05)"); }
+    }
+  }
+};
+
+// ---------------- Frame ----------------
+const LEFT = { goal: .94, research: .86, money: .74, formula: .66, topic: .56, fail: .46, fix: .36 }; // clock wedge while the hour runs
+stage.start((t, st) => {
+  P = st.isPortrait; const { W, H } = st, k = P ? 1 : .92, cx = W / 2, cy = P ? 930 : 560;
+  const i = Math.max(0, SCENES.findLastIndex(s => s.start <= t)), sc = SCENES[i], p = clamp((t - sc.start) / (sc.end - sc.start));
+  const floorY = P ? 1455 : 905, F = (floorY - cy) / k + 6;
+  st.useCamera({ zoom: 1.0 + .028 * p, y: -6 * p, t }, () => {
+    ctx.save(); ctx.translate(-30, -30); ctx.scale((W + 60) / W, (H + 60) / H); backdrop(sc.kind, t, floorY + 6); ctx.restore();
+    // scene headlines use canvas pixels, artwork uses scene units
+    headlineQueue.length = 0;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); draw[sc.kind](t, sc, F); ctx.restore();
+    headlineQueue.forEach(a => headline0(...a));
+  });
+  if (LEFT[sc.kind] !== undefined && !(sc.kind === "fix" && t > cue("fix", "thirteen") - .2)) { const n = SCENES[i + 1], l = lerp(LEFT[sc.kind], LEFT[n?.kind] ?? .3, p); clock(P ? W / 2 : W - 160, P ? 205 : 132, P ? 50 : 56, l, t); }
+  drawStyledCaptions(st, t, CAPTIONS, "kinetic_pop", { accent: C.gold, size: P ? 56 : 42, y: P ? H - 300 : H - 74 });
+  // colour wipe across each cut
+  for (let j = 1; j < SCENES.length; j++) {
+    const d = t - SCENES[j].start; if (Math.abs(d) > .2) continue;
+    const q = (d + .2) / .4, a = Easing.easeInOutCubic(clamp(q * 2)), b = Easing.easeInOutCubic(clamp(q * 2 - 1)), sk = 160, L = -sk + (W + 2 * sk) * b, R = -sk + (W + 2 * sk) * a;
+    poly([[L, -10], [R + sk, -10], [R, H + 10], [L - sk, H + 10]], BOTS[j % 5]);
+  }
+  const out = fade(t, DUR - .5, .45); if (out > 0) { ctx.fillStyle = `rgba(12,10,34,${out})`; ctx.fillRect(0, 0, W, H); }
+});
+</script>
+</body>
+</html>
