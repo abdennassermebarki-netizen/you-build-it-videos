@@ -3,7 +3,7 @@
   python short.py <name>                  out/<name>.mp4
 Times in the JSON are anchors: "id" (line start), "id.word" (word, "id.word#2" = second one), "id$" (line end), any of them +/- seconds, or "END" (end of the video).
 shots: [from, clip, source second, camera from [cx,cy,zoom], camera to, options]; a shot ends where the next one starts.
-  options: "whip" 1/-1 (pan into the shot, only when the story moves on), "speed", "punch" (impact zoom on the cut)
+  options: "whip" 1/-1 (pan into the shot, only when the story moves on), "speed", "punch" (impact zoom on the cut), "neg" (X-ray negative)
 Clips are read from $CLIPS/<id>.mp4. Everything drawn depends on t only."""
 import json, os, re, subprocess, sys, math, functools
 import numpy as np
@@ -47,7 +47,9 @@ def base(s, t):
     if 0 <= q < .22: z *= 1+(.16 if s.get("punch") else .05)*(1-q/.22)**2
     f, _, w, h = INFO[s["clip"]]; im = src(s["clip"], int(round((s["src"]+(t-s["a"])*s.get("speed", 1))*f)))
     bw = min(w, h*W/H)/z; bh = bw*H/W; x0 = min(max(cx*w-bw/2, 0), w-bw); y0 = min(max(cy*h-bh/2, 0), h-bh); k = W/bw
-    return Image.fromarray(grade(cv2.warpAffine(im, np.float32([[k, 0, -x0*k], [0, k, -y0*k]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)))
+    a = grade(cv2.warpAffine(im, np.float32([[k, 0, -x0*k], [0, k, -y0*k]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE))
+    if s.get("neg"): a = ((255-a)*np.array([.72, .92, 1.0])).astype(np.uint8)   # X-ray look
+    return Image.fromarray(a)
 FD = "/usr/share/fonts/opentype/inter/"
 @functools.lru_cache(400)
 def font(s, f="Inter-Black.otf"): return ImageFont.truetype(FD+f, s)
