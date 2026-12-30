@@ -5,7 +5,8 @@ Usage: sound.py <short> out.wav"""
 import os, sys, wave
 import numpy as np
 from scipy.signal import fftconvolve, resample_poly
-CFG = {"palm": dict(COUNT=10, T0=1.3, STEP=3.0, DUR=36.5, FALL=.8, LEAD=(1, 2, 3, 10), ROOT=69.30, SEED=3464)}[sys.argv[1]]   # keep in sync with the page
+CFG = {"palm": dict(COUNT=10, T0=1.3, STEP=3.0, DUR=36.5, FALL=.8, LEAD=(1, 2, 3, 10), ROOT=69.30, SEED=3464),
+       "jar": dict(COUNT=100, T0=1.6, STEP=1.0, DUR=113.5, FALL=0, LEAD=(*range(2, 11), 33, 34, 35, 66, 67, 68, *range(91, 101)), ROOT=73.42, SEED=2698)}[sys.argv[1]]   # keep in sync with the page
 SR, LO = 48000, 24000; COUNT, T0, STEP, DUR, FALL = (CFG[k] for k in ("COUNT", "T0", "STEP", "DUR", "FALL"))
 N = int(DUR * SR); M = int(DUR * LO); tl = np.arange(M) / LO; t = np.arange(N) / SR; rng = np.random.default_rng(CFG["SEED"])
 def ss(a, b, x): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
@@ -15,6 +16,10 @@ hz = lambda semi: D2 * 2 ** (semi / 12)
 # one long arch: two notes per count, rising to the sixth count and coming home on the last (major pentatonic)
 LINE = [(0, .5), (4, .5), (7, .5), (4, .5), (2, .5), (7, .5), (9, .5), (7, .5), (4, .5), (9, .5), (12, .5), (9, .5), (7, .5), (12, .5), (14, .5), (12, .5), (9, .5), (7, .5), (12, 2.5)]
 BASS = [(0, 2), (-3, 2), (5, 2), (-5, 2), (5, 1), (0, 3)]
+if sys.argv[1] == "jar":                                                                                  # four-count phrases, lifted after each 33
+    P1 = [(0, 2), (7, 2), (5, 1), (3, 1), (5, 2), (3, 2), (8, 2), (7, 4)]; P2 = [(7, 2), (10, 2), (12, 1), (10, 1), (8, 2), (7, 2), (5, 2), (7, 4)]
+    LINE = P1 + P2 + [(7, 1)] + [(s + 3, l) for s, l in P1 + P2] + [(10, 1)] + [(s + 5, l) for s, l in P1 + P2] + [(12, 2), (17, 5)]
+    BASS = [(0, 8), (3, 8), (-2, 8), (0, 9), (3, 8), (5, 8), (-2, 8), (3, 9), (5, 8), (8, 8), (3, 8), (5, 12)]
 def contour(line, octave, glide, seed):
     """Glided pitch in semitones plus a gentle breath-like swell on every note."""
     r = np.random.default_rng(seed); st = np.full(M, float(line[0][0])); am = np.zeros(M); b = 1.0; prev = line[0][0]
@@ -34,9 +39,9 @@ def choir(line, octave, voices, vowel, seed, spread, glide=.10):
             fh = f0 * h; a = sum(w * env(fh, k) for k, w in mixv) * h ** -.75; x += a * np.sin(h * ph + r.uniform(0, 6))
         p = r.uniform(-spread, spread); x *= am * r.uniform(.85, 1.1); out[:, 0] += x * np.sqrt((1 - p) / 2); out[:, 1] += x * np.sqrt((1 + p) / 2)
     return out / np.sqrt(np.mean(out[am > .5] ** 2))
-hum = lambda t: (("mm", np.ones_like(t)),); open_ = lambda t: (("mm", 1 - .7 * ss(beat(4), beat(8), t)), ("oo", .45 * ss(beat(4), beat(6), t)), ("aa", .30 * ss(beat(7), beat(9), t)))
+hum = lambda t: (("mm", np.ones_like(t)),); B = lambda f: beat(1 + f * (COUNT - 1)); open_ = lambda t: (("mm", 1 - .7 * ss(B(.33), B(.78), t)), ("oo", .45 * ss(B(.33), B(.55), t)), ("aa", .30 * ss(B(.66), B(.88), t)))
 low = choir(LINE, 1, 6, open_, 5, .55, .14); high = choir(LINE, 2, 5, open_, 9, .85, .14); bass = choir(BASS, 1, 3, hum, 13, .25, .2); fifth = choir([(s + 7, l) for s, l in BASS], 1, 3, hum, 17, .6, .2)
-voice = low * .26 + high * (.04 + .16 * ss(beat(4), beat(8), tl))[:, None] + bass * .24 + fifth * .13
+voice = low * .26 + high * (.04 + .16 * ss(B(.33), B(.78), tl))[:, None] + bass * .24 + fifth * .13
 mix = np.stack([resample_poly(voice[:, c], 2, 1)[:N] for c in (0, 1)], 1) * .30; dry = np.zeros((N, 2)); sw = int(T0 * SR) + 2400; u = np.arange(sw) / SR; k = u / u[-1]
 for f, g in ((hz(12), 1), (hz(19), .6), (hz(24), .4)):
     ph = 2 * np.pi * np.cumsum(f * (1 + .004 * np.sin(2 * np.pi * 5 * u))) / SR; x = sum(env(f * h, "oo") * h ** -.8 * np.sin(h * ph) for h in range(1, 12)); mix[:sw] += (x * k ** 1.4 * (1 - ss(.94, 1, k)) * .06 * g)[:, None]
@@ -45,26 +50,45 @@ def put(x, at, g=1.0, pan=0.0):
     if 0 <= i < N: x = x[: N - i]; dry[i:i + len(x), 0] += x * g * np.sqrt((1 - pan) / 2); dry[i:i + len(x), 1] += x * g * np.sqrt((1 + pan) / 2)
 def doum(f=82, s=1.0):                                                                                    # frame drum: circular-membrane modes
     u = np.arange(int(.75 * SR)) / SR; b = 1 + .22 * np.exp(-u * 38); return sum(a * np.sin(2 * np.pi * np.cumsum(f * r * b) / SR) * np.exp(-u * d) for r, a, d in ((1, 1, 7.5), (1.593, .42, 13), (2.135, .25, 19), (2.295, .16, 22), (2.917, .16, 30), (5.4, .20, 34), (7.3, .12, 42))) * ss(0, .003, u) * s
+def tak(f=310):
+    u = np.arange(int(.20 * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * r * u + r) * np.exp(-u * d) for r, a, d in ((1, 1, 34), (1.59, .7, 42), (2.14, .5, 52), (2.92, .35, 66), (4.06, .22, 85), (5.6, .12, 110))) * ss(0, .0015, u)
 def bead(det):
     u = np.arange(int(.14 * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * det * u) * np.exp(-u * q) for f, a, q in ((1180, 1, 80), (2240, .5, 115), (3650, .22, 175))) * ss(0, .0008, u)
 def spark(f0):                                                                                           # glassy droplet of light
     u = np.arange(int(.35 * SR)) / SR; return (np.sin(2 * np.pi * f0 * u) + .4 * np.sin(2 * np.pi * f0 * 2.01 * u) * np.exp(-u * 12)) * np.exp(-u * 15) * ss(0, .002, u)
 def drop(f0, d=9):
     u = np.arange(int(.7 * SR)) / SR; return np.sin(2 * np.pi * f0 * u) * np.exp(-u * d) * ss(0, .004, u)
-PENTA = [36, 38, 40, 43, 45, 48, 50, 52, 55, 57, 60]
-for n in range(1, COUNT + 1):
-    a = beat(n); up = n / COUNT
-    for j in range(7): put(spark(hz(60 - j * 2 - (j % 2) + 3)), a - FALL + j * FALL / 7.5, .016 + .006 * j, -.6 + j * .1)        # the light comes down
-    put(doum(74), a, .62); put(bead(1.0), a, .20, .15); put(doum(92), a + STEP * .5, .13 + .10 * up)
-    for j in range(8): put(drop(hz(PENTA[min(j + n // 4, 10)]), 6.5), a + .10 + j * .105, .040 * (1 - j * .07), -.7 + j * .2)      # the palm goes up
-    if n == COUNT:
-        for j in range(14): put(drop(hz(PENTA[j % 11] + 12 * (j > 10)), 4), a + 1.2 + j * .16, .030, np.sin(j * 1.7) * .8)
-for b0, base in ((beat(8) + .9, 3000), (beat(8) + 1.7, 3400), (beat(10) + 3.6, 3100)):                                            # morning birds
-    for j in range(4): m = int(.075 * SR); w = np.arange(m) / m; put(np.sin(2 * np.pi * np.cumsum(base * (1 + .16 * np.sin(np.pi * w * 2)) * (1 + .03 * j)) / SR) * np.sin(np.pi * w) ** 1.6, b0 + j * .115, .016, .5)
+if sys.argv[1] == "palm":
+    PENTA = [36, 38, 40, 43, 45, 48, 50, 52, 55, 57, 60]
+    for n in range(1, COUNT + 1):
+        a = beat(n); up = n / COUNT
+        for j in range(7): put(spark(hz(60 - j * 2 - (j % 2) + 3)), a - FALL + j * FALL / 7.5, .016 + .006 * j, -.6 + j * .1)        # the light comes down
+        put(doum(74), a, .62); put(bead(1.0), a, .20, .15); put(doum(92), a + STEP * .5, .13 + .10 * up)
+        for j in range(8): put(drop(hz(PENTA[min(j + n // 4, 10)]), 6.5), a + .10 + j * .105, .040 * (1 - j * .07), -.7 + j * .2)      # the palm goes up
+        if n == COUNT:
+            for j in range(14): put(drop(hz(PENTA[j % 11] + 12 * (j > 10)), 4), a + 1.2 + j * .16, .030, np.sin(j * 1.7) * .8)
+    for b0, base in ((beat(8) + .9, 3000), (beat(8) + 1.7, 3400), (beat(10) + 3.6, 3100)):                                            # morning birds
+        for j in range(4): m = int(.075 * SR); w = np.arange(m) / m; put(np.sin(2 * np.pi * np.cumsum(base * (1 + .16 * np.sin(np.pi * w * 2)) * (1 + .03 * j)) / SR) * np.sin(np.pi * w) ** 1.6, b0 + j * .115, .016, .5)
+if sys.argv[1] == "jar":
+    def tick(f0): u = np.arange(int(.12 * SR)) / SR; return (np.sin(2 * np.pi * f0 * u) + .5 * np.sin(2 * np.pi * f0 * 2.76 * u) * np.exp(-u * 60)) * np.exp(-u * 46) * ss(0, .0008, u)
+    scale = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22]
+    for n in range(1, COUNT + 1):
+        a = beat(n); up = n / COUNT; sh = 0 if n <= 33 else 3 if n <= 66 else 5
+        put(bead(rng.uniform(.97, 1.03)), a - .02, .42, .05); put(bead(1.06), a + .035, .20, -.1); put(doum(78 if n % 4 == 1 else 88), a, .34 if n % 4 == 1 else .17)
+        if n > 33: put(tak(350), a + .5, .07, .3)
+        if n > 66: put(tak(420), a + .75, .05, -.3)
+        for j in range(10):                                                                              # ten pearls: higher and closer together as the jar fills
+            put(tick(hz(55 + sh + scale[rng.integers(0, 6 + int(4 * up))])), a + .02 + j * .048 + .70 - .42 * up + rng.uniform(-.006, .006), rng.uniform(.030, .055), rng.uniform(-.6, .6))
+        if n == COUNT:                                                                                   # the full jar begins to shine: a rising wave of light
+            for j in range(30): put(drop(hz(41 + scale[j % 10] + 12 * (j // 10)) , 3.2), a + .85 + j * .052, .040, np.sin(j * 1.3) * .85)
+            for j, s in enumerate((29, 36, 41, 45, 48)): put(drop(hz(s), 1.1), a + 1.7 + j * .03, .11, (j - 2) * .3)
+            put(doum(62), a + 1.65, .7)
+        if n in (33, 66, 100):
+            for j in range(12): put(drop(hz(36 + sh + scale[j % 10] + 12 * (j > 9)), 4.5), a + .05 + j * .10, .050, np.sin(j * 1.7) * .8)
 with wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice", sys.argv[1] + ".wav"), "rb") as f: vo = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32768
 vo = vo / np.sqrt(np.mean(vo[np.abs(vo) > .02] ** 2)); say = np.zeros(N)
 for n in CFG["LEAD"]: i = int((beat(n) + .04) * SR); say[i:i + len(vo)] += vo[: N - i]
-talk = np.sqrt(np.maximum(fftconvolve(say ** 2, np.ones(9600) / 9600, "same"), 0)); talk = np.clip(talk / talk.max() * 1.6, 0, 1); mix *= (1 - .55 * talk)[:, None]; dry *= (1 - .30 * talk)[:, None] * .62; say *= .22
+talk = np.sqrt(np.maximum(fftconvolve(say ** 2, np.ones(9600) / 9600, "same"), 0)); talk = np.clip(talk / talk.max() * 1.6, 0, 1); mix *= (1 - .55 * talk)[:, None]; dry *= (1 - .30 * talk)[:, None] * .62; say *= .22 if sys.argv[1] == "palm" else .20
 L = int(2.6 * SR); u = np.arange(L) / SR; wet = np.zeros((N, 2))
 for c in (0, 1):
     ir = np.random.default_rng(80 + c).standard_normal(L); F = np.fft.rfft(ir); f = np.fft.rfftfreq(L, 1 / SR); ir = np.fft.irfft(F / (1 + (f / 1500) ** 4) * (f > 160), L) * np.exp(-u * 2.7) * ss(0, .03, u); ir /= np.sqrt((ir ** 2).sum()); wet[:, c] = fftconvolve(mix[:, c] + dry[:, c] * .6 + say * .10, ir)[:N]

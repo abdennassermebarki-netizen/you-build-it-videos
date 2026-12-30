@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fill the Jar · SubhanAllah ×100</title>
+<style>
+@font-face{font-family:"AmiriLa";src:url(../dhikr-gardens-and-rivers/fonts/amiri-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:"AmiriAr";src:url(../dhikr-gardens-and-rivers/fonts/amiri-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:"Cormorant";src:url(../dhikr-gardens-and-rivers/fonts/cormorant-garamond-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:"Cormorant";src:url(../dhikr-gardens-and-rivers/fonts/cormorant-garamond-latin-500-italic.woff2);font-weight:500;font-style:italic}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+// One count = one tasbih bead passes = ten pearls fall. 100 counts fill the jar with a thousand (Sahih Muslim 2698).
+// Pearl resting places are packed once at load; every frame is a pure function of t.
+import * as THREE from "three";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep as ss, createRng, TAU } from "/core/runtime/motion.js";
+
+const COUNT = 100, T0 = 1.6, STEP = 1.0, T_LAST = T0 + (COUNT - 1) * STEP, DUR = 113.5, PER = 10, G = 15;   // keep in sync with sound.py
+const at = n => T0 + (n - 1) * STEP;
+const TXT = { ar: "سُبْحَانَ اللّٰهِ", tr: "SubhanAllah", en: "Glory be to Allah", h0: "The Prophet, peace be upon him, said that", h1: "whoever glorifies Allah", h2: "one hundred times,", h3: "a thousand good deeds", h4: "are written for them,", h5: "or a thousand sins wiped away.", ref: "SAHIH MUSLIM 2698" };
+const events = Array.from({ length: COUNT }, (_, k) => ({ t: at(k + 1), sfx: "land", n: k + 1 }));
+const stage = new ExplainerStage({ id: "dhikr-short-jar", title: "Fill the Jar", duration: DUR, fps: 30, events, bgm: "none", bg: "#0d0a26" });
+await Promise.all([["700 40px AmiriAr", "أ"], ["700 40px AmiriLa", "A"], ["700 40px Cormorant", "A"], ["italic 500 40px Cormorant", "A"]].map(a => document.fonts.load(...a)));
+
+const V3 = THREE.Vector3, C = h => new THREE.Color(h), rng = createRng(2698), R = (a, b) => a + rng() * (b - a);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" }); stage.glContainer.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .1, 400);
+function resize() { renderer.setSize(stage.W, stage.H, false); camera.aspect = stage.W / stage.H; camera.fov = stage.isPortrait ? 45 : 32; if (stage.isPortrait) camera.clearViewOffset(); else camera.setViewOffset(stage.W, stage.H, -stage.W * .20, 0, stage.W, stage.H); camera.updateProjectionMatrix(); }
+stage.onResize(resize); resize();
+const U = { uT: { value: 0 }, uDawn: { value: 0 }, uFill: { value: 0 }, uDim: { value: 0 } };
+const NOISE = `float h1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return vn(p)*.5+vn(p*2.1+3.7)*.27+vn(p*4.3+9.1)*.15+vn(p*8.7+1.3)*.08;}`;
+// soft studio reflections: warm window, cool window, lantern dots
+{ const e = new THREE.Scene(); e.background = C("#1a1538"); const q = (x, y, z, w, h, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); }; q(-6, 4, 5, 3, 6, "#ffe3b0", 7); q(6, 3, 4, 2, 6, "#9fc0ff", 4); q(0, 8, 0, 8, 8, "#ffd9a0", 1.6); q(0, 1, -7, 5, 8, "#ff9d6a", 1.2); q(0, -6, 0, 12, 12, "#5a3420", .8); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; }
+
+// ---------- the thousand pearls: each finds the lowest place among those already there ----------
+const RJ = 1.36, r0 = .114, NP = COUNT * PER, inner = y => RJ - .06 - r0 - .34 * Math.pow(clamp((y - 2.45) / .5), 2) - .20 * Math.pow(clamp((.22 - y) / .22), 2);
+const REST = []; {
+  const cell = .24, grid = new Map(), key = (x, z) => Math.floor((x + 2) / cell) * 64 + Math.floor((z + 2) / cell);
+  for (let i = 0; i < NP; i++) {
+    let best = null; for (let k = 0; k < 90 || !best; k++) {
+      const a = rng() * TAU, q = Math.sqrt(rng()) * inner(1), x = Math.cos(a) * q, z = Math.sin(a) * q; let y = .10 + r0; y += .5 * Math.max(0, q - inner(.1 + r0));
+      const cx = Math.floor((x + 2) / cell), cz = Math.floor((z + 2) / cell); for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const p of grid.get((cx + u) * 64 + cz + v) || []) { const d2 = (p.x - x) ** 2 + (p.z - z) ** 2, m = 4 * r0 * r0 * .94; if (d2 < m) y = Math.max(y, p.y + Math.sqrt(m - d2)); }
+      if (q <= inner(y) + 1e-6 && (!best || y < best.y)) best = new V3(x, y, z);
+    } REST.push(best); const kk = key(best.x, best.z); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(best);
+  } }
+const TOP = REST.map((_, i) => i).filter(i => i % 50 === 49).map(i => { let m = 0; for (let j = Math.max(0, i - 60); j <= i; j++) m = Math.max(m, REST[j].y); return m; });
+const PAL = ["#fff3dc", "#ffd9a0", "#ffc4c9", "#fff8ee", "#bfe6ea", "#ffe39a"], PC = REST.map(() => C(PAL[Math.floor(rng() * PAL.length)])), JIT = REST.map(() => [R(-.22, .22), R(-.22, .22), R(0, TAU)]);
+const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(r0, 20, 14), new THREE.MeshPhysicalMaterial({ roughness: .20, metalness: .05, clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: 1.55 }), NP); pearls.frustumCulled = false; pearls.setColorAt(0, PC[0]); scene.add(pearls);
+
+// ---------- jar ----------
+const prof = [[0, .02], [1.05, .02], [1.24, .07], [1.34, .20], [RJ, .42], [RJ, 2.42], [1.32, 2.58], [1.20, 2.72], [1.10, 2.80], [1.07, 2.90], [1.08, 3.00]].map(([x, y]) => new THREE.Vector2(x, y));
+const jarG = new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(70), 96);
+const glass = side => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side, uniforms: U, vertexShader: "varying vec3 n,v,p; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); v=normalize(-q.xyz); n=normalize(normalMatrix*normal); p=position; gl_Position=projectionMatrix*q; }",
+  fragmentShader: `varying vec3 n,v,p; uniform float uFill; void main(){ vec3 m=normalize(n); float f=pow(1.-abs(dot(m,normalize(v))),2.6); float s=smoothstep(.10,.0,abs(m.x+.62))*.55+smoothstep(.035,.0,abs(m.x+.44))*.35+smoothstep(.06,.0,abs(m.x-.70))*.30; s*=smoothstep(.15,.6,p.y)*smoothstep(2.75,2.2,p.y);
+    vec3 c=mix(vec3(.55,.75,1.),vec3(1.,.86,.62),.25+.6*uFill); gl_FragColor=vec4(c*(.9+f*.7)+s*.3, ${side === THREE.BackSide ? ".05+f*.30" : ".035+f*.62+s*.75"}); #include <colorspace_fragment>
+  }`.replace("; #include", ";\n#include") });
+const jb = new THREE.Mesh(jarG, glass(THREE.BackSide)), jf = new THREE.Mesh(jarG, glass(THREE.FrontSide)); jb.renderOrder = 1; jf.renderOrder = 6; scene.add(jb, jf);
+const gold = new THREE.MeshStandardMaterial({ color: 0xe0a23c, metalness: .95, roughness: .28 });
+const rim = new THREE.Mesh(new THREE.TorusGeometry(1.10, .055, 16, 96), gold); rim.rotation.x = Math.PI / 2; rim.position.y = 3.0; const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.105, 1.14, .13, 96, 1, true), gold); neck.position.y = 2.86; const foot = new THREE.Mesh(new THREE.TorusGeometry(1.20, .06, 16, 96), gold); foot.rotation.x = Math.PI / 2; foot.position.y = .05; scene.add(rim, neck, foot); foot.castShadow = true;
+
+// ---------- table, wall with an arched window, lanterns ----------
+function tile(sz, bg, cols, rep) { const c = document.createElement("canvas"); c.width = c.height = sz; const x = c.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, sz, sz); const star = (cx, cy, r, f) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = i * TAU / 16, q = i % 2 ? r * .72 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); x.fillStyle = f; x.fill(); x.lineWidth = sz * .014; x.strokeStyle = "#f4e6c8"; x.stroke(); }; const h = sz / 2; for (const [a, b] of [[0, 0], [sz, 0], [0, sz], [sz, sz]]) star(a, b, h * .62, cols[1]); star(h, h, h * .82, cols[0]); star(h, h, h * .52, cols[2]); star(h, h, h * .24, "#fff3d6"); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const top = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, .14, 96), new THREE.MeshPhysicalMaterial({ color: 0x5a2f1e, roughness: .78, clearcoat: .12, clearcoatRoughness: .6 })); top.position.y = -.07; top.receiveShadow = true; scene.add(top);
+const lip = new THREE.Mesh(new THREE.TorusGeometry(3.6, .05, 12, 128), gold); lip.rotation.x = Math.PI / 2; lip.position.y = -.02; scene.add(lip);
+const skirt = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.3, 2.6, 96, 1, true), new THREE.MeshStandardMaterial({ map: tile(256, "#0e4a5e", ["#157a86", "#c2542f", "#e6b04a"], [26, 3]), roughness: .4 })); skirt.position.y = -1.44; scene.add(skirt);
+const arch = (w, h, s = new THREE.Shape()) => { s.moveTo(-w, 0); s.lineTo(-w, h); s.bezierCurveTo(-w * 1.02, h + w * .75, -w * .35, h + w * 1.05, 0, h + w * 1.5); s.bezierCurveTo(w * .35, h + w * 1.05, w * 1.02, h + w * .75, w, h); s.lineTo(w, 0); s.closePath(); return s; };
+const Z = -5.2, wallS = new THREE.Shape(); wallS.moveTo(-14, -6); wallS.lineTo(14, -6); wallS.lineTo(14, 14); wallS.lineTo(-14, 14); wallS.closePath(); wallS.holes.push(arch(2.75, 2.9, new THREE.Path()));
+const wallM = new THREE.MeshStandardMaterial({ color: 0x4a3a68, roughness: .9, envMapIntensity: .25 }); const wall = new THREE.Mesh(new THREE.ExtrudeGeometry(wallS, { depth: .7, bevelEnabled: false, curveSegments: 40 }), wallM); wall.position.set(0, -.2, Z - .7); scene.add(wall);
+const pts = arch(2.75, 2.9).getPoints(60), frame = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(p.x * 1.03, p.y + .03, 0)), false, "catmullrom", .1), 260, .10, 10), gold); frame.position.set(0, -.2, Z + .03); scene.add(frame);
+const zell = new THREE.Mesh(new THREE.PlaneGeometry(28, 3.4), new THREE.MeshStandardMaterial({ map: tile(256, "#123a5c", ["#1b6f8c", "#a8472c", "#dca23e"], [22, 2.67]), roughness: .5, envMapIntensity: .3 })); [-1, 1].forEach(s => { const m = zell.clone(); m.position.set(s * 17.05, -.3, Z + .02); scene.add(m); });
+{ const bar = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: .6 }), g = new THREE.Group(), add = (x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0), m = new THREE.Mesh(new THREE.BoxGeometry(d, .045, .05), bar); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); m.rotation.z = Math.atan2(y1 - y0, x1 - x0); g.add(m); }, halfw = y => y < 2.9 ? 2.75 : 2.75 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 2.9) / 4.12, 1.25))); for (let y = 4.0; y < 6.7; y += .42) { const w = halfw(y); add(-w, y, w, y); } for (let x = -2.52; x <= 2.53; x += .42) { let h = 4.0; while (h < 6.95 && halfw(h) > Math.abs(x)) h += .05; if (h > 4.05) add(x, 4.0, x, h); } g.position.set(0, -.2, Z - .3); scene.add(g); }
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(34, 24), new THREE.ShaderMaterial({ uniforms: U, toneMapped: false, vertexShader: "varying vec2 u; void main(){u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `varying vec2 u; uniform float uT,uDawn,uDim; ${NOISE} void main(){ float h=clamp((u.y+3.)/11.,0.,1.),k=uDawn; vec3 night=mix(vec3(.16,.27,.58),vec3(.02,.04,.17),pow(h,.7)),rose=mix(vec3(1.,.60,.38),vec3(.24,.20,.50),pow(h,.6)),day=mix(vec3(1.,.86,.58),vec3(.24,.60,.92),pow(h,.6)); vec3 c=mix(night,rose,smoothstep(.15,.65,k)); c=mix(c,day,smoothstep(.65,1.,k));
+    float cl=smoothstep(.5,.85,fbm(u*vec2(.22,.5)+vec2(uT*.015,0.))); c=mix(c,mix(vec3(.12,.17,.40),mix(vec3(1.,.66,.55),vec3(1.,.97,.9),smoothstep(.6,1.,k)),smoothstep(.1,.6,k)),cl*.5);
+    vec2 g=u*3.2,i=floor(g); float r=h1(i); vec2 o=fract(g)-.5-vec2(h1(i+3.),h1(i+7.))*.6+.3; c+=vec3(.9,.95,1.)*smoothstep(.11,0.,length(o))*step(.80,r)*(.6+.4*sin(uT*2.+r*50.))*(1.-smoothstep(.15,.6,k));
+    float md=distance(u,vec2(-1.95,3.35)); float mo=smoothstep(.50,.47,md)*smoothstep(.40,.44,distance(u,vec2(-1.77,3.46))); c+=(vec3(1.,.96,.82)*mo+vec3(.35,.45,.8)*exp(-md*1.3)*.5)*(1.-smoothstep(.2,.6,k));
+    float sd=distance(u,vec2(1.7,lerpS(-4.,2.7,smoothstep(.45,1.,k)))); c+=vec3(1.,.75,.4)*exp(-sd*.75)*.6*smoothstep(.4,.8,k)+vec3(1.,.95,.8)*smoothstep(.62,.55,sd);
+    float hill=-1.1+.5*vn(vec2(u.x*.5,3.))+.25*vn(vec2(u.x*1.4,9.)); vec3 hc=mix(vec3(.05,.07,.20),mix(vec3(.42,.24,.36),vec3(.45,.55,.42),smoothstep(.6,1.,k)),smoothstep(.1,.7,k)); c=mix(c,hc,smoothstep(.03,-.03,u.y-hill));
+    c=mix(c,c*vec3(.34,.26,.44),uDim); gl_FragColor=vec4(c,1.); }`.replace("void main(){ float h", "float lerpS(float a,float b,float x){return a+(b-a)*x;} void main(){ float h") })); sky.position.set(0, 2, -9); scene.add(sky);
+const glowT = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.18, "rgba(255,240,200,.75)"); g.addColorStop(.5, "rgba(255,210,120,.18)"); g.addColorStop(1, "rgba(255,200,100,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const spr = (col, o = 1) => new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: col, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
+const lanterns = [[-3.05, 5.1, -3.2], [3.05, 5.1, -3.2]].map(([x, y, z]) => { const g = new THREE.Group(), gl = new THREE.MeshBasicMaterial({ color: 0xffd88a }); const b = new THREE.Mesh(new THREE.CylinderGeometry(.26, .20, .52, 8), gl), cp = new THREE.Mesh(new THREE.ConeGeometry(.33, .34, 8), gold), bs = new THREE.Mesh(new THREE.CylinderGeometry(.25, .16, .10, 8), gold), ch = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 6, 6), gold); cp.position.y = .43; bs.position.y = -.30; ch.position.y = 3.6; g.add(b, cp, bs, ch); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + TAU / 16, r = new THREE.Mesh(new THREE.BoxGeometry(.03, .54, .03), gold); r.position.set(Math.cos(a) * .235, 0, Math.sin(a) * .235); g.add(r); } const h = spr(0xffb45a, .55); h.scale.setScalar(2.6); g.add(h); const l = new THREE.PointLight(0xffb060, 14, 9, 1.7); g.add(l); g.position.set(x, y, z); scene.add(g); return { g, h, l }; });
+
+// ---------- tasbih: a hundred beads, one passes the gap on every count ----------
+const SP = .325, GAP = .52, BR = .15, curve = x => 3.52 + .062 * x * x, beadM = new THREE.MeshPhysicalMaterial({ color: 0x0c8f6d, roughness: .16, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.5 }), markM = new THREE.MeshPhysicalMaterial({ color: 0xffb627, roughness: .2, metalness: .5, clearcoat: 1 });
+const cord = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xffdf9c, emissive: 0x8a5a18 })); scene.add(cord);
+const beads = Array.from({ length: COUNT }, (_, i) => { const mk = (i + 1) % 33 === 0 && i < 99, m = new THREE.Mesh(new THREE.SphereGeometry(mk ? BR * 1.28 : BR, 32, 22), mk ? markM : beadM.clone()); m.castShadow = true; scene.add(m); return m; });
+{ const c = new THREE.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => { const x = (i - 20) * .34; return new V3(x, curve(x), .35); })); cord.geometry = new THREE.TubeGeometry(c, 200, .018, 8); }
+
+const halo = spr(0xffc860), back = spr(0xffa848), hot = spr(0xfff0c0); back.position.set(0, 1.4, -1.7); halo.position.set(0, 1.2, 1.5); scene.add(back, hot);
+const DST = Array.from({ length: 70 }, () => ({ s: spr(0xffdf9a), a: R(0, TAU), q: R(1.5, 3.4), y: R(.1, 5.5), v: R(.06, .22), z: R(.04, .10) })); DST.forEach(d => scene.add(d.s));
+const BST = Array.from({ length: 60 }, (_, i) => ({ s: spr(0xffdc90), a: i * 2.39996, v: .8 + (i * .618 % 1) * 1.9, u: 2.2 + (i * .382 % 1) * 2.8, z: .10 + (i * .27 % 1) * .14 })); BST.forEach(b => scene.add(b.s));
+// when the jar is full it shines: rays behind it, a column of light out of its mouth, and pearls lit from within
+const rayT = (() => { const c = document.createElement("canvas"); c.width = c.height = 1024; const x = c.getContext("2d"), q = createRng(33); x.translate(512, 512); for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + (q() - .5) * .1, w = .012 + q() * .04, l = 300 + q() * 210, g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, "rgba(255,240,200,.55)"); g.addColorStop(.35, "rgba(255,215,130,.26)"); g.addColorStop(1, "rgba(255,190,80,0)"); x.save(); x.rotate(a); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(l, -l * w); x.lineTo(l, l * w); x.fill(); x.restore(); } return new THREE.CanvasTexture(c); })();
+const rays = [0, 1].map(i => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: rayT, color: i ? 0xffd890 : 0xffc860, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); m.position.set(0, 1.7, -2.1 - i * .1); scene.add(m); return m; });
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 1.02, 4.6, 64, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 0 }, uT: U.uT }, vertexShader: "varying vec2 u; varying vec3 n,v; void main(){u=uv; vec4 q=modelViewMatrix*vec4(position,1.); v=normalize(-q.xyz); n=normalize(normalMatrix*normal); gl_Position=projectionMatrix*q;}", fragmentShader: "varying vec2 u; varying vec3 n,v; uniform float uS,uT; void main(){ float e=pow(abs(dot(normalize(n),normalize(v))),1.6), s=.75+.25*sin(u.x*75.4+uT*.8)*sin(u.x*31.4-uT*.5); gl_FragColor=vec4(vec3(1.,.86,.52)*e*s*pow(1.-u.y,1.5)*uS*.62,1.); }" })); beam.position.y = 5.3; beam.renderOrder = 7; scene.add(beam);
+const inner_ = spr(0xff9a30), crown = spr(0xffe9b8); inner_.position.set(0, 1.45, 1.55); crown.position.set(0, 3.05, .9); scene.add(inner_, crown);
+const key = new THREE.DirectionalLight(0xffe2b4, 1.5), core = new THREE.PointLight(0xffc266, 0, 12, 1.5), hemi = new THREE.HemisphereLight(0x93a8ff, 0x55301c, .7); key.position.set(-5, 9, 7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, near: 1, far: 30 }); key.shadow.bias = -.0006; key.shadow.normalBias = .03; const front = new THREE.DirectionalLight(0xfff0dc, .9); front.position.set(2, 3, 10); scene.add(key, core, hemi, front);
+
+const GLW = C("#ffab3d"), O = new THREE.Object3D(), cc = new THREE.Color(), MILE = [33, 66, 100];
+function world(t) {
+  const n = clamp(Math.floor((t - T0) / STEP + 1e-6) + 1, 0, COUNT), since = n ? t - at(n) : 9, fill = clamp((t - T0) / (T_LAST - T0)), P = stage.isPortrait, end = ss(T_LAST + .5, T_LAST + 4, t); const shine = ss(T_LAST + .75, T_LAST + 2.1, t) * (1 + .06 * Math.sin(t * 2.4)), calm = 1 - .45 * ss(T_LAST + 4, T_LAST + 5.2, t); U.uT.value = t; U.uFill.value = fill; U.uDawn.value = ss(.12, 1.02, fill) * .9 + .1 * end;
+  const ang = Math.sin(t * .17) * .16, dist = P ? 10.6 - .5 * end : 11.2; camera.position.set(Math.sin(ang) * dist, 2.95 + Math.sin(t * .11) * .12, Math.cos(ang) * dist); camera.lookAt(0, P ? 2.02 : 2.15, 0);
+  for (let i = 0; i < NP; i++) {
+    const c = Math.floor(i / PER) + 1, j = i % PER, a = t - at(c) - .02 - j * .048, r = REST[i]; if (a <= 0) { O.position.set(0, -50, 0); O.scale.setScalar(.001); O.updateMatrix(); pearls.setMatrixAt(i, O.matrix); continue; }
+    const y0 = curve(0) - .1, T = Math.sqrt(2 * (y0 - r.y) / G), [jx, jz] = JIT[i]; let x, y, z, f = 0;
+    if (a < T) { const k = a / T, e = k * k * (3 - 2 * k), nk = clamp((y0 - 2.75) / (y0 - r.y)); const m = Math.pow(e, 1.3); x = lerp(jx * Math.min(1, k * 3), r.x, m); z = lerp(jz * Math.min(1, k * 3) + .35 * (1 - Math.min(1, k * 2.2)), r.z, m); y = y0 - .5 * G * a * a; const q = Math.hypot(x, z), lim = y > 2.55 ? .88 : inner(Math.max(.3, y)); if (q > lim) { x *= lim / q; z *= lim / q; } f = 1; }
+    else { const b = a - T, h = .16 * Math.exp(-b * 7) * Math.abs(Math.sin(b * 15)); x = r.x; y = r.y + h; z = r.z; f = Math.exp(-b * 2.2); }
+    O.position.set(x, y, z); O.scale.setScalar(Math.min(1, .3 + a * 9)); O.updateMatrix(); pearls.setMatrixAt(i, O.matrix); pearls.setColorAt(i, cc.copy(PC[i]).lerp(GLW, .62 * Math.min(1, shine)).multiplyScalar(.92 + f * 1.5 + .12 * Math.sin(t * 2 + JIT[i][2]) + .22 * fill + .75 * calm * ss(0, .35, shine - r.y * .22)));
+  } pearls.instanceMatrix.needsUpdate = pearls.instanceColor.needsUpdate = true;
+  let nc = 0; if (t > T0 - .3) { const u = (t - T0 + .22) / STEP, w = Math.floor(u); nc = clamp(w + ss(0, .42, u - w), 0, COUNT); }
+  const lift = 4 * ss(T_LAST + 3.4, T_LAST + 4.6, t); cord.position.y = lift; beads.forEach((b, i) => { const d = i + 1 - nc, x = (d - .5) * SP + lerp(-GAP, GAP, ss(0, 1, d)); b.visible = Math.abs(x) < 6; b.position.set(x, curve(x) + lift, .35); b.rotation.z = -x * 3; const h = Math.exp(-Math.pow((d - .35) / .45, 2)) * (nc % 1 > 0 || since < .3 ? 1 : 0); if (b.material !== markM) { b.material.emissive.set(0x3dffb0); b.material.emissiveIntensity = i < n ? .10 + .55 * h : .02 + .5 * h; } b.scale.setScalar(1 + .28 * h); });
+  const p = n ? Math.exp(-since * 5) : 0; hot.position.set(0, curve(0) + lift, .6); hot.scale.setScalar(.6 + 1.9 * p); hot.material.opacity = .85 * p; const mi = MILE.find(m => t >= at(m) && t < at(m) + 2.4), mw = mi ? t - at(mi) : 9, mb = mi ? Math.exp(-mw * 1.5) : 0;
+  BST.forEach(b => { const v = mw < 2.2; b.s.visible = v; if (!v) return; const e = (1 - Math.exp(-mw * 1.6)) / 1.6; b.s.position.set(Math.cos(b.a) * b.v * e * 1.9, 2.9 + b.u * e * 1.5 - 1.25 * mw * mw, .4 + Math.sin(b.a) * b.v * e * 1.5); b.s.scale.setScalar(b.z * 1.9 * (1 - mw / 2.2)); b.s.material.opacity = 1 - mw / 2.2; });
+  const lv = TOP[clamp(Math.floor(n * PER / 50) - 1, 0, TOP.length - 1)] * Math.min(1, n / 5); core.position.set(0, .5 + lv * .6, .2); core.intensity = 1.5 + 22 * fill + 12 * p * (.4 + fill) + 60 * mb; back.scale.setScalar(4.2 + 4.2 * fill + 3 * mb); back.position.y = .5 + lv * .55; back.material.opacity = .10 + .55 * fill + .3 * mb;
+  DST.forEach((d, i) => { const y = (d.y + t * d.v) % 5.6; d.s.position.set(Math.cos(d.a + t * .06) * d.q, y, Math.sin(d.a + t * .06) * d.q * .8); d.s.scale.setScalar(d.z * 1.7); d.s.material.opacity = (.25 + .5 * fill) * Math.sin(Math.PI * y / 5.6) * (.6 + .4 * Math.sin(t * 2 + d.a * 5)); });
+  const dim0 = Math.min(1, shine); rays.forEach((m, i) => { m.material.rotation = t * (i ? -.07 : .05); m.scale.setScalar((6 + 9 * shine) * (i ? .8 : 1)); m.material.opacity = calm * Math.min(1, .9 * shine + .10 * fill * fill + .35 * mb); m.visible = m.material.opacity > .01; }); beam.material.uniforms.uS.value = calm * (shine + .25 * mb); beam.visible = shine > .001 || mb > .01; const fl = Math.exp(-Math.pow((t - T_LAST - 1.5) / .5, 2)); inner_.scale.setScalar(5.6 + 1.6 * fl); inner_.material.opacity = calm * (.26 * shine + .30 * fl); crown.scale.setScalar(3.4 + 2.5 * fl); crown.material.opacity = calm * .60 * shine; core.intensity = lerp(core.intensity, 34, Math.min(1, shine)); back.scale.addScalar(3 * shine); back.material.opacity *= 1 - .25 * dim0;
+  const dw = U.uDawn.value; key.intensity = lerp(1.0, 2.6, dw); key.color.set("#a9b8ff").lerp(C("#ffdfae"), ss(.1, .7, dw)); hemi.intensity = lerp(.55, 1.25, dw); hemi.color.set("#7f93ea").lerp(C("#ffe9cf"), dw); wallM.color.set("#40356a").lerp(C("#a8704f"), ss(.15, 1, dw)); lanterns.forEach((l, i) => { l.g.rotation.z = Math.sin(t * .8 + i * 2) * .03; l.l.intensity = 13 + 2 * Math.sin(t * 6 + i * 3); l.h.material.opacity = lerp(.6, .3, dw); }); renderer.toneMappingExposure = 1.05; const dim = Math.min(1, shine); hemi.intensity *= 1 - .62 * dim; key.intensity *= 1 - .72 * dim; front.intensity = .9 - .55 * dim; U.uDim.value = dim; scene.environmentIntensity = 1 - .35 * dim;
+  renderer.render(scene, camera); return { n, since, fill, mb };
+}
+
+// ---------- typography ----------
+const NUM = "AmiriLa, serif", AR = "AmiriAr, serif", LA = "Cormorant, serif";
+const LEADS = [[0, "100 × SUBHANALLAH FILLS THIS JAR"], [at(2) - .1, "SAY IT WITH ME"], [at(11) - .3, "NOW YOU SAY IT"], [at(33), "33 DONE, KEEP GOING"], [at(38) - .3, "NOW YOU SAY IT"], [at(66), "66 DONE, ALMOST THERE"], [at(71) - .3, "NOW YOU SAY IT"], [at(91) - .3, "THE LAST TEN, TOGETHER"], [at(100) + .9, "100 DONE, THE JAR IS FULL"], [999, ""]];
+function hud(st, t, { n, since, fill, mb }) {
+  const c = st.ctx, P = st.isPortrait, X = P ? st.W / 2 : 470, k = P ? 1 : .84, y0 = P ? 150 : 170, sh = { align: "center", shadowBlur: 24, shadowColor: "rgba(10,4,34,.9)" }, pulse = n ? Math.exp(-since * 5) : 0, out = 1 - ss(T_LAST + 4.0, T_LAST + 4.5, t), dn = U.uDawn.value, lg = `${Math.round(lerp(10, 58, dn))},${Math.round(lerp(8, 26, dn))},${Math.round(lerp(40, 44, dn))}`;
+  const g = P ? c.createLinearGradient(0, 0, 0, 860) : c.createLinearGradient(0, 0, 1000, 0); g.addColorStop(0, `rgba(${lg},.80)`); g.addColorStop(.62, `rgba(${lg},.55)`); g.addColorStop(1, `rgba(${lg},0)`); c.fillStyle = g; c.fillRect(0, 0, st.W, st.H);
+  if (out > .01) {
+    LEADS.slice(0, -1).forEach(([a, s], i) => { const v = (i ? ss(a, a + .3, t) : 1) * (1 - ss(LEADS[i + 1][0] - .3, LEADS[i + 1][0], t)) * out; if (v > .01) st.drawText(s, X, y0, { size: (i ? 44 : 41) * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: i ? 6 : 3, alpha: v, ...sh }); });
+    c.save(); c.translate(X, y0 + 158 * k); c.scale(1 + .03 * pulse, 1 + .03 * pulse); st.drawText(TXT.ar, 0, 0, { size: 138 * k, weight: 700, family: AR, color: "#fffaf0", alpha: out, ...sh, shadowBlur: 24 + pulse * 26, shadowColor: pulse > .3 ? "rgba(255,190,80,.9)" : "rgba(10,4,34,.9)" }); c.restore();
+    st.drawText(`${TXT.tr} · ${TXT.en}`, X, y0 + 254 * k, { size: 48 * k, weight: 700, family: LA, color: "#fff3dc", alpha: out, ...sh });
+    c.save(); c.translate(X, y0 + 352 * k); c.scale(1 + .10 * pulse, 1 + .10 * pulse); st.drawText(`${n} / 100`, 0, 0, { size: 88 * k, weight: 700, family: NUM, color: "#fffaf0", alpha: out, ...sh }); c.restore();
+  }
+  // what is being gained, right under the jar
+  { const y = P ? 1556 : y0 + 540 * k, d = n * PER, a = out * ss(T0 - .6, T0 - .2, t); if (a > .01) { const q = c.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(30,12,30,${.74 * a})`); q.addColorStop(.6, `rgba(30,12,30,${.46 * a})`); q.addColorStop(1, "rgba(30,12,30,0)"); c.save(); c.translate(X, y - 26 * k); c.scale(470 * k, 120 * k); c.fillStyle = q; c.fillRect(-1, -1, 2, 2); c.restore(); c.save(); c.translate(X, y); c.scale(1 + .07 * pulse + .25 * mb, 1 + .07 * pulse + .25 * mb); st.drawText(`${d.toLocaleString("en-US")} good deeds`, 0, 0, { size: 76 * k, weight: 700, family: NUM, color: "#ffdf82", alpha: a, align: "center", shadowBlur: 18 + 30 * pulse, shadowColor: pulse > .3 ? "rgba(255,170,50,.9)" : "rgba(20,6,10,.95)" }); c.restore(); } }
+  const h = ss(T_LAST + 4.5, T_LAST + 5.2, t); if (h > .01) { const y = y0 - 14 * k, d = (1 - h) * 20; st.drawText(TXT.h0, X, y + d, { size: 42 * k, weight: 500, style: "italic", family: LA, color: "#ffe7b0", alpha: h, ...sh }); [[TXT.h1, 60, 72], [TXT.h2, 60, 140], [TXT.h3, 82, 232], [TXT.h4, 60, 306], [TXT.h5, 60, 374]].forEach(([s, z, o], i) => st.drawText(s, X, y + o * k + d, { size: z * k, weight: 700, family: LA, color: i === 2 ? "#ffe08a" : "#fffaf0", alpha: h, ...sh })); st.drawText(TXT.ref, X, y + 440 * k + d, { size: 32 * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: 4, alpha: h, ...sh }); }
+  const b = ss(T_LAST + 6.4, T_LAST + 7, t); if (b > .01) { const y = P ? 1580 : 800, q = c.createRadialGradient(X, y, 20, X, y, 400); q.addColorStop(0, `rgba(30,12,30,${.72 * b})`); q.addColorStop(1, "rgba(30,12,30,0)"); c.fillStyle = q; c.fillRect(X - 420, y - 380, 840, 760); st.drawText("خطوة", X, y - 40 * k, { size: 84 * k, weight: 700, family: AR, color: "#ffd98a", alpha: b, ...sh }); st.drawText("Khutwa Dhikr", X, y + 50 * k, { size: 66 * k, weight: 700, family: LA, color: "#fff", alpha: b, ...sh }); }
+}
+stage.start((t, st) => { hud(st, t, world(t)); });
+</script>
+</body>
+</html>
