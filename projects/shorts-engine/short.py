@@ -41,6 +41,15 @@ x_ = np.arange(256)/255; x_ = np.clip((x_-.015)*LOOK["gain"], 0, 1); x_ = x_*x_*
 LUT = [np.clip(x_*k*255, 0, 255).astype(np.uint8) for k in (LOOK["warm"], 1, LOOK["cool"])]
 def grade(a):
     a = np.dstack([LUT[k][a[..., k]] for k in range(3)]); g = cv2.cvtColor(cv2.cvtColor(a, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); return cv2.addWeighted(a, LOOK["sat"], g, 1-LOOK["sat"], 0)
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32); VIG = 1-LOOK.get("vig", 0)*np.clip(((XX/W-.5)**2*1.5+(YY/H-.5)**2*1.7)*1.7, 0, 1); VIG = VIG[..., None]
+def cinema(im, t):
+    if not (LOOK.get("bloom") or LOOK.get("vig") or LOOK.get("grain")): return im
+    a = np.asarray(im).astype(np.float32); q = cv2.resize(a, (W//4, H//4), interpolation=cv2.INTER_AREA)
+    if LOOK.get("bloom"):
+        g = np.clip(q-LOOK.get("thr", 120), 0, 255)*1.6; g = cv2.GaussianBlur(g, (0, 0), 9)*.6+cv2.GaussianBlur(g, (0, 0), 34)*.8; g = cv2.resize(g, (W, H))*np.float32([1.06, .98, .92])*LOOK["bloom"]; a = 255-(255-a)*(255-np.clip(g, 0, 255))/255
+    a = a*VIG
+    if LOOK.get("grain"): n = np.random.RandomState(int(round(t*FPS))).normal(0, LOOK["grain"], (H//2, W//2)).astype(np.float32); a = a+cv2.resize(n, (W, H))[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 def base(s, t):
     u = min(1, max(0, (t-s["a"])/(s["b"]-s["a"]))); e = u if s is SH[0] or s is SH[-1] else ease(u); cx, cy, z = [p+(q-p)*e for p, q in zip(s["c0"], s["c1"])]
     q = t-s["a"]
@@ -55,23 +64,29 @@ FD = "/usr/share/fonts/opentype/inter/"
 def font(s, f="Inter-Black.otf"): return ImageFont.truetype(FD+f, s)
 YEL, WHT, GRN, RED, INK = (255,218,58), (255,255,255), (62,205,110), (255,72,72), (16,14,20)
 KEY = set(J.get("key", [])); CAP = []
+SPK = {x["id"]: tuple(x["colour"]) for x in J["lines"] if "colour" in x}; CCOL = []
 for l in D["lines"]:
-    buf = []
+    buf = []; n0 = len(CAP)
     for w, t in l["words"]:
         if buf and (len(buf) == 3 or len(" ".join(x[0] for x in buf)+w) > 16): CAP.append(buf); buf = []
         buf.append((w, t))
         if w[-1] in ".,?!": CAP.append(buf); buf = []
     if buf: CAP.append(buf)
-CT = [(c[0][1]-.04, min(CAP[i+1][0][1]-.04 if i+1 < len(CAP) else DUR, c[-1][1]+.8), c) for i, c in enumerate(CAP)]
+    CCOL += [SPK.get(l["id"], WHT)]*(len(CAP)-n0)
+CT = [(c[0][1]-.04, min(CAP[i+1][0][1]-.04 if i+1 < len(CAP) else DUR, c[-1][1]+.8), c, CCOL[i]) for i, c in enumerate(CAP)]
 def caption(im, t):
-    for a, e, c in CT:
+    for a, e, c, col in CT:
         if not a <= t < e: continue
         u = min(1, (t-a)/.16); k = 1-.18*(1-u)**2+.06*math.sin(math.pi*u); ws = [x[0].strip(".,").upper() for x in c]
         s = 106; f = font(s); tot = sum(f.getlength(x) for x in ws)+f.getlength(" ")*(len(ws)-1); f = font(max(8, round(min(s, s*930/tot)*k)))
         sp = f.getlength(" "); tot = sum(f.getlength(x) for x in ws)+sp*(len(ws)-1); y = J.get("cap_y", 1390); lay = Image.new("RGBA", (W, 260)); d = ImageDraw.Draw(lay); x = W/2-tot/2
         for w in ws: d.text((x, 138), w, font=f, fill=(0,0,0,190), anchor="lm", stroke_width=14, stroke_fill=(0,0,0,190)); x += f.getlength(w)+sp
         lay = lay.filter(ImageFilter.GaussianBlur(7)); d = ImageDraw.Draw(lay); x = W/2-tot/2
-        for w, (o, wt) in zip(ws, c): d.text((x, 130), w, font=f, fill=YEL if norm(o) in KEY else WHT, anchor="lm", stroke_width=9, stroke_fill=INK); x += f.getlength(w)+sp
+        if J.get("glow"):
+            gl = Image.new("RGBA", lay.size); d = ImageDraw.Draw(gl); x = W/2-tot/2
+            for w, (o, wt) in zip(ws, c): d.text((x, 130), w, font=f, fill=(YEL if norm(o) in KEY else col)+(255,), anchor="lm", stroke_width=8, stroke_fill=(YEL if norm(o) in KEY else col)+(255,)); x += f.getlength(w)+sp
+            gl = gl.filter(ImageFilter.GaussianBlur(20)); lay = Image.alpha_composite(lay, gl); d = ImageDraw.Draw(lay); x = W/2-tot/2
+        for w, (o, wt) in zip(ws, c): d.text((x, 130), w, font=f, fill=YEL if norm(o) in KEY else col, anchor="lm", stroke_width=9, stroke_fill=INK); x += f.getlength(w)+sp
         im.paste(lay, (0, y-130), lay)
 # the tracker: a small label at the top that poses the question and only resolves at the payoff. states: [from, small text, big text, colour]
 TR = [(at(a), s, b, {"y": YEL, "g": GRN, "r": RED, "w": WHT}[c]) for a, s, b, c in J["tracker"]]; TE = at(J.get("tracker_end", "END"))
@@ -85,6 +100,13 @@ def tracker(im, t):
     k = max(.05, k); lay = lay.resize((int(lay.width*k), int(200*k)), Image.BICUBIC); al = min(1, (TE-t)/.18)
     if al < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v*al)))
     im.paste(lay, (W//2-lay.width//2, J.get("track_y", 270)-lay.height//2), lay)
+def card(im, t):
+    for a, b, s, x in J.get("cards", []):
+        a, b = at(a), at(b)
+        if not a <= t < b: continue
+        q = t-a; k = max(.05, 1-math.exp(-q*12)*math.cos(q*18)); f1, f2 = font(38, "Inter-ExtraBold.otf"), font(92); w = int(max(f1.getlength(s), f2.getlength(x))+120); lay = Image.new("RGBA", (w+80, 310)); d = ImageDraw.Draw(lay)
+        d.rounded_rectangle((40, 40, w+40, 270), 60, fill=(255,255,255,235)); lay = lay.filter(ImageFilter.GaussianBlur(14)); d = ImageDraw.Draw(lay); d.rounded_rectangle((40, 40, w+40, 270), 60, fill=(246,246,250,250))
+        d.text((90, 98), s, font=f1, fill=(120,120,130), anchor="lm"); d.text((90, 190), x, font=f2, fill=(18,16,22), anchor="lm"); lay = lay.resize((int(lay.width*k), int(310*k)), Image.BICUBIC); im.paste(lay, (W//2-lay.width//2, J.get("card_y", 760)-lay.height//2), lay)
 def frame(t):
     n = next(i for i, s in enumerate(SH) if s["a"] <= t < s["b"] or i == len(SH)-1); im = base(SH[n], t)
     for m in range(max(1, n), min(len(SH), n+2)):
@@ -92,6 +114,8 @@ def frame(t):
         if sg and abs(t-c0) < .13:
             a, b = base(SH[m-1], t), base(SH[m], t); p = ease((t-c0+.13)/.26); pair = np.concatenate([np.asarray(a), np.asarray(b)] if sg > 0 else [np.asarray(b), np.asarray(a)], 1); o = int(W*(p if sg > 0 else 1-p)); B = max(1, int(150*math.sin(math.pi*p)))
             im = Image.fromarray(cv2.blur(np.pad(pair, ((0,0),(B,B),(0,0)), "edge"), (B, 1))[:, B+o:B+o+W])
+    im = cinema(im, t); card(im, t)
+    if J.get("note") and at(J["note"][1]) <= t < at(J["note"][2]): ImageDraw.Draw(im).text((W//2, 1560), J["note"][0], font=font(30, "Inter-Bold.otf"), fill=(225,225,225), anchor="mm", stroke_width=3, stroke_fill=INK)
     tracker(im, t); caption(im, t); return im
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "sheet":

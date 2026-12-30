@@ -14,7 +14,7 @@ for path in sys.argv[2:]:
     for s in J["lines"]:
         p = k.tokenizer.phonemize(s["text"], "en-us")
         for a, b in MAP: p = p.replace(a, b)
-        a, _ = k.create(p, voice=J.get("voice", "af_heart"), speed=J.get("speed", 1.0), is_phonemes=True)
+        a, _ = k.create(p, voice=s.get("voice", J.get("voice", "af_heart")), speed=s.get("speed", J.get("speed", 1.0)), is_phonemes=True)
         l = np.where(np.abs(a) > .012)[0]; a = a[max(0, l[0]-500): l[-1]+1500]
         n = int(len(a)*16000/SR); a16 = np.interp(np.arange(n)*SR/16000, np.arange(len(a)), a).astype(np.float32)
         heard = [w for g in wm.transcribe(a16, word_timestamps=True)[0] for w in g.words]; toks = s["text"].split(); W = [None]*len(toks)
