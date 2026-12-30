@@ -1,0 +1,81 @@
+{
+ "speed": 0.99,
+ "bpm": 88,
+ "key": ["down", "missed", "biggest", "tiny", "alone", "message", "crawl", "stands", "one", "two", "three", "nobody", "past", "nothing", "waiting", "phone", "again", "her", "face", "king"],
+ "shots": [
+  ["hook", 7491441, 6.4, [0.5, 0.5, 1], [0.45, 0.42, 1.25]],
+  ["hook.and", 7491427, 6.5, [0.18, 0.45, 1], [0.33, 0.45, 1]],
+  ["hook.biggest", 7491435, 7.2, [0.6, 0.45, 1], [0.6, 0.42, 1.15], {"punch": 1}],
+  ["weeks", 7491444, 5.0, [0.45, 0.6, 1.2], [0.55, 0.6, 1.2]],
+  ["hands", 7491444, 12.6, [0.55, 0.7, 1.25], [0.55, 0.72, 1.45]],
+  ["hands.tiny#2", 7491444, 16.6, [0.5, 0.85, 1.8], [0.5, 0.88, 2.0]],
+  ["but", 7491444, 20.6, [0.5, 0.5, 1], [0.5, 0.5, 1.15]],
+  ["today", 7491428, 2.6, [0.24, 0.45, 1], [0.26, 0.35, 1.2]],
+  ["today.answer", 7491443, 2.0, [0.6, 0.5, 1.2], [0.6, 0.45, 1.45]],
+  ["crawl", 7491427, 2.0, [0.24, 0.6, 1.1], [0.12, 0.6, 1.1], {"whip": -1}],
+  ["stand", 7491427, 4.8, [0.15, 0.5, 1], [0.15, 0.45, 1]],
+  ["one", 7491427, 6.7, [0.19, 0.4, 1.1], [0.31, 0.4, 1.1]],
+  ["two", 7491427, 7.7, [0.34, 0.9, 1.4], [0.43, 0.9, 1.4]],
+  ["three", 7491427, 8.7, [0.46, 0.45, 1], [0.55, 0.45, 1]],
+  ["three.is", 7491427, 10.0, [0.6, 0.35, 1.3], [0.62, 0.35, 1.45]],
+  ["past", 7491427, 8.3, [0.55, 0.35, 1.2], [0.57, 0.35, 1.5]],
+  ["past.and", 7491438, 4.2, [0.6, 0.5, 1.2], [0.6, 0.48, 1.45]],
+  ["sits", 7491427, 16.4, [0.68, 0.55, 1], [0.7, 0.6, 1.1]],
+  ["wait", 7491439, 2.2, [0.6, 0.4, 1.05], [0.6, 0.36, 1.3]],
+  ["wait.he's", 7491439, 12.9, [0.55, 0.4, 1.1], [0.55, 0.36, 1.4]],
+  ["down", 7491430, 8.4, [0.56, 0.45, 1], [0.56, 0.42, 1.12], {"whip": 1}],
+  ["again", 7491440, 0, [0.16, 0.4, 1], [0.3, 0.42, 1]],
+  ["just", 7491440, 2.0, [0.42, 0.45, 1], [0.44, 0.42, 1.12]],
+  ["face", 7491440, 0.2, [0.56, 0.38, 1.3], [0.55, 0.36, 1.6], {"punch": 1}],
+  ["king", 7491437, 6.7, [0.48, 0.45, 1], [0.48, 0.42, 1.08]],
+  ["king.king", 7491442, 12.2, [0.55, 0.5, 1], [0.55, 0.45, 1.15]],
+  ["end", 7491443, 4.6, [0.6, 0.5, 1.1], [0.6, 0.45, 1.4]]
+ ],
+ "tracker": [
+  ["today", "MOM IS LOOKING AT", "HER PHONE", "r"],
+  ["stand", "MOM IS LOOKING AT", "HER PHONE...", "r", 1165],
+  ["past.and", "MOM IS LOOKING AT", "STILL HER PHONE", "r"],
+  ["down", "MOM IS LOOKING AT", "HIM", "g"]
+ ],
+ "tracker_end": "king",
+ "music": [],
+ "track": [
+  ["justlikethat", 4, "hook", "crawl"],
+  ["pianomagic", 0, "crawl", "again"],
+  ["inventingflight", 9, "again", "END"]
+ ],
+ "look": {"sat": 1.2, "gain": 1.4, "warm": 1.0, "cool": 1.0},
+ "sfx": [
+  ["380809", 0, 1.7, "today.answer", -20, 200],
+  ["403600", 0, 0.35, "one+.35", -13, 60],
+  ["403600", 0.5, 0.85, "two+.4", -13, 60],
+  ["403600", 1.0, 1.35, "three+.45", -13, 60],
+  ["207325", 4.1, 5.1, "again+.55", -20, 200],
+  ["388407", 0.25, 1.1, "king$-.05", -20, 250]
+ ],
+ "hush": [
+  ["stand$", "three.nobody"]
+ ],
+ "track_y": 200,
+ "lines": [
+  {"id": "hook", "text": "Mom looked down for ten seconds, and missed the biggest moment of his life.", "after": 0.3},
+  {"id": "weeks", "text": "They had been practicing for weeks.", "after": 0.15},
+  {"id": "hands", "text": "Tiny hands. Tiny steps.", "after": 0.15},
+  {"id": "but", "text": "But he never did it alone.", "after": 0.3},
+  {"id": "today", "text": "And today, she just needs to answer one message.", "after": 0.2},
+  {"id": "crawl", "text": "Right next to her, he starts to crawl.", "after": 0.35},
+  {"id": "stand", "text": "And then, he stands up.", "after": 0.5},
+  {"id": "one", "text": "One step.", "after": 0.3},
+  {"id": "two", "text": "Two steps.", "after": 0.3},
+  {"id": "three", "text": "Three. And nobody is holding him.", "after": 0.3},
+  {"id": "past", "text": "He walks right past her, and she has no idea.", "after": 0.3},
+  {"id": "sits", "text": "Then he sits down, like nothing happened.", "after": 0.3},
+  {"id": "wait", "text": "But look at his face. He's waiting for her to notice.", "after": 0.45},
+  {"id": "down", "text": "So she puts the phone down.", "after": 0.3},
+  {"id": "again", "text": "And he does it again.", "after": 0.7},
+  {"id": "just", "text": "This time, just for her.", "after": 0.4},
+  {"id": "face", "text": "That's the face he was waiting for.", "after": 0.3},
+  {"id": "king", "text": "And now, he's the king of the house.", "after": 0.3},
+  {"id": "end", "text": "It all started when", "after": 0.05}
+ ]
+}

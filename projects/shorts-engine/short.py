@@ -71,18 +71,18 @@ def caption(im, t):
         lay = lay.filter(ImageFilter.GaussianBlur(7)); d = ImageDraw.Draw(lay); x = W/2-tot/2
         for w, (o, wt) in zip(ws, c): d.text((x, 130), w, font=f, fill=YEL if norm(o) in KEY else WHT, anchor="lm", stroke_width=9, stroke_fill=INK); x += f.getlength(w)+sp
         im.paste(lay, (0, y-130), lay)
-# the tracker: a small label at the top that poses the question and only resolves at the payoff. states: [from, small text, big text, colour]
-TR = [(at(a), s, b, {"y": YEL, "g": GRN, "r": RED, "w": WHT}[c]) for a, s, b, c in J["tracker"]]; TE = at(J.get("tracker_end", "END"))
+# the tracker: a small label at the top that poses the question and only resolves at the payoff. states: [from, small text, big text, colour, optional y]
+TR = [(at(a), s, b, {"y": YEL, "g": GRN, "r": RED, "w": WHT}[c], y[0] if y else J.get("track_y", 270)) for a, s, b, c, *y in J["tracker"]]; TE = at(J.get("tracker_end", "END"))
 def tracker(im, t):
     if not TR or not TR[0][0] <= t < TE: return
-    a, s, b, col = [x for x in TR if x[0] <= t][-1]; q = t-a; k = 1+.22*math.exp(-q*9)*math.cos(q*17) if a > TR[0][0] else 1-math.exp(-q*11)*math.cos(q*19)
+    a, s, b, col, y = [x for x in TR if x[0] <= t][-1]; q = t-a; k = 1+.22*math.exp(-q*9)*math.cos(q*17) if a > TR[0][0] else 1-math.exp(-q*11)*math.cos(q*19)
     m = re.match(r"^timer:(.+)$", b)                    # timer:<anchor it stops at>
     if m: b = f"0:{max(0, min(t, at(m[1]))-TR[0][0]):04.1f}"
     f1, f2 = font(36, "Inter-ExtraBold.otf"), font(62); w = int(max(f1.getlength(s), f2.getlength(b))+110); lay = Image.new("RGBA", (w+40, 200)); d = ImageDraw.Draw(lay)
     d.rounded_rectangle((20, 20, w+20, 180), 56, fill=INK+(228,), outline=col, width=7); d.text((w/2+20, 66), s, font=f1, fill=WHT, anchor="mm"); d.text((w/2+20, 124), b, font=f2, fill=col, anchor="mm")
     k = max(.05, k); lay = lay.resize((int(lay.width*k), int(200*k)), Image.BICUBIC); al = min(1, (TE-t)/.18)
     if al < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v*al)))
-    im.paste(lay, (W//2-lay.width//2, J.get("track_y", 270)-lay.height//2), lay)
+    im.paste(lay, (W//2-lay.width//2, y-lay.height//2), lay)
 def frame(t):
     n = next(i for i, s in enumerate(SH) if s["a"] <= t < s["b"] or i == len(SH)-1); im = base(SH[n], t)
     for m in range(max(1, n), min(len(SH), n+2)):
