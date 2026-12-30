@@ -13,8 +13,8 @@
 </head>
 <body>
 <script type="module">
-// One count = one light falls = one palm grows (Jami` at-Tirmidhi 3464). A dark, bare shore becomes a green one at sunrise.
-// The scene is an earthly oasis, a reminder of the hadith, not a picture of Paradise. Pure function of t.
+// One count = one light falls = one palm grows = one charity (Sahih Muslim 1006 and 720: every glorification of Allah is a charity). A dark, bare shore becomes a green one at sunrise.
+// The palms are an image of charity that keeps growing, not a picture of Paradise. Pure function of t.
 import * as THREE from "three";
 import { mergeGeometries } from "/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Reflector } from "/node_modules/three/examples/jsm/objects/Reflector.js";
@@ -25,7 +25,7 @@ const COUNT = 10, T0 = 1.3, STEP = 3.0, T_LAST = T0 + (COUNT - 1) * STEP, DUR = 
 const at = n => T0 + (n - 1) * STEP;
 const TXT = {
   ar: "سُبْحَانَ اللّٰهِ الْعَظِيمِ وَبِحَمْدِهِ", tr: "SubhanAllahil-‘Azimi wa bihamdih", en: "Glory and praise be to Allah, the Magnificent",
-  h0: "The Prophet, peace be upon him, said:", h1: "“Whoever says this,", h2: "a palm tree is planted for them", h3: "in Paradise.”", ref: "JAMI‘ AT-TIRMIDHI 3464",
+  h0: "The Prophet, peace be upon him, said:", h1: "“Every glorification", h2: "of Allah", h3: "is a charity.”", ref: "SAHIH MUSLIM 1006",
 };
 const events = Array.from({ length: COUNT }, (_, k) => ({ t: at(k + 1), sfx: "land", n: k + 1 }));
 const stage = new ExplainerStage({ id: "dhikr-short-palm", title: "A Palm for Every Count", duration: DUR, fps: 30, events, bgm: "none", bg: "#0a1030" });
@@ -178,9 +178,9 @@ function hud(st, t, { n, since }) {
     c.save(); c.translate(X, y0 + 100 * k); c.scale(1 + .035 * pulse, 1 + .035 * pulse); st.drawText(TXT.ar, 0, 0, { size: 108 * k, weight: 700, family: AR, color: "#fffaf0", alpha: out, ...sh, shadowBlur: 24 + pulse * 30, shadowColor: pulse > .3 ? "rgba(255,190,80,.95)" : "rgba(4,8,34,.85)", maxWidth: P ? 980 : 840 }); c.restore();
     st.drawText(TXT.tr, X, y0 + 232 * k, { size: 58 * k, weight: 700, family: LA, color: "#fff", alpha: out, ...sh }); st.drawText(TXT.en, X, y0 + 290 * k, { size: 42 * k, weight: 500, style: "italic", family: LA, color: "#ffeecb", alpha: out, ...sh });
     const cy = y0 + 362 * k, w = 58 * k; for (let i = 0; i < COUNT; i++) { const x = X + (i - (COUNT - 1) / 2) * w, onn = i < n, last = i === n - 1, r = (13 + (last ? 9 * Math.exp(-since * 4) : 0)) * k; c.save(); c.globalAlpha = out; const q = c.createRadialGradient(x - r * .3, cy - r * .4, 1, x, cy, r); if (onn) { q.addColorStop(0, "#fffbe6"); q.addColorStop(.45, "#ffcf55"); q.addColorStop(1, "#b06a14"); } else { q.addColorStop(0, "rgba(255,255,255,.6)"); q.addColorStop(1, "rgba(255,255,255,.16)"); } c.fillStyle = q; if (last) { c.shadowBlur = 34; c.shadowColor = "#ffd36a"; } c.beginPath(); c.arc(x, cy, r, 0, TAU); c.fill(); c.restore(); }
-    if (n) { c.save(); c.translate(X, cy + 122 * k); c.scale(1 + .25 * pulse, 1 + .25 * pulse); st.drawText(String(n), 0, 0, { size: 104 * k, weight: 700, family: NUM, color: "#fffaf0", alpha: out, ...sh }); c.restore(); }
+    if (n) { c.save(); c.translate(X, cy + 98 * k); c.scale(1 + .14 * pulse, 1 + .14 * pulse); st.drawText(n === 1 ? "1 charity" : `${n} charities`, 0, 0, { size: 74 * k, weight: 700, family: NUM, color: "#ffe08a", alpha: out, ...sh }); c.restore(); }
   }
-  const h = ss(T_LAST + 3.4, T_LAST + 4.1, t); if (h > .01) { const y = y0 + 70 * k, d = (1 - h) * 24; st.drawText(TXT.h0, X, y - 84 * k + d, { size: 44 * k, weight: 500, style: "italic", family: LA, color: "#ffe7b0", alpha: h, ...sh }); [[TXT.h1, 68, 0], [TXT.h2, 76, 88], [TXT.h3, 76, 176]].forEach(([s, z, o]) => st.drawText(s, X, y + o * k + d, { size: z * k, weight: 700, family: LA, color: "#fffaf0", alpha: h, ...sh })); st.drawText(TXT.ref, X, y + 252 * k + d, { size: 32 * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: 4, alpha: h, ...sh }); }
+  const h = ss(T_LAST + 3.4, T_LAST + 4.1, t); if (h > .01) { const y = y0 + 70 * k, d = (1 - h) * 24; st.drawText(TXT.h0, X, y - 84 * k + d, { size: 44 * k, weight: 500, style: "italic", family: LA, color: "#ffe7b0", alpha: h, ...sh }); [[TXT.h1, 80, 0], [TXT.h2, 80, 88], [TXT.h3, 92, 184]].forEach(([s, z, o]) => st.drawText(s, X, y + o * k + d, { size: z * k, weight: 700, family: LA, color: "#fffaf0", alpha: h, ...sh })); st.drawText(TXT.ref, X, y + 252 * k + d, { size: 32 * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: 4, alpha: h, ...sh }); }
   const b = ss(T_LAST + 4.8, T_LAST + 5.4, t); if (b > .01) { const y = P ? 1510 : 720; const q = c.createRadialGradient(X, y + 20, 20, X, y + 20, 400); q.addColorStop(0, `rgba(8,12,48,${.62 * b})`); q.addColorStop(1, "rgba(8,12,48,0)"); c.fillStyle = q; c.fillRect(X - 420, y - 380, 840, 800); st.drawText("خطوة", X, y - 50 * k, { size: 84 * k, weight: 700, family: AR, color: "#ffd98a", alpha: b, ...sh }); st.drawText("Khutwa Dhikr", X, y + 40 * k, { size: 66 * k, weight: 700, family: LA, color: "#fff", alpha: b, ...sh }); }
 }
 stage.start((t, st) => { hud(st, t, world(t)); });
