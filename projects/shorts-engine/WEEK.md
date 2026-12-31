@@ -19,3 +19,12 @@ Footage: Pexels licence (free commercial use, editing allowed). Clips are not st
 Music: real public-domain songs from `music/` (FreePD), set per Short with `track` in the JSON. The user approved these versions on Dec 29 and all 11 scheduled engine Shorts use them.
 
 Moved one day later on Dec 30: the posting tool shares one daily YouTube upload limit, refilled at 08:00 UTC. Upload each day's three unlisted at 08:08-08:16 UTC, then make them public at the times above.
+
+## Extra: mongolia-meat (not scheduled)
+Title: In Mongolia, Meat Was Cheaper Than Eggs 🥩🥚
+Facts behind the script:
+- Ulaanbaatar, 12 Oct 2016, National Statistics Office price table (www.1212.mn/uploads/1617289726696.pdf): bone-in mutton 4,225 MNT/kg, one egg 270 MNT, so 1 kg = 15.6 eggs. At 55-60 g an egg, 16 eggs weigh 0.88-0.96 kg.
+- Ulaanbaatar, 5 Oct 2026 (mongolia.robertritz.com, zogii.mn): bone-in mutton 25,674 MNT/kg, one egg 620 MNT, so 1 kg = 41 eggs.
+- 58.1 million animals at the end of 2025 (Montsame); about 3.5 million people.
+- 2023-24 winter (dzud): 8.1 million animals died (ReliefWeb final report).
+- "No bread" is false: flour is a staple herders buy (NSO food security report 2014).
