@@ -73,12 +73,28 @@ if __name__ == "__main__":
                 e = math.acos(clamp((d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1)); f = math.asin(clamp(-v.y / v.length, -1, 1)) - math.atan2(l2 * sin(e), l1 + l2 * cos(e)); o = math.atan2(-v.x, -v.z)
                 if v.z > 0: o = math.atan2(v.x, v.z); f = pi - math.asin(clamp(-v.y / v.length, -1, 1)) - math.atan2(l2 * sin(e), l1 + l2 * cos(e))
                 r0, e0 = B.arm[-1].rotation_euler, B.elbow[-1].rotation_euler; B.arm[-1].rotation_euler = (lerp(r0.x, -f, u), lerp(r0.y, o, u), 0); B.elbow[-1].rotation_euler = (lerp(e0.x, -e, u), lerp(e0.y, 0, u), 0); B.gap = (v.length - d)
-    if getattr(T, "COOKIE", None):
-        ck = F.empty(cast["lila"].hand[-1], (0, -.15, -.05)); F.lathe([(0, -.022), (.115, -.022), (.140, 0), (.118, .026), (0, .032)], F.mat("cookie", "d9944f", .8, .012, 40), ck); chip = F.mat("chip", "4a2a1c", .4, coat=.3)
-        [F.ball((.021, .021, .014), chip, ck, (r * cos(a), r * sin(a), s * .029)) for r, a in ((.02, 1), (.075, .3), (.08, 1.7), (.07, 2.9), (.085, 4.1), (.075, 5.3)) for s in (-1, 1)]
+    CK = getattr(T, "COOKIES", None) or ([("lila", T.COOKIE, 1e9, 0)] if getattr(T, "COOKIE", None) else []); cks = []; chip = CK and F.mat("chip", "4a2a1c", .4, coat=.3)
+    for n, (who, *_, bite) in enumerate(CK):
+        ck = F.empty(cast[who].hand[-1], (0, -.15, -.05)); c = F.lathe([(0, -.022), (.115, -.022), (.140, 0), (.118, .026), (0, .032)], bpy.data.materials.get("cookie") or F.mat("cookie", "d9944f", .8, .012, 40), ck); cks.append(ck); cut = (0, -.15, .085)      # centre and size of a bite
+        for r, a in ((.02, 1), (.075, .3), (.08, 1.7), (.07, 2.9), (.085, 4.1), (.075, 5.3)):
+            for s in (-1, 1):
+                if not bite or math.hypot(r * cos(a) - cut[0], r * sin(a) - cut[1]) > cut[2] + .015: F.ball((.021, .021, .014), chip, ck, (r * cos(a), r * sin(a), s * .029))
+        if bite:
+            tool = F.lathe([(0, -.1), (cut[2], -.1), (cut[2], .1), (0, .1)], c.data.materials[0], ck, (cut[0], cut[1], 0)); tool.hide_render = True; tool.name = "tool"; md = c.modifiers.new("bite", "BOOLEAN"); md.operation = "DIFFERENCE"; md.object = tool
+    can = getattr(T, "CAN", None)
+    if can:
+        pud = F.empty(None, (0, 0, .043)); wet = F.mat("puddle", "7cc8f0", .06, coat=1.)
+        for x, y, q in ((0, 0, .30), (.24, .06, .20), (-.22, -.05, .22), (.08, -.17, .20), (-.10, .14, .19)): F.ball((q, q * .8, .010), wet, pud, (x, y, 0))
+    def spill(t):
+        """the watering can stands near the pot, then falls on its side and the water runs out"""
+        f = Vector((*can["to"], 0)).normalized(); u = clamp((t - can["fall"]) / .38); a = t - can["fall"] - .38; g = pi / 2 * u * u - (.16 * abs(sin(a * 15)) * math.exp(-7 * a) if a > 0 else 0); q = Quaternion(Vector((0, 0, 1)).cross(f), g); base = Vector((*can["at"], .035)) + f * .135
+        F.can.location = base + q @ (f * -.135 + Vector((0, 0, .31))); F.can.rotation_euler = (q @ Quaternion((0, 0, 1), math.atan2(f.y, f.x))).to_euler(); mouth = base + f * .32; b = max(0, t - can["fall"] - .22); k = 1 - math.exp(-1.5 * b); pud.location = mouth + f * (.10 + .10 * k); pud.location.z = .043; pud.scale = (max(.001, 1.05 * k), max(.001, .95 * k), 1)
+        for o in pud.children: o.hide_render = b <= 0
+        for i, o in enumerate(F.drops):
+            h = lambda n: (sin(i * 127.1 + n * 311.7) * 43758.5453) % 1; s = b - .22 * h(5); z = .16 + (1.0 + 1.5 * h(1)) * s - 4.9 * s * s; w = f * (.3 + 1.3 * h(2)) + Vector((-f.y, f.x, 0)) * (h(3) - .5) * 1.8; o.hide_render = not (b > 0 and s > 0 and z > .04); o.location = (mouth.x + w.x * s, mouth.y + w.y * s, max(.04, z)); o.scale = (1.1,) * 3
     def frame(t):
-        if getattr(T, "COOKIE", None):
-            for o in ck.children: o.hide_render = t < T.COOKIE
+        for (_, t0, t1, _), e in zip(CK, cks):
+            for o in e.children: o.hide_render = not t0 - 1e-6 <= t < t1 - 1e-6 or o.name.startswith("tool")
         [act(w, b, t) for w, b in cast.items() if abs(body(w, t)["x"]) < 50 or w in "nour milo"]; shake(t); P = T.PETAL; first = T.N == 1; g = F.pop((t - P + .28) * 1.25) if first else 1.; there = g > 0; tall = .62 + .38 * T.N / 30
         q = sm(P - 1., P - .28, t) * (1 - sm(P - .28, P, t)); F.potE.rotation_euler = (0, .08 * q * sin(t * 55), .04 * q * sin(t * 41)); F.potE.scale = (1 + .07 * q,) * 2 + (1 - .07 * q,)
         F.sprout.scale = (.001,) * 3 if there else (1.25 + .2 * q,) * 3; F.sprout.rotation_euler = (0, .25 + .12 * sin(t * 2), 0)
@@ -89,6 +105,9 @@ if __name__ == "__main__":
             for o in e.children: o.hide_render = k < .01 or not there
         F.can.location = (-1.75, .55, .32); F.can.rotation_euler = (0, 0, .7)
         for o in F.drops: o.hide_render = True
+        if can:
+            for o in pud.children: o.hide_render = True
+            if t >= can["since"] - 1e-6: spill(t)
         a = t - P
         for o, (vx, vy, vz, sp) in zip(F.conf, F.cr):
             o.hide_render = not 0 <= a < 4.2
