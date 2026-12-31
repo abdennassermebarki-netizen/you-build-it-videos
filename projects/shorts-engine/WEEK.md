@@ -11,7 +11,7 @@ Formula seen in their recent hits: one person or animal, a wrong first impressio
 | Sat 2 | Birthday alone (made) | Dog gets rain boots (made) | Dad builds a crib (made) |
 | Sun 3 | Monkey mom, two babies (made) | Everyone looks at his legs first (made) | Three cats, two chairs (made) |
 | Mon 4 | Volunteers visit a lonely woman (made, 63 s test) | First steps (made) | Orangutan at the gym (made) |
-| Tue 5 | Grandma surfer | Cat and the baby bump | Beekeepers and the smoke |
+| Tue 5 | Grandma surfer | Cat and the baby bump | Beekeepers and the smoke | (the 12:30 slot now goes to mongolia-meat; one of these three moves)
 | Wed 6 | Boy helps his grandmother | Kids learn to surf on sand | Little chefs |
 
 Footage: Pexels licence (free commercial use, editing allowed). Clips are not stored here; ids are in `shorts/*.json`.
@@ -20,7 +20,7 @@ Music: real public-domain songs from `music/` (FreePD), set per Short with `trac
 
 Moved one day later on Dec 30: the posting tool shares one daily YouTube upload limit, refilled at 08:00 UTC. Upload each day's three unlisted at 08:08-08:16 UTC, then make them public at the times above.
 
-## Extra: mongolia-meat (not scheduled)
+## Extra: mongolia-meat (scheduled Tue Jan 5: unlisted 08:08 UTC, public 12:30 UTC, post_e8ef5d421f6ac220)
 Title: Meat Was Cheaper Than Eggs In Mongolia 🥩🥚
 Facts behind the script:
 - Ulaanbaatar, 12 Oct 2016, National Statistics Office price table (www.1212.mn/uploads/1617289726696.pdf): bone-in mutton 4,225 MNT/kg, one egg 270 MNT, so 1 kg = 15.6 eggs. At 55-60 g an egg, 16 eggs weigh 0.88-0.96 kg.
