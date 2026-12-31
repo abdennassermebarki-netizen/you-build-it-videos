@@ -1,0 +1,1 @@
+{ "appId": "com.fennecfling.game", "appName": "Fennec Fling", "webDir": "www", "backgroundColor": "#7cc4c6", "android": { "allowMixedContent": false } }
