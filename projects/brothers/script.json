@@ -1,0 +1,13 @@
+[
+ {"id": "hook", "short": 1, "text": "Three brothers! Ninety days! Who gets shredded first?", "hold": 0.3, "short_hold": 0.25},
+ {"id": "rule", "short": 1, "text": "But here's the twist! Your brother picks your exercise!", "hold": 0.3, "short_hold": 0.2},
+ {"id": "p1", "short": 1, "text": "Sunny gives Ice push-ups! With his feet on the bed!", "hold": 0.3, "short_hold": 0.25},
+ {"id": "p2", "short": 1, "text": "Storm gives Sunny jump squats! Ha ha! Good luck!", "hold": 0.3, "short_hold": 0.25},
+ {"id": "p3", "short": 1, "text": "And Ice gives Storm the horse stance! Don't move!", "hold": 0.3, "short_hold": 0.25},
+ {"id": "go", "short": 1, "text": "Last one standing wins! Three! Two! One! Go!", "hold": 0.5, "short_hold": 0.4},
+ {"id": "in", "short": 1, "text": "Now look inside! Ice's chest is on fire! Sunny's heart is racing! And Storm's thighs are burning!", "hold": 0.2, "short_hold": 0.15},
+ {"id": "out1", "short": 1, "text": "Oh no! Twenty two seconds! Ice is out!", "hold": 0.4, "short_hold": 0.3},
+ {"id": "duel", "short": 1, "text": "Sunny against Storm! Come on! Don't stop! Don't stop!", "hold": 0.3, "short_hold": 0.2},
+ {"id": "win", "short": 1, "text": "Sunny falls! Storm wins! By one second!", "hold": 1.0, "short_hold": 0.9},
+ {"id": "cta", "short": 1, "text": "So, who's your brother? Ice, Sunny, or Storm? Comment, and pick the next exercise!", "hold": 0.5, "short_hold": 0.4}
+]
