@@ -22,7 +22,7 @@ export async function workout(set) {
   shot(1, (e, t) => { const i = min(3, floor(e / B + 1e-6)), q = e - i * B, k = ["storm", "sunny", "ice", "sunny"][i]; if (i < 3) one(k, [squat(0.3 + q / (2 * B), t), jack(0.25 + q / (2 * B), t), pushup(0.3 + q / (2 * B), t)][i], t, "focus", [{ a: 0.6, y: 0.9, d: 4.9, ty: 0.85 }, { a: -0.15, y: 0.9, d: 6.0, ty: 1.0 }, { a: 0.35, y: 0.75, d: 5.6, ty: 0.45 }][i], { see: X, beat: beat(t), hot: [H.squat, H.jack, H.push][i] }, 0.45); else view({ a: 0, y: 0.8, d: 6.6, ty: 0.95 }, all(TRI, () => squat(0.1, t), t, "focus")); shade(); if (i < 3) { big("20", 540, 255, 210, YE, q); big(["SQUATS", "JUMPING JACKS", "PUSH-UPS"][i], 540, 425, 130, WH, q); } else big("× 3 ROUNDS", 540, 300, 190, GR, q); });
   // ---------- round 1: learn each move ----------
   shot(1, (e, t) => sq(t, e, { ...FRONT, a: 0.32 - 0.06 * e }, 0, 1));
-  shot(1, (e, t) => { one("storm", turn(squat(e / (2 * B), t), 0), t, "focus", { a: 0.8 + 0.05 * e, y: 0.8, d: 5.0, ty: 0.6 }, { see: X, hot: H.squat, beat: beat(t) }, 0.4); hud("SQUATS", 0, ...rep(e, 19), 9); });
+  shot(1, (e, t) => { one("storm", turn(squat(e / (2 * B), t), 0), t, "focus", { a: 0.8 + 0.05 * e, y: 0.8, d: 6.6, ty: 0.72 }, { see: X, hot: H.squat, beat: beat(t) }, 0.4); hud("SQUATS", 0, ...rep(e, 19), 9); });
   shot(1, (e, t) => jj(t, e, { ...FRONT, d: 8.6, ty: 0.86, a: -0.1 }, 0, 1));
   shot(1, (e, t) => { one("sunny", jack(e / (2 * B), t), t, "happy", { a: 0.2, y: 0.7, d: 6.9, ty: 0.86 }, { see: X, hot: H.jack, beat: beat(t) }, 0.4); hud("JUMPING JACKS", 0, ...rep(e, 19), 9); });
   shot(1, (e, t) => pu(t, e, SIDE, 0, 1));
