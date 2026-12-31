@@ -1,95 +1,95 @@
 {
- "duration": 42.38,
- "beat": 0.478,
+ "duration": 40.0,
+ "beat": 0.4784688995215311,
  "phase": 0.098,
  "lines": [
   {
    "id": "hook",
    "text": "Three brothers! Ninety days! Who gets shredded first?",
-   "scene": 0,
-   "start": 0,
-   "end": 2.9799999999999995,
-   "next": 3.18
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 2.803,
+   "next": 3.208
   },
   {
    "id": "rule",
    "text": "But here's the twist! Your brother picks your exercise!",
-   "scene": 3.18,
-   "start": 3.1799999999999997,
-   "end": 6.519999999999999,
-   "next": 6.72
+   "scene": 3.208,
+   "start": 3.268,
+   "end": 5.695,
+   "next": 6.079
   },
   {
    "id": "p1",
    "text": "Sunny gives Ice push-ups! With his feet on the bed!",
-   "scene": 6.72,
-   "start": 6.719999999999999,
-   "end": 10.419999999999998,
-   "next": 10.62
+   "scene": 6.079,
+   "start": 6.139,
+   "end": 8.713,
+   "next": 9.189
   },
   {
    "id": "p2",
    "text": "Storm gives Sunny jump squats! Ha ha! Good luck!",
-   "scene": 10.62,
-   "start": 10.619999999999997,
-   "end": 13.959999999999997,
-   "next": 14.16
+   "scene": 9.189,
+   "start": 9.249,
+   "end": 11.899,
+   "next": 12.299
   },
   {
    "id": "p3",
    "text": "And Ice gives Storm the horse stance! Don't move!",
-   "scene": 14.16,
-   "start": 14.159999999999997,
-   "end": 17.499999999999996,
-   "next": 17.7
+   "scene": 12.299,
+   "start": 12.359,
+   "end": 15.087,
+   "next": 15.648
   },
   {
    "id": "go",
    "text": "Last one standing wins! Three! Two! One! Go!",
-   "scene": 17.7,
-   "start": 17.699999999999996,
-   "end": 20.679999999999996,
-   "next": 20.88
+   "scene": 15.648,
+   "start": 15.708,
+   "end": 18.551,
+   "next": 19.237
   },
   {
    "id": "in",
    "text": "Now look inside! Ice's chest is on fire! Sunny's heart is racing! And Storm's thighs are burning!",
-   "scene": 20.88,
-   "start": 20.879999999999995,
-   "end": 27.099999999999998,
-   "next": 27.3
+   "scene": 19.237,
+   "start": 19.297,
+   "end": 24.008,
+   "next": 24.261
   },
   {
    "id": "out1",
    "text": "Oh no! Twenty two seconds! Ice is out!",
-   "scene": 27.3,
-   "start": 27.299999999999997,
-   "end": 30.279999999999998,
-   "next": 30.48
+   "scene": 24.261,
+   "start": 24.321,
+   "end": 27.087,
+   "next": 27.61
   },
   {
    "id": "duel",
    "text": "Sunny against Storm! Come on! Don't stop! Don't stop!",
-   "scene": 30.48,
-   "start": 30.479999999999997,
-   "end": 33.81999999999999,
-   "next": 34.02
+   "scene": 27.61,
+   "start": 27.67,
+   "end": 30.634,
+   "next": 30.959
   },
   {
    "id": "win",
    "text": "Sunny falls! Storm wins! By one second!",
-   "scene": 34.02,
-   "start": 34.019999999999996,
-   "end": 36.63999999999999,
-   "next": 36.84
+   "scene": 30.959,
+   "start": 31.019,
+   "end": 33.663,
+   "next": 34.787
   },
   {
    "id": "cta",
    "text": "So, who's your brother? Ice, Sunny, or Storm? Comment, and pick the next exercise!",
-   "scene": 36.84,
-   "start": 36.839999999999996,
-   "end": 41.97999999999999,
-   "next": 42.18
+   "scene": 34.787,
+   "start": 34.847,
+   "end": 39.134,
+   "next": 39.811
   }
  ]
 }
