@@ -6,13 +6,13 @@ D,HERE=sys.argv[1],os.path.dirname(os.path.abspath(__file__)); SR=48000
 marks=re.compile('[\u064b-\u0652\u0670\u0640]')
 plain=lambda s:marks.sub('',s)
 norm=lambda s:re.sub('[أإآ]','ا',re.sub('[^\u0621-\u064a0-9]','',plain(s))).replace('ة','ه').replace('ى','ي')
-pick=json.load(open(f'{D}/pick.json')); GAP=.13; t=.04; scenes=[]; audio=[np.zeros(int(SR*t),'f4')]
+pick=json.load(open(f'{D}/pick.json')); GAP=.13; TEMPO=1.05; t=.04; scenes=[]; audio=[np.zeros(int(SR*t),'f4')]
 YEARS=[(['ألفين','وستة','وعشرين'],'2026'),(['ألفين','وثلاثة','وعشرين'],'2023'),(['ألفين','وأربعة','وعشرين'],'2024')]
 for s in json.load(open(f'{HERE}/narration.json')):
-    k=pick[s['id']]; a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f"{D}/{s['id']}_{k}.wav",'-af','highpass=f=60','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4')
+    k=pick[s['id']]; a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f"{D}/{s['id']}_{k}.wav",'-af',f'highpass=f=60,atempo={TEMPO}','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4')
     e=np.convolve(np.abs(a),np.ones(960)/960,'same'); on=np.where(e>.012)[0]; i0,i1=max(0,on[0]-1500),min(len(a),on[-1]+4500); a=a[i0:i1].copy(); a*=.16/np.sqrt(np.mean(a[np.abs(a)>.01]**2))
     f=960; a[:f]*=np.linspace(0,1,f); a[-f:]*=np.linspace(1,0,f); off=i0/SR; dur=len(a)/SR
-    src=[plain(x) for x in s['text'].split()]; asr=[(norm(w),x-off,y-off) for w,x,y in json.load(open(f"{D}/asr_{k}.json"))[s['id']]]
+    src=[plain(x) for x in s['text'].split()]; asr=[(norm(w),x/TEMPO-off,y/TEMPO-off) for w,x,y in json.load(open(f"{D}/asr_{k}.json"))[s['id']]]
     # character-level alignment: every script letter takes the time of the matching heard letter
     A=''.join(norm(w) for w in src); B=''.join(w for w,_,_ in asr); tb=[x+(y-x)*j/len(w) for w,x,y in asr for j in range(len(w))]
     ka=[(0,0.)]+[(b.a+j,tb[b.b+j]) for b in difflib.SequenceMatcher(None,A,B,autojunk=False).get_matching_blocks() for j in range(b.size)]+[(len(A),dur-.08)]

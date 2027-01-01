@@ -160,10 +160,10 @@ function rings(ll,t,a,col,max=230){ if(t<a) return; const [x,y]=px(ll); ctx.save
 // ---------- scenes ----------
 const SC = {
   hook(t){
-    const r0=at("hook","ممر"), z=at("hook","يهز"), [x,y]=px([43.35,12.6]);
+    const r0=at("hook","ممر"), z=at("hook","يهز"), [x,y]=px([43.40,12.60]);
     // frame 0 already carries the question: it is also where the loop lands
     { const k=1-ss(r0-.25,r0,t); HK=Math.max(HK,k); ctx.save(); const p=1+.10*Math.exp(-t*7)*Math.cos(t*16); ctx.translate(cx,HEAD); ctx.scale(p,p); if(k>0) text("من يملك المفتاح؟",0,0,116,{color:C.yellow,alpha:k,maxWidth:W-150,role:"headline"}); ctx.restore(); }
-    if(t<r0+.1){ ctx.save(); ctx.globalAlpha=1-ss(r0-.25,r0,t); badge("key",x,y,PT?100:80,C.yellow,1); ctx.restore(); rings([43.35,12.6],t,.15,C.yellow,420); }
+    if(t<r0+.1){ ctx.save(); ctx.globalAlpha=1-ss(r0-.25,r0,t); badge("key",x,y,PT?100:80,C.yellow,1); ctx.restore(); rings([43.40,12.60],t,.15,C.yellow,420); }
     if(t>r0-.1&&t<z) ruler([43.318,12.475],[43.462,12.683],"أقل من 30 كم",clamp((t-r0+.1)/.55,0,1),C.yellow,[PT?-205:-200,-30]);
     const k0=ss(r0-.1,r0+.2,t)*(1-ss(z-.15,z+.1,t)); place("اليمن",[43.525,12.725],66,k0); place("جيبوتي",[43.215,12.475],58,k0);
     headline("30 كيلومترًا فقط",t,r0,z-.05,{size:112});
@@ -222,7 +222,7 @@ const SC = {
   egypt(t){
     const n=at("egypt","سبعة"), q=at("egypt","قناة"), end=E("egypt")+.05, fo=1-ss(end-.25,end,t); tint("EGY",C.red,ss(S("egypt")+.4,S("egypt")+.9,t)*fo*.5);
     place("مصر",PT?[30.75,28.75]:[28.4,28.6],92,ss(S("egypt")+.6,S("egypt")+1,t)*fo); headline("مصر تدفع الثمن",t,S("egypt")+.1,n-.2,{size:112,color:C.red}); pill("2024",t,n-.15,end);
-    if(t>n-.2){ const v=lerp(0,7,ss(n-.1,n+.7,t)); headline(`− ${v.toFixed(0)} مليارات دولار`,t,n-.15,end,{size:108,color:C.red,sub:"من إيرادات قناة السويس",subSize:54}); }
+    if(t>n-.2){ const v=lerp(3,7,ss(n-.1,n+.7,t)); headline(`− ${v.toFixed(0)} مليارات دولار`,t,n-.15,end,{size:108,color:C.red,sub:"من إيرادات قناة السويس",subSize:54}); }
     card(pSuez,"قناة السويس من الفضاء",t,q+.2,end,PT?690:1470,PT?1040:600,PT?540:500,.045);
   },
   now(t){
