@@ -6,7 +6,8 @@ import os, sys, wave
 import numpy as np
 from scipy.signal import fftconvolve, resample_poly
 CFG = {"palm": dict(COUNT=10, T0=1.3, STEP=3.0, DUR=36.5, FALL=.8, LEAD=(1, 2, 3, 10), ROOT=69.30, SEED=3464),
-       "jar": dict(COUNT=100, T0=2.5, STEP=1.0, DUR=114.4, FALL=0, LEAD=(*range(1, 11), 33, 34, 35, 66, 67, 68, *range(91, 101)), ROOT=73.42, SEED=2698)}[sys.argv[1]]   # keep in sync with the page
+       "jar": dict(COUNT=100, T0=2.5, STEP=1.0, DUR=114.4, FALL=0, LEAD=(*range(1, 11), 33, 34, 35, 66, 67, 68, *range(91, 101)), ROOT=73.42, SEED=2698),
+       "rain": dict(COUNT=33, T0=2.7, STEP=1.9, DUR=75, FALL=.7, LEAD=(1, 2, 3, 4, 5, 12, 20, 30, 31, 32, 33), ROOT=69.30, SEED=7110)}[sys.argv[1]]   # keep in sync with the page
 SR, LO = 48000, 24000; COUNT, T0, STEP, DUR, FALL = (CFG[k] for k in ("COUNT", "T0", "STEP", "DUR", "FALL"))
 N = int(DUR * SR); M = int(DUR * LO); tl = np.arange(M) / LO; t = np.arange(N) / SR; rng = np.random.default_rng(CFG["SEED"])
 def ss(a, b, x): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
@@ -20,6 +21,9 @@ if sys.argv[1] == "jar":                                                        
     P1 = [(0, 2), (7, 2), (5, 1), (3, 1), (5, 2), (3, 2), (8, 2), (7, 4)]; P2 = [(7, 2), (10, 2), (12, 1), (10, 1), (8, 2), (7, 2), (5, 2), (7, 4)]
     LINE = P1 + P2 + [(7, 1)] + [(s + 3, l) for s, l in P1 + P2] + [(10, 1)] + [(s + 5, l) for s, l in P1 + P2] + [(12, 2), (17, 5)]
     BASS = [(0, 8), (3, 8), (-2, 8), (0, 9), (3, 8), (5, 8), (-2, 8), (3, 9), (5, 8), (8, 8), (3, 8), (5, 12)]
+if sys.argv[1] == "rain":                                                                                 # a low, longing phrase that opens into the major when the sky clears
+    LINE = [(0, 1), (3, 1), (5, 1), (3, 1), (7, 2), (5, 1), (3, 1), (0, 1), (3, 1), (5, 1), (7, 1), (10, 2), (7, 2), (8, 1), (7, 1), (5, 1), (3, 1), (5, 2), (7, 2), (10, 1), (12, 1), (14, 1), (12, 1), (16, 1), (14, 1), (12, 1), (16, 1), (19, 4)]
+    BASS = [(0, 4), (3, 4), (-2, 4), (3, 4), (-4, 4), (3, 4), (0, 2), (5, 2), (7, 2), (0, 7)]
 def contour(line, octave, glide, seed):
     """Glided pitch in semitones plus a gentle breath-like swell on every note."""
     r = np.random.default_rng(seed); st = np.full(M, float(line[0][0])); am = np.zeros(M); b = 1.0; prev = line[0][0]
@@ -87,6 +91,22 @@ if sys.argv[1] == "jar":
             put(doum(62), a + 1.65, .7)
         if n in (33, 66, 100):
             for j in range(12): put(drop(hz(36 + sh + scale[j % 10] + 12 * (j > 9)), 4.5), a + .05 + j * .10, .050, np.sin(j * 1.7) * .8)
+if sys.argv[1] == "rain":                                                                                 # tuned drops instead of a hiss of rain: no noise bed
+    def plink(f0): u = np.arange(int(.30 * SR)) / SR; g = f0 * (1 + .10 * (1 - np.exp(-u * 40))); return np.sin(2 * np.pi * np.cumsum(g) / SR) * np.exp(-u * 20) * ss(0, .0015, u)
+    minor, major = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22], [0, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+    for j in range(16): put(drop(hz(36 + major[j % 10] + 12 * (j > 9)), 3.2), .04 + j * .075, .045, np.sin(j * 1.3) * .8)      # opening: the living valley
+    for n in range(1, COUNT + 1):
+        a = beat(n); up = n / COUNT; sc = minor if n < 23 else major; wetness = min(1, n / 9) * (1 - .75 * ss(23, 31, n))
+        for j in range(4): put(spark(hz(58 - j * 3)), a - FALL + j * .16, .012 + .006 * j, -.3 + j * .2)                          # the drop comes down
+        put(doum(74), a, .55); put(bead(1.0), a - .02, .30, .1); put(bead(1.07), a + .04, .14, -.1); put(plink(hz(48 + sc[n % 5])), a, .16); put(doum(90), a + STEP * .5, .10 + .12 * up)
+        if n > 11: put(tak(340), a + STEP * .75, .05, .3)
+        for j in range(int(2 + 15 * wetness)): put(plink(hz(48 + sc[rng.integers(0, 10)] + 12 * rng.integers(0, 2))), a + rng.uniform(0, STEP), rng.uniform(.012, .034), rng.uniform(-.8, .8))
+        if n in (1, 12, 20):                                                                                                     # rain, gardens, rivers
+            for j in range(9): put(drop(hz(36 + sc[j]), 4.5), a + .10 + j * .10, .050, -.7 + j * .17)
+        if n == COUNT:
+            for j in range(26): put(drop(hz(36 + major[j % 10] + 12 * (j // 10)), 3.2), a + .9 + j * .085, .036, np.sin(j * 1.3) * .85)
+    for b0, base in ((beat(28) + .9, 3000), (beat(29) + 1.0, 3400), (beat(33) + 3.6, 3100), (beat(33) + 5.8, 3300)):
+        for j in range(4): m = int(.075 * SR); w = np.arange(m) / m; put(np.sin(2 * np.pi * np.cumsum(base * (1 + .16 * np.sin(np.pi * w * 2)) * (1 + .03 * j)) / SR) * np.sin(np.pi * w) ** 1.6, b0 + j * .115, .016, .5)
 with wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice", sys.argv[1] + ".wav"), "rb") as f: vo = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32768
 vo = vo / np.sqrt(np.mean(vo[np.abs(vo) > .02] ** 2)); say = np.zeros(N)
 for n in CFG["LEAD"]: i = int((beat(n) + .04) * SR); say[i:i + len(vo)] += vo[: N - i]
