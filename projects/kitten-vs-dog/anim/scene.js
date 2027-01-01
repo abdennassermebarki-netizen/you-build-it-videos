@@ -1,0 +1,43 @@
+// The sunny room, light, and hand-drawn effects.
+import { createRng, noise2D } from "/core/runtime/motion.js";
+import { S, C, clamp, lerp, ss, smooth, fillp, stroke, trace, ell, marks, tube, orient } from "./draw.js";
+const cache = {};
+const paint = (key, w, h, fn) => { if (!cache[key]) { const e = document.createElement("canvas"); e.width = w; e.height = h; const c = e.getContext("2d"), o = S.ctx; S.ctx = c; fn(c, w, h); S.ctx = o; cache[key] = e; } return cache[key]; };
+function strokes(c, n, seed, box, cols, sz, al) { const r = createRng(seed); for (let i = 0; i < n; i++) { const x = lerp(box[0], box[2], r()), y = lerp(box[1], box[3], r()), k = (y - box[1]) / (box[3] - box[1]), q = sz * (.35 + k * 1.1); c.globalAlpha = al * (.4 + .6 * r()); c.fillStyle = cols[Math.floor(r() * cols.length)]; c.beginPath(); c.ellipse(x, y, q * (1.5 + r() * 2), q * (.1 + .16 * r()), -.12 + r() * .24, 0, 7); c.fill(); } c.globalAlpha = 1; }
+// Room drawn on a wide 1440 x 1280 wall so the camera can pan. Floor line at y = 850.
+export const room = () => paint("room", 2160, 1920, (c) => {
+  c.scale(1.5, 1.5); let g = c.createLinearGradient(0, 0, 1440, 850); g.addColorStop(0, "#e9dcb9"); g.addColorStop(.45, "#fdf5da"); g.addColorStop(1, "#dfcda6"); c.fillStyle = g; c.fillRect(0, 0, 1440, 860);
+  strokes(c, 260, 2, [0, 0, 1440, 800], ["#fff8df", "#d9c79d", "#f3e5bd"], 60, .07);
+  // window light with leaf shadows on the wall
+  c.save(); c.beginPath(); c.moveTo(640, 90); c.lineTo(1000, 20); c.lineTo(1080, 640); c.lineTo(720, 700); c.closePath(); c.clip(); c.fillStyle = "rgba(255,250,214,.75)"; c.fillRect(0, 0, 1440, 900); c.fillStyle = "rgba(190,160,100,.32)"; c.save(); c.translate(820, 0); c.rotate(-.06); c.fillRect(0, 0, 16, 900); c.fillRect(-300, 330, 800, 16); c.restore();
+  const r = createRng(8); for (let i = 0; i < 46; i++) { const x = 900 + r() * 200, y = 40 + r() * 330, a = r() * 3; c.beginPath(); c.ellipse(x, y, 26 + r() * 16, 9 + r() * 5, a, 0, 7); c.fillStyle = "rgba(170,140,86,.26)"; c.fill(); } c.restore();
+  // doorway on the right
+  c.fillStyle = "#3c3a3a"; c.fillRect(1160, 60, 280, 800); g = c.createLinearGradient(1160, 0, 1440, 0); g.addColorStop(0, "#23282c"); g.addColorStop(1, "#454a48"); c.fillStyle = g; c.fillRect(1180, 80, 260, 780); c.fillStyle = "#f6ecd2"; c.fillRect(1140, 40, 34, 820); c.fillRect(1140, 40, 300, 34); c.fillStyle = "#cbb98f"; c.fillRect(1168, 74, 8, 786);
+  // skirting
+  c.fillStyle = "#7c3a25"; c.fillRect(0, 790, 1140, 62); c.fillStyle = "#a5573a"; c.fillRect(0, 790, 1140, 12); c.fillStyle = "#4f2216"; c.fillRect(0, 842, 1140, 12); strokes(c, 60, 4, [0, 800, 1140, 842], ["#93492f", "#5f2a1a"], 30, .3);
+  // olive blanket
+  g = c.createLinearGradient(0, 850, 0, 1280); g.addColorStop(0, "#8d8440"); g.addColorStop(1, "#a89a4c"); c.fillStyle = g; c.fillRect(0, 852, 1440, 430); strokes(c, 900, 5, [0, 860, 1440, 1280], ["#b9ab5c", "#7b7234", "#9d9148", "#6d642c"], 20, .34);
+  for (let i = 0; i < 11; i++) { const x = i * 150 - 60, q = 40 + (i % 3) * 30; const f = tube([[x, 1290], [x + q, 1120], [x + 30 + q, 980], [x + 120, 880]], [26, 17, 9, 2]); c.globalAlpha = .28; c.fillStyle = "#5e5626"; trace([f]); c.fill(); c.globalAlpha = .3; c.fillStyle = "#cfc277"; trace([f.map(([a, b]) => [a + 17, b - 4])]); c.fill(); c.globalAlpha = 1; }
+  // sun patch on the floor
+  c.save(); c.globalCompositeOperation = "soft-light"; for (const a of [.55, .55]) { c.globalAlpha = a; c.fillStyle = "#fff4b8"; c.beginPath(); c.moveTo(560, 900); c.lineTo(1080, 872); c.lineTo(1290, 1180); c.lineTo(620, 1250); c.closePath(); c.fill(); } c.restore();
+  // plant
+  c.fillStyle = "#b66f4a"; c.beginPath(); c.moveTo(1030, 740); c.lineTo(1122, 740); c.lineTo(1108, 856); c.lineTo(1044, 856); c.fill(); c.fillStyle = "#8d4e33"; c.fillRect(1024, 728, 104, 20);
+  for (let i = 0; i < 15; i++) { const a = -Math.PI / 2 + (i - 7) * .2, l = 150 + (i * 53 % 70), x = 1076, y = 735; const p = tube([[x, y], [x + Math.cos(a) * l * .6, y + Math.sin(a) * l * .7], [x + Math.cos(a) * l * 1.1, y + Math.sin(a) * l * .9 + 20]], [4, 17, 1]); fillp(p, i % 2 ? "#5f8a4a" : "#3f6b3d"); }
+});
+export function bg(x = 0, { blur = 0 } = {}) { const c = S.ctx; if (S.ink) { c.fillStyle = "#fff"; c.fillRect(-2000, -2000, 6000, 6000); return; } c.save(); c.fillStyle = "#e9dcb9"; c.fillRect(-2000, -2000, 6000, 2900); c.fillStyle = "#98904a"; c.fillRect(-2000, 900, 6000, 3000); if (blur) c.filter = `blur(${blur}px)`; c.drawImage(room(), x, 0, 1440, 1280); c.restore(); }
+// plain close-up background: soft colours only
+export function soft(cols, seed = 1, dx = 0, streak = 0) { const e = paint("s" + seed + streak, 900, 1480, (c) => { const g = c.createLinearGradient(200, 0, 700, 1480); cols.forEach((q, i) => g.addColorStop(i / (cols.length - 1), q)); c.fillStyle = g; c.fillRect(0, 0, 900, 1480); c.filter = "blur(46px)"; strokes(c, 50, seed, [0, 0, 900, 1480], cols, 110, .5); }); S.ctx.drawImage(e, -90 + dx, -100); }
+export function shadow(x, y, rx, ry, a = .3) { if (S.ink) return; const c = S.ctx; c.fillStyle = `rgba(52,40,26,${a})`; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); }
+// Crescent slash like in the example: white blade, blue heart
+export function slash(x, y, r, a0, a1, k, w = 46, col = "#3a6fd8") { // k 0..1 life
+  if (k <= 0 || k >= 1) return; const c = S.ctx, e = lerp(a0, a1, ss(0, .45, k)), b = lerp(a0, a1, ss(.35, 1, k)), th = (q) => Math.sin(Math.PI * q) * w * (1 - k * .45);
+  for (const [m, f] of [[1.25, "rgba(255,255,255,.55)"], [1, "#ffffff"], [.5, col], [.2, "#dff0ff"]]) { const o = [], i2 = []; for (let i = 0; i <= 24; i++) { const q = i / 24, a = lerp(b, e, q), t = th(q) * m; o.push([x + Math.cos(a) * (r + t * .5), y + Math.sin(a) * (r + t * .5)]); i2.push([x + Math.cos(a) * (r - t * .5), y + Math.sin(a) * (r - t * .5)]); } trace([[...o, ...i2.reverse()]]); c.fillStyle = S.ink ? "#0b0b0b" : f; c.fill(); }
+}
+export function puff(x, y, k, s = 1, seed = 1, n = 7, col = "#efe3c2") { if (k <= 0 || k >= 1) return; const r = createRng(seed), c = S.ctx; c.save(); c.globalAlpha = .85 * (1 - k * k); for (let i = 0; i < n; i++) { const a = Math.PI + r() * Math.PI, d = (20 + 90 * ss(0, 1, k)) * s * (.5 + r()), q = (12 + 22 * r()) * s * (1 - k * .5); const p = ell(x + Math.cos(a) * d * 1.3, y + Math.sin(a) * d * .45, q, q * .8); fillp(p, col); stroke(p, 1.6, "rgba(110,90,60,.55)", true); } c.restore(); }
+export function tufts(x, y, k, n, seed, dir = 1, s = 1) { if (k <= 0 || k >= 1) return; const r = createRng(seed); for (let i = 0; i < n; i++) { const a = -1.2 + r() * 1.6, v = (120 + 200 * r()) * s, px = x + dir * Math.cos(a) * v * k, py = y + Math.sin(a) * v * k + 190 * k * k * s, q = a + k * 7 * (r() - .5), h = (12 + 12 * r()) * s * (1 - k * .6); fillp([[px - Math.cos(q) * h, py - Math.sin(q) * h], [px + Math.sin(q) * h * .28, py - Math.cos(q) * h * .28], [px + Math.cos(q) * h, py + Math.sin(q) * h], [px - Math.sin(q) * h * .2, py + Math.cos(q) * h * .2]], r() > .5 ? "#d68a4a" : "#b4602c"); } }
+export function glow(x, y, r, a, rgb = "150,205,255") { if (S.ink || a <= 0) return; const c = S.ctx; c.save(); c.globalCompositeOperation = "screen"; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.25, `rgba(${rgb},${a * .75})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
+export function streaks(seed, cx, cy, a = .5, n = 60, inner = 330, col = "255,255,255") { const r = createRng(seed), c = S.ctx; c.fillStyle = `rgba(${col},${a})`; c.beginPath(); for (let i = 0; i < n; i++) { const t = r() * 6.283, w = .004 + r() * .013, d = inner * (1 + r() * .8); c.moveTo(cx + Math.cos(t) * d, cy + Math.sin(t) * d); c.lineTo(cx + Math.cos(t - w) * 1700, cy + Math.sin(t - w) * 1700); c.lineTo(cx + Math.cos(t + w) * 1700, cy + Math.sin(t + w) * 1700); } c.fill(); }
+// Warm sunlight, drifting dust and a light paper grain over every anime frame
+export function grade(t, light = 1) { const c = S.ctx; if (S.ink) return; c.save(); c.globalCompositeOperation = "soft-light"; let g = c.createLinearGradient(720, 0, 0, 1280); g.addColorStop(0, `rgba(255,236,160,${.55 * light})`); g.addColorStop(.55, "rgba(255,240,200,.1)"); g.addColorStop(1, "rgba(50,40,90,.38)"); c.fillStyle = g; c.fillRect(0, 0, 720, 1280); c.restore();
+  const r = createRng(77); for (let i = 0; i < 22; i++) { const x = (r() * 760 + t * (6 + 10 * r()) + Math.sin(t * .8 + i) * 14) % 760 - 20, y = (r() * 1300 - t * (8 + 14 * r()) + 1300 * 4) % 1300, a = .25 + .3 * Math.sin(t * 1.4 + i * 2); if (a > 0) { c.fillStyle = `rgba(255,248,214,${a * light})`; c.beginPath(); c.arc(x, y, 1.6 + r() * 2.4, 0, 7); c.fill(); } }
+}

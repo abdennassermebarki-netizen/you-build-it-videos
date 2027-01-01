@@ -5,7 +5,7 @@
 
 **Story:** A tiny kitten believes she is fighting the final boss. The dog thinks they are cuddling.
 
-**Finished video:** `final-boss.mp4` (29 seconds, voices, sound and subtitles included). It uses moving drawings made from the real clip, plus free Pexels cat photos (29286051, 29235334, 29235336, 39211992, 33825917) for the kitten close-ups. The scripts in `make/` are kept for reference; they need the drawings and voices, which are not stored here.
+**Finished video:** `final-boss.mp4` (29 seconds). The whole anime part is animated in code in `anim/`: `chars.js` is the kitten and dog, `scene.js` the room and effects, `film.js` the acting and timing. `node anim/render.mjs <folder>` draws the frames; `join.py` adds the real clips and sound (kept for reference, it needs the source clip and voices).
 
 ## Characters (keep these the same in every shot)
 
