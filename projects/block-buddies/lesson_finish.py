@@ -33,7 +33,7 @@ def petals(d, x, y, r, n):
         a = i * 2 * math.pi / 30; q = (x + r * math.sin(a), y - r * math.cos(a)); s = r * .10; d.ellipse((q[0] - s, q[1] - s, q[0] + s, q[1] + s), fill=PINK if i < n else "#7a6a8c")
 def overlay(im, t):
     if getattr(T, "GAME", None): import game; return game.overlay(im, t, T, globals())
-    d = ImageDraw.Draw(im); a, b, say = next((q for q in getattr(T, "TURNS", None) or [(*T.TURN, T.SAY)] if q[0] - 1.05 <= t < q[1]), (0, 0, "")); turn = b > 0
+    d = ImageDraw.Draw(im); LD = getattr(T, "LEAD", 1.05); c1, c2 = getattr(T, "CARD_STEPS", (.75, 1.3)); a, b, say = next((q for q in getattr(T, "TURNS", None) or [(*T.TURN, T.SAY)] if q[0] - LD <= t < q[1]), (0, 0, "")); turn = b > 0
     if t < T.CARD and not any(u - 1e-3 <= t < v - 1e-3 for u, v in getattr(T, "CLEAR", [])): pill(d, 54, 118, [(f"LESSON {T.N}", YEL, DARK), (T.TITLE, CREAM, DARK)], 46)
     if getattr(T, "NEW", None) and .35 <= t < 5.6: k = ease((t - .35) / .22); pill(d, 54 - 900 * (1 - k), 212, [(T.NEW, PINK, CREAM)], 38)
     for q, (i, who, s, _, _, c, _) in enumerate(T.LINES):
@@ -46,7 +46,7 @@ def overlay(im, t):
             k = ease((t - t0 - .10 * j) / .2) if t0 + .10 * j <= t < t1 else 0
             if k > .1: words(d, W * (px + ox), H * (py + oy) + 9 * math.sin(t * 6 + j), "*?*", z, k)
     if turn:
-        k = ease((t - a + 1.05) / .2); words(d, W / 2, 340, "YOUR TURN!", 140, .6 + .4 * k)
+        k = ease((t - a + LD) / .2); words(d, W / 2, 340, "YOUR TURN!", 140, .6 + .4 * k)
         if t >= a - .1:
             words(d, W / 2, 510, say, 190, .6 + .4 * ease((t - a + .1) / .2)); x, y, r = W / 2, 1480, 118; u = max(0, min(1, (t - a) / (b - a))); d.ellipse((x - r - 16, y - r - 16, x + r + 16, y + r + 16), fill=DARK); d.ellipse((x - r, y - r, x + r, y + r), fill=PINK)
             d.arc((x - r - 8, y - r - 8, x + r + 8, y + r + 8), -90, -90 + 360 * (1 - u), fill=YEL, width=18); mic(d, x, y, 120 + 7 * math.sin(t * 9))
@@ -54,10 +54,10 @@ def overlay(im, t):
     if P <= t < P + 1.7:
         k = ease((t - P) / .22) * (1 if t < P + 1.5 else max(.01, (P + 1.7 - t) / .2)); r = 88 * k; x, y = W - 175, 420
         if k > .2: d.ellipse((x - r * 1.35, y - r * 1.35, x + r * 1.35, y + r * 1.35), fill=DARK); petals(d, x, y, r, T.N); d.text((x, y), f"{T.N}/30", font=font(56 * k), anchor="mm", fill=CREAM)
-    if t >= T.CARD:
+    if T.CARD <= t < getattr(T, "CARD_END", 1e9):
         words(d, W / 2, 250, f"*LESSON {T.N + 1}*", 175, .6 + .4 * ease((t - T.CARD) / .22))
-        if t > T.CARD + .75: words(d, W / 2, 430, "TOMORROW!", 125, .6 + .4 * ease((t - T.CARD - .75) / .2))
-        if t > T.CARD + 1.3: words(d, W / 2, 1400, T.CTA, 84, .6 + .4 * ease((t - T.CARD - 1.3) / .2))
+        if t > T.CARD + c1: words(d, W / 2, 430, "TOMORROW!", 125, .6 + .4 * ease((t - T.CARD - c1) / .2))
+        if t > T.CARD + c2: words(d, W / 2, 1400, T.CTA, 84, .6 + .4 * ease((t - T.CARD - c2) / .2))
     return im
 def big(p): return Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS)
 def lens(im, t):

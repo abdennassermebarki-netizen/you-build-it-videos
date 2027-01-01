@@ -5,7 +5,7 @@ import sys, os, json, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 import importlib.util
 EP, K = sys.argv[1:3]; KEEP = json.load(open(f"{EP}/mouth.json")) if "keep" in sys.argv else None; sp = importlib.util.spec_from_file_location("story", f"{EP}/story.py"); T = importlib.util.module_from_spec(sp); sp.loader.exec_module(T); os.makedirs(f"{EP}/voice", exist_ok=True)
-VOICE = dict(nour=(dict(af_heart=.5, af_sarah=.5), 1.0), milo=(dict(am_puck=1.), 1.09), lila=(dict(af_bella=.6, af_sky=.4), 1.05))       # blend of voices, pitch. Nour is the teacher: warm, lively melody, natural pitch
+VOICE = dict(nour=(dict(af_heart=.5, af_sarah=.5), 1.0), milo=(dict(am_puck=1.), 1.09), lila=(dict(af_bella=.6, af_sky=.4), 1.05), door=(dict(am_michael=1.), .97))       # blend of voices, pitch. Nour is the teacher: warm, lively melody, natural pitch
 SHAPE = dict(a=(.070, .078, 0), e=(.050, .078, 0), i=(.036, .084, 0), o=(.066, .054, .8), u=(.044, .046, 1), y=(.036, .080, 0)); M = {}; k = Kokoro(f"{K}/kokoro-v1.0.onnx", f"{K}/voices-v1.0.bin"); end = 0
 def trim(a, sr): on = np.flatnonzero(np.abs(a) > .02 * np.abs(a).max()); a = a[max(0, on[0] - 1300):on[-1] + 1800].copy(); a[-900:] *= np.linspace(1, 0, 900); a[:100] *= np.linspace(0, 1, 100); return a
 def split(a, sr, n):

@@ -87,6 +87,7 @@ if __name__ == "__main__":
         for x, y, q in ((0, 0, .30), (.24, .06, .20), (-.22, -.05, .22), (.08, -.17, .20), (-.10, .14, .19)): F.ball((q, q * .8, .010), wet, pud, (x, y, 0))
     def spill(t):
         """the watering can stands near the pot, then falls on its side and the water runs out"""
+        if t >= can.get("reset", 1e9) - 1e-6: t = -1
         f = Vector((*can["to"], 0)).normalized(); u = clamp((t - can["fall"]) / .38); a = t - can["fall"] - .38; g = pi / 2 * u * u - (.16 * abs(sin(a * 15)) * math.exp(-7 * a) if a > 0 else 0); q = Quaternion(Vector((0, 0, 1)).cross(f), g); base = Vector((*can["at"], .035)) + f * .135
         F.can.location = base + q @ (f * -.135 + Vector((0, 0, .31))); F.can.rotation_euler = (q @ Quaternion((0, 0, 1), math.atan2(f.y, f.x))).to_euler(); mouth = base + f * .32; b = max(0, t - can["fall"] - .22); k = 1 - math.exp(-1.5 * b); pud.location = mouth + f * (.10 + .10 * k); pud.location.z = .043; pud.scale = (max(.001, 1.05 * k), max(.001, .95 * k), 1)
         for o in pud.children: o.hide_render = b <= 0
