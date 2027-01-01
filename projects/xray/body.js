@@ -23,11 +23,11 @@ function nets(f, lo, hi, h, B) {
 // ---------- skeleton ----------
 const TH = 0.41, SH = 0.4, UA = 0.265, FA = 0.24;
 const ik = (a, b, l1, l2, pole) => { let d = sub(b, a), L = len(d); if (L > (l1 + l2) * 0.999) { d = nrm(d); L = (l1 + l2) * 0.999; b = add(a, d, L); } const u = nrm(sub(b, a)), x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), y = sqrt(max(0, l1 * l1 - x * x)), p = nrm(sub(pole, u.map((c) => c * dot(pole, u)))); return [add(add(a, u, x), p, y), b]; };
-export function solve(p) { // p: hip, up, fwd, ankles[L,R], toes[L,R] (directions), knees[L,R] (directions), hands[L,R], elbows[L,R], look (direction), nod
+export function solve(p) { // p: hip, up, fwd, ankles[L,R], toes[L,R] (directions), knees[L,R] (directions), hands[L,R], elbows[L,R], look (direction), slide (head forward, m)
   const y = nrm(p.up || [0, 1, 0]), f0 = p.fwd || [0, 0, 1], z = nrm(sub(f0, y.map((c) => c * dot(f0, y)))), x = cross(y, z), F = { o: p.hip, x, y, z, at: (c) => [0, 1, 2].map((i) => p.hip[i] + x[i] * c[0] + y[i] * c[1] + z[i] * c[2]), dir: (c) => [0, 1, 2].map((i) => x[i] * c[0] + y[i] * c[1] + z[i] * c[2]) };
   const J = { F, neck: F.at([0, 0.5, -0.005]), leg: [], arm: [] };
   for (const i of [0, 1]) { const s = i ? -1 : 1, h = F.at([0.088 * s, -0.02, 0]), [k, a] = ik(h, p.ankles[i], TH, SH, p.knees?.[i] || [0, 0, 1]), t = nrm(p.toes?.[i] || [0.25 * s, 0, 1]); J.leg.push({ s, h, k, a, t, sole: p.sole?.[i] || [0, -1, 0] }); const S = F.at([0.19 * s, 0.425 + (p.shrug || 0), 0]), [e, w] = ik(S, p.hands[i], UA, FA, p.elbows?.[i] || [s, -0.4, -0.6]); J.arm.push({ s, S, e, w }); }
-  const hy = nrm(p.headUp || y), l0 = p.look || z, hz = nrm(sub(l0, hy.map((c) => c * dot(l0, hy)))); J.H = { c: add(add(J.neck, hy, 0.185), hz, 0.02), y: hy, z: hz, x: cross(hy, hz) }; return J;
+  const hy = nrm(p.headUp || y), l0 = p.look || z, hz = nrm(sub(l0, hy.map((c) => c * dot(l0, hy)))); J.H = { c: add(add(J.neck, hy, 0.185), hz, 0.02 + (p.slide || 0)), y: hy, z: hz, x: cross(hy, hz) }; return J;
 }
 export function makeBody(THREE, look = {}) {
   const C = { skin: "#CFE3F2", shade: "#7E93C4", shorts: "#FFC21A", shortsShade: "#D9791A", trim: "#1D2450", shoe: "#FFFFFF", sole: "#FF6A2B", ink: "#141027", hair: "#1B1730", rim: "#6FE9FF", top: "cap", ...look }, col = (c) => new THREE.Color(c), group = new THREE.Group(), KEY = new THREE.Vector3(-0.45, 0.75, 0.6).normalize();
