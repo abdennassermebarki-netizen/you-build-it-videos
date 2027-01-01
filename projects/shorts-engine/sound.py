@@ -8,9 +8,11 @@ SR = 48000; N = int((DUR+.05)*SR); mix = np.zeros((N, 2))
 subprocess.run(["ffmpeg","-v","error","-y","-i",f"{OUT}/voice.wav","-af","highpass=f=75,equalizer=f=190:t=q:w=1:g=2,equalizer=f=420:t=q:w=1.2:g=-2,equalizer=f=3600:t=q:w=1:g=2,deesser=i=0.35,highshelf=f=9500:g=1.5,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=140:makeup=1.6,alimiter=limit=0.89","-ar","48000",f"{OUT}/studio.wav"], check=True)
 v = sf.read(f"{OUT}/studio.wav")[0][:N]; v = np.pad(v, (0, N-len(v))); v /= np.abs(v).max(); mix += v[:, None]*.8
 env = np.convolve(np.abs(v), np.ones(int(.12*SR))/int(.12*SR), "same")
-FL = [l for l in D["lines"] if "film" in l]   # the film's own sound, levelled against the narrator
+FL = [{**next(s for s in J["lines"] if s["id"] == l["id"]), **l} for l in D["lines"] if "film" in l]   # the film's own sound, levelled against the narrator
 for l in FL:
-    a, b = l["film"]; x = sf.read(os.environ["FILM"], start=int((a-.12)*SR), stop=int((b+.2)*SR), always_2d=True)[0]; r = np.sqrt((x[np.abs(x).max(1) > np.abs(x).max()*.12]**2).mean()); x = np.clip(x*np.sqrt((v[env > .06]**2).mean())*.8*10**(J.get("film_db", 0)/20)/r, -.95, .95); f0, f1 = int(.12*SR), int(.2*SR); x[:f0] *= np.linspace(0, 1, f0)[:, None]; x[-f1:] *= np.linspace(1, 0, f1)[:, None]
+    a, b = l["film"]; x = sf.read(os.environ["FILM"], start=int((a-.12)*SR), stop=int((b+.2)*SR), always_2d=True)[0]
+    if l.get("even"): e = np.sqrt(np.convolve((x**2).mean(1), np.ones(7200)/7200, "same"))+1e-5; x = x*np.clip((np.median(e)/e)**l["even"], .25, 4)[:, None]   # evens out a whisper against the film's loud music
+    r = np.sqrt((x[np.abs(x).max(1) > np.abs(x).max()*.12]**2).mean()); x = np.clip(x*np.sqrt((v[env > .06]**2).mean())*.8*10**(J.get("film_db", 0)/20)/r, -.95, .95); f0, f1 = int(.12*SR), int(.2*SR); x[:f0] *= np.linspace(0, 1, f0)[:, None]; x[-f1:] *= np.linspace(1, 0, f1)[:, None]
     i = max(0, int((l["start"]-.12)*SR)); x = x[:N-i]; mix[i:i+len(x)] += x
 def load(f, hp):
     x, sr = sf.read(f"{HERE}/sfx/{f}.wav", always_2d=True); x = resample_poly(x.mean(1), SR, sr); return sosfilt(butter(2, hp, "hp", fs=SR, output="sos"), x)

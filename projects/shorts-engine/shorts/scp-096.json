@@ -646,7 +646,7 @@
   {
    "id": "C",
    "film": [
-    1071.35,
+    1071.5,
     1073.6
    ],
    "text": "I'm allowed to kill it?",
@@ -678,9 +678,10 @@
   },
   {
    "id": "D",
+   "even": 0.8,
    "film": [
     1126.9,
-    1129.35
+    1129.4
    ],
    "text": "Oleksei, we did it.",
    "colour": [
