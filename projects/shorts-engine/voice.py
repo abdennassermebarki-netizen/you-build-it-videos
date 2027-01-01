@@ -12,7 +12,16 @@ for path in sys.argv[2:]:
     J = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]; o = f"out/{name}"; os.makedirs(o, exist_ok=True)
     pos, out, T = .1, [np.zeros(int(.1*SR))], []; miss = 0
     for s in J["lines"]:
-        p = k.tokenizer.phonemize(s["text"], "en-us")
+        if "film" in s:   # real dialogue from the film: [start, end] seconds in $FILM (48 kHz wav); silent here, sound.py mixes the original sound in
+            a0, a1 = s["film"]; x, fr = sf.read(os.environ["FILM"], start=int(a0*48000), stop=int(a1*48000), always_2d=True); x = x.mean(1); n = int(len(x)*16000/fr); a16 = np.interp(np.arange(n)*fr/16000, np.arange(len(x)), x).astype(np.float32); a16 /= np.abs(a16).max()+1e-9
+            heard = [w for g in wm.transcribe(a16, word_timestamps=True)[0] for w in g.words]; toks = s["text"].split(); W = [None]*len(toks)
+            for b in difflib.SequenceMatcher(None, [norm(q) for q in toks], [norm(w.word) for w in heard], autojunk=False).get_matching_blocks():
+                for i in range(b.size): W[b.a+i] = heard[b.b+i].start
+            bad = [q for q, w in zip(toks, W) if w is None]; miss += len(bad); ln = a1-a0
+            if bad: print(f"  {name}/{s['id']}: film words not matched {bad} | heard:{''.join(w.word for w in heard)}")
+            kn = [(-1, 0)]+[(i, q) for i, q in enumerate(W) if q is not None]+[(len(W), ln)]; W = np.interp(range(len(W)), *zip(*kn)); g = s.get("after", .14)
+            T.append({"id": s["id"], "start": round(pos, 3), "end": round(pos+ln, 3), "film": s["film"], "words": [[q, round(pos+float(t), 3)] for q, t in zip(toks, W)]}); out.append(np.zeros(int((ln+g)*SR))); pos += int((ln+g)*SR)/SR; continue
+        p = k.tokenizer.phonemize(__import__("functools").reduce(lambda x, r: x.replace(*r), J.get("say", {}).items(), s["text"]), "en-us")   # "say": {"written": "spoken"}
         for a, b in MAP: p = p.replace(a, b)
         a, _ = k.create(p, voice=s.get("voice", J.get("voice", "af_heart")), speed=s.get("speed", J.get("speed", 1.0)), is_phonemes=True)
         l = np.where(np.abs(a) > .012)[0]; a = a[max(0, l[0]-500): l[-1]+1500]

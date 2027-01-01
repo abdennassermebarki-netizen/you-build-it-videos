@@ -2,11 +2,16 @@
 JSON: music [[from, to, mood]], sfx [[file, a, b, when, dB, highpass]], amb [[file, from, to, dB]], track [[song, src sec, from, to, dB]] (real song from music/, replaces the MIDI music), hush [[from, to]] (music silent), key (semitones), bpm"""
 import json, subprocess, sys, zlib, numpy as np, mido, soundfile as sf
 from scipy.signal import butter, sosfilt, resample_poly
-from short import J, DUR, OUT, HERE, NAME, at
+from short import J, DUR, OUT, HERE, NAME, at, D
+import os
 SR = 48000; N = int((DUR+.05)*SR); mix = np.zeros((N, 2))
 subprocess.run(["ffmpeg","-v","error","-y","-i",f"{OUT}/voice.wav","-af","highpass=f=75,equalizer=f=190:t=q:w=1:g=2,equalizer=f=420:t=q:w=1.2:g=-2,equalizer=f=3600:t=q:w=1:g=2,deesser=i=0.35,highshelf=f=9500:g=1.5,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=140:makeup=1.6,alimiter=limit=0.89","-ar","48000",f"{OUT}/studio.wav"], check=True)
 v = sf.read(f"{OUT}/studio.wav")[0][:N]; v = np.pad(v, (0, N-len(v))); v /= np.abs(v).max(); mix += v[:, None]*.8
 env = np.convolve(np.abs(v), np.ones(int(.12*SR))/int(.12*SR), "same")
+FL = [l for l in D["lines"] if "film" in l]   # the film's own sound, levelled against the narrator
+for l in FL:
+    a, b = l["film"]; x = sf.read(os.environ["FILM"], start=int((a-.12)*SR), stop=int((b+.2)*SR), always_2d=True)[0]; r = np.sqrt((x[np.abs(x).max(1) > np.abs(x).max()*.12]**2).mean()); x = np.clip(x*np.sqrt((v[env > .06]**2).mean())*.8*10**(J.get("film_db", 0)/20)/r, -.95, .95); f0, f1 = int(.12*SR), int(.2*SR); x[:f0] *= np.linspace(0, 1, f0)[:, None]; x[-f1:] *= np.linspace(1, 0, f1)[:, None]
+    i = max(0, int((l["start"]-.12)*SR)); x = x[:N-i]; mix[i:i+len(x)] += x
 def load(f, hp):
     x, sr = sf.read(f"{HERE}/sfx/{f}.wav", always_2d=True); x = resample_poly(x.mean(1), SR, sr); return sosfilt(butter(2, hp, "hp", fs=SR, output="sos"), x)
 for f, a, b, w, db, *hp in J.get("sfx", []):
@@ -53,6 +58,7 @@ if J.get("track"):
         m[i:i+len(y)] += y; print(f"  song {f} from {k/SR:.1f}s at {i/SR:.2f}-{j/SR:.2f}s")
     duck = np.convolve(np.clip(env/.06, 0, 1), np.ones(int(.15*SR))/int(.15*SR), "same"); m *= (1-.45*duck)[:, None]
 else: q = sf.read(f"{OUT}/m.wav", always_2d=True)[0][:N]; m[:len(q)] = q; m *= .5/np.abs(m).max(); m *= (1-.5*np.clip(env/.06, 0, 1))[:, None]
+for l in FL: m *= np.interp(T, [l["start"]-.3, l["start"], l["end"]-.1, l["end"]+.25], [1, J.get("film_music", .1), J.get("film_music", .1), 1])[:, None]
 for a, b in J.get("hush", []): m *= np.interp(T, [at(a)-.12, at(a), at(b)-.02, at(b)+.02], [1, 0, 0, 1])[:, None]
 mix += m*10**(J.get("music_db", 0)/20); f = int(.02*SR); mix[-f:] *= np.linspace(1, 0, f)[:, None]; sf.write(f"{OUT}/raw.wav", mix/np.abs(mix).max()*.9, SR)
 subprocess.run(["ffmpeg","-v","error","-y","-i",f"{OUT}/raw.wav","-af","loudnorm=I=-14:TP=-1.5:LRA=11","-ar","48000",f"{OUT}/mix.wav"], check=True); print("sound ok", NAME)

@@ -20,7 +20,11 @@ def at(x):
     if i == "END": return DUR+d
     if w: return [t for q, t in L[i]["words"] if norm(q) == w][int(n or 1)-1]-.06+d
     return (L[i]["end"] if e else L[i]["start"]-.06)+d
-SH = [dict(a=max(0, at(s[0])), clip=str(s[1]), src=s[2], c0=s[3], c1=s[4], **(s[5] if len(s) > 5 else {})) for s in J["shots"]]; SH[0]["a"] = 0
+FILM0 = J.get("film_clips", {})   # clip name -> second in the film where that clip starts
+def source(s):   # a number = second in the clip; "sync" = follow the film dialogue line this shot sits in, so lips match the sound
+    if s[2] != "sync": return s[2]-FILM0.get(str(s[1]), 0)
+    a = max(0, at(s[0])); l = [x for x in D["lines"] if "film" in x and x["start"]-.1 <= a < x["end"]][-1]; return l["film"][0]+a-l["start"]-FILM0[str(s[1])]
+SH = [dict(a=max(0, at(s[0])), clip=str(s[1]), src=source(s), c0=s[3], c1=s[4], **(s[5] if len(s) > 5 else {})) for s in J["shots"]]; SH[0]["a"] = 0
 for a, b in zip(SH, SH[1:]+[{"a": DUR}]): a["b"] = b["a"]; assert a["b"]-a["a"] > .25, (a, "too short")
 ease = lambda u: u*u*(3-2*u)
 def probe(c):
