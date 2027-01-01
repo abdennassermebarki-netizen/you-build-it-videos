@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>باب المندب: من يملك المفتاح؟</title>
+<style>
+@font-face{font-family:Cairo;font-weight:700;src:url(../bab-el-mandeb/assets/cairo-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
+@font-face{font-family:Cairo;font-weight:700;src:url(../bab-el-mandeb/assets/cairo-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC}
+@font-face{font-family:Cairo;font-weight:900;src:url(../bab-el-mandeb/assets/cairo-arabic-900-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
+@font-face{font-family:Cairo;font-weight:900;src:url(../bab-el-mandeb/assets/cairo-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC}
+</style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp } from "/core/runtime/motion.js";
+
+const TL = /*TIMELINE*/;
+const DUR = TL.duration, TAU = Math.PI*2, FONT = "Cairo, 'DejaVu Sans', sans-serif";
+const C = { yellow:"#FFD23F", white:"#FFFFFF", green:"#3BE07A", red:"#FF5563", blue:"#2F9BFF", ink:"#120E08" };
+const ss = (a,b,x)=>{ const k=clamp((x-a)/(b-a),0,1); return k*k*(3-2*k); };
+const back = k=>{ k=clamp(k,0,1); const s=1.9; return 1+(s+1)*Math.pow(k-1,3)+s*Math.pow(k-1,2); };
+
+// ---------- timing: S(scene) = start, w(scene, n) = start of the n-th spoken word ----------
+const scene = Object.fromEntries(TL.scenes.map(s=>[s.id,s]));
+const S = id=>scene[id].start, E = id=>scene[id].end;
+const w = (id,n)=>{ const a=scene[id].words; return a[Math.min(n,a.length-1)].start; };
+const at = (id,str,k=0)=>{ const a=scene[id].words.filter(x=>x.text.includes(str)); if(!a[k]) throw new Error("no word "+str+" in "+id); return a[k].start; };
+const win = (t,a,b,f=.3)=>ss(a,a+f,t)*(1-ss(b-f,b,t));
+
+// ---------- data ----------
+const load = src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error(src)); i.src="../bab-el-mandeb/assets/"+src; });
+const [geo,...im] = await Promise.all([fetch("../bab-el-mandeb/assets/geo.json").then(r=>r.json()),
+  ...["world.jpg","reg.jpg","mid.jpg","strait.jpg","mayun.jpg","djib.jpg","suez.jpg","cape.jpg","us.svg","fr.svg","cn.svg","jp.svg","it.svg"].map(load)]);
+const [iWorld,iReg,iMid,iStrait,pMayun,pDjib,pSuez,pCape,...flags] = im;
+await Promise.all(["700 40px Cairo","900 40px Cairo"].flatMap(f=>[document.fonts.load(f,"باب"),document.fonts.load(f,"08")]));
+const ICON = Object.fromEntries(Object.entries(geo.icons).map(([k,v])=>[k,v.map(d=>new Path2D(d))]));
+
+// Map space: Web Mercator in "degrees" (x = lon, y = -mercator latitude), so 1 unit is 1 degree at the equator.
+const mY = lat=>-Math.asinh(Math.tan(lat*Math.PI/180))*180/Math.PI;
+const P = ([lon,lat])=>[lon,mY(lat)];
+const toPath = (rings,close)=>{ const p=new Path2D(); for(const r of rings){ r.forEach((c,i)=>{ const q=P(c); i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]); }); if(close) p.closePath(); } return p; };
+const FILL = Object.fromEntries(Object.entries(geo.fill).map(([k,v])=>[k,toPath(v,true)]));
+const BORDERS = toPath(geo.lines,false);
+
+// Feather each detail layer so it melts into the coarser one underneath.
+function feather(img, box, m){
+  const c=document.createElement("canvas"); c.width=img.width; c.height=img.height; const g=c.getContext("2d");
+  g.drawImage(img,0,0); g.globalCompositeOperation="destination-in";
+  const f=(x0,y0,x1,y1)=>{ const q=g.createLinearGradient(x0,y0,x1,y1), v=x1?m:m; q.addColorStop(0,"rgba(0,0,0,0)"); q.addColorStop(v,"#000"); q.addColorStop(1-v,"#000"); q.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=q; g.fillRect(0,0,c.width,c.height); };
+  f(0,0,c.width,0); f(0,0,0,c.height);
+  return {img:c, x0:box[0], x1:box[1], y0:mY(box[3]), y1:mY(box[2])};
+}
+const L = [
+  {...feather(iWorld,[-28,68,-60,62.5],new URLSearchParams(location.search).get("aspect")==="9:16"?.004:.09),a:()=>1},
+  {...feather(iReg,[30,56,5.2,32.9],.09), a:s=>1-ss(44,62,s)},
+  {...feather(iMid,[40,47.5,9.5,16.5],.10), a:s=>1-ss(9,15,s)},
+  {...feather(iStrait,[42.45,44.05,11.75,13.45],.12), a:s=>1-ss(1.5,2.6,s)},
+];
+
+// ---------- camera keys: [time, lon, lat, visible height in map degrees] ----------
+const K = [
+  [0,                        43.41,12.655,.40],
+  [.95,                      43.37,12.60, .78],
+  [at("hook","يهز"),         43.37,12.59, .88],
+  [at("hook","العالم")+.35,  43.2, 14.7, 27],
+  [at("where","المحيط")+.9,  41.6, 20.6, 43],
+  [at("where","تمر"),        41.6, 20.4, 41],
+  [at("where","اليمن")+.25,  43.15,13.15, 8.2],
+  [E("where"),               43.15,13.1, 7.6],
+  [at("island","جزيرة")+.3,  43.41,12.66, .44],
+  [E("island"),              43.40,12.65, .38],
+  [at("bases","جيبوتي")+.25, 42.9, 11.75, 3.3],
+  [E("bases"),               42.95,11.70, 2.9],
+  [S("oil")+.7,              43.9, 13.0, 8.6],
+  [E("oil"),                 43.6, 12.9, 7.6],
+  [at("cape","حول")+.2,      20,  -9.0, 148],
+  [E("cape"),                20,  -9.0, 143],
+  [S("egypt")+.9,            32.0, 29.7, 9.0],
+  [E("egypt"),               32.0, 29.7, 8.0],
+  [S("now")+.9,              43.3, 14.4, 11.5],
+  [E("now"),                 43.5, 13.7, 9.5],
+  [S("end")+1.1,             43.38,12.60, .95],
+  [at("end","وإذا"),         43.37,12.60, .84],
+  [DUR,                      43.41,12.655,.40],   // same frame as t = 0, so the video loops
+];
+function camera(t){
+  let i=0; while(i<K.length-2 && t>=K[i+1][0]) i++;
+  const a=K[i], b=K[i+1], k=clamp((t-a[0])/(b[0]-a[0]),0,1), e=k*k*k*(k*(k*6-15)+10);
+  const span=Math.exp(lerp(Math.log(a[3]),Math.log(b[3]),e));
+  // Pan in step with the zoom, so the target stays in view while flying.
+  const q=Math.abs(a[3]-b[3])/Math.max(a[3],b[3])>.25 ? (span-a[3])/(b[3]-a[3]) : e;
+  return { x:lerp(a[1],b[1],q), y:lerp(mY(a[2]),mY(b[2]),q), span };
+}
+
+const st = new ExplainerStage({ id:"bab-el-mandeb-short", title:"باب المندب: من يملك المفتاح؟", duration:DUR, fps:30, aspect:"9:16", bg:"#06202f",
+  bgm:"docu_drone", captions:TL.scenes.map(s=>({start:s.start,end:s.end,text:s.words.map(x=>x.text).join(" ")})), events:TL.events });
+const {W,H,isPortrait:PT,ctx,safe} = st;
+const U = PT ? 1 : .74;                        // type scale
+const cx = W/2, HEAD = PT?430:250, PILL = PT?292:176, CAP = PT?1392:850;
+const spanScale = PT ? 1 : .74;
+let cam, sc; const OY = PT ? H*.468 : H*.54;   // optical centre: between headline and captions
+const px = ll=>{ const p=P(ll); return [cx+(p[0]-cam.x)*sc, OY+(p[1]-cam.y)*sc]; };
+
+function text(s,x,y,size,o={}){ return st.drawText(s,x,y,{size:size*U,weight:900,family:FONT,align:"center",baseline:"middle",strokeColor:"rgba(12,9,4,.88)",strokeWidth:size*U*.17,shadowBlur:14,shadowColor:"rgba(0,0,0,.65)",...o}); }
+function icon(name,x,y,size,color="#fff",rot=0){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(size/512,size/512); ctx.translate(-256,-256); ctx.fillStyle=color; for(const p of ICON[name]) ctx.fill(p); ctx.restore(); }
+function badge(name,x,y,r,col,k=1){ if(k<=0) return; ctx.save(); ctx.translate(x,y); const s=back(k); ctx.scale(s,s); ctx.shadowColor=col; ctx.shadowBlur=22; ctx.fillStyle="rgba(14,14,16,.92)"; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.lineWidth=r*.13; ctx.strokeStyle=col; ctx.stroke(); ctx.shadowBlur=0; icon(name,0,0,r*1.25); ctx.restore(); }
+function headline(s,t,a,b,o={}){ const k=win(t,a,b,.22); if(k<=0) return; HK=Math.max(HK,ss(a-.05,a+.12,t)*(1-ss(b-.12,b,t))); ctx.save(); const z=lerp(.82,1,back((t-a)/.38)); ctx.translate(cx,(o.y??HEAD)); ctx.scale(z,z); text(s,0,0,o.size??104,{color:o.color??C.yellow,alpha:k,maxWidth:safe.w??W-150,role:"headline"}); if(o.sub) text(o.sub,0,(o.gap??104)*U,o.subSize??50,{alpha:k*ss(.15,.4,t-a),maxWidth:W-160}); ctx.restore(); }
+function pill(s,t,a,b){ const k=win(t,a,b,.22); if(k<=0) return; ctx.save(); ctx.globalAlpha=k; ctx.font=`900 ${46*U}px ${FONT}`; const ww=ctx.measureText(s).width+64*U, h=74*U; ctx.fillStyle="rgba(16,13,8,.9)"; ctx.beginPath(); ctx.roundRect(cx-ww/2,PILL-h/2,ww,h,h/2); ctx.fill(); text(s,cx,PILL+2,46,{color:C.yellow,strokeWidth:0,shadowBlur:0}); ctx.restore(); }
+function tag(s,x,y,col,k,size=36){ if(k<=0) return; ctx.save(); ctx.globalAlpha*=clamp(k,0,1); ctx.font=`900 ${size*U}px ${FONT}`; const ww=ctx.measureText(s).width+40*U,h=size*1.75*U; ctx.fillStyle=col; ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=12; ctx.beginPath(); ctx.roundRect(x-ww/2,y-h/2,ww,h,8); ctx.fill(); text(s,x,y+2,size,{strokeWidth:0,shadowBlur:0}); ctx.restore(); }
+// Map labels are queued, then drawn once the headline is known, so they can fade out of its way.
+let HK=0, labels=[];
+function place(s,ll,size,k=1,o={}){ if(k>0) labels.push([s,ll,size,k,o]); }
+function flushLabels(){ for(const [s,ll,size,k0,o] of labels){ const [x0,y0]=px(ll), x=x0+(o.dx??0), y=y0+(o.dy??0); ctx.font=`900 ${size*U}px ${FONT}`; const hw=ctx.measureText(s).width/2;
+    const k=k0*(1-HK*(1-ss(HEAD+(size*.6+135)*U,HEAD+(size*.6+190)*U,y)))*(1-ss(CAP-(size*.5+75)*U,CAP-(size*.5+45)*U,y))*ss(PILL-20,PILL+30,y)*ss(4,40,x-hw)*ss(4,40,W-x-hw);
+    if(k>.02) text(s,x,y,size,{alpha:k,role:"map"}); } labels=[]; HK=0; }
+function tint(code,col,k){ if(k<=0) return; ctx.save(); ctx.translate(cx-cam.x*sc,OY-cam.y*sc); ctx.scale(sc,sc); ctx.globalAlpha=.48*k; ctx.fillStyle=col; ctx.fill(FILL[code]); ctx.globalAlpha=.95*k; ctx.strokeStyle="#fff"; ctx.shadowColor=col; ctx.shadowBlur=24; ctx.lineWidth=4/sc; ctx.lineJoin="round"; ctx.stroke(FILL[code]); ctx.restore(); }
+// Photo card (satellite crops), slides in with a slight tilt.
+function card(img,cap,t,a,b,x,y,wd,rot){ const k=ss(a,a+.45,t)*(1-ss(b-.3,b,t)); if(k<=0) return; const hh=wd*.62, m=wd*.028, foot=wd*.15; ctx.save(); ctx.globalAlpha=k; ctx.translate(x+(1-back((t-a)/.5))*160,y); ctx.rotate(rot*(1+.4*(1-k))); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=36; ctx.shadowOffsetY=14; ctx.fillStyle="#F6F1E6"; ctx.fillRect(-wd/2-m,-hh/2-m,wd+2*m,hh+m+foot); ctx.shadowColor="transparent"; const z=1+.07*clamp((t-a)/(b-a),0,1), sw=img.width/z, sh=sw*.62; ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,-wd/2,-hh/2,wd,hh); text(cap,0,hh/2+foot*.47,wd*.083/U,{color:C.ink,strokeWidth:0,shadowBlur:0}); ctx.restore(); }
+
+// ---------- routes ----------
+function route(pts){ // Catmull-Rom through lon/lat, in map space, with a length table
+  const q=pts.map(P), o=[]; for(let i=0;i<q.length-1;i++){ const a=q[Math.max(0,i-1)],b=q[i],c=q[i+1],d=q[Math.min(q.length-1,i+2)]; for(let j=0;j<24;j++){ const u=j/24,u2=u*u,u3=u2*u; o.push([0,1].map(n=>.5*(2*b[n]+(c[n]-a[n])*u+(2*a[n]-5*b[n]+4*c[n]-d[n])*u2+(3*b[n]-a[n]-3*c[n]+d[n])*u3))); } } o.push(q.at(-1));
+  const l=[0]; for(let i=1;i<o.length;i++) l.push(l[i-1]+Math.hypot(o[i][0]-o[i-1][0],o[i][1]-o[i-1][1])); return {o,l,len:l.at(-1)}; }
+function along(r,f){ const d=clamp(f,0,1)*r.len; let i=1; while(i<r.l.length-1&&r.l[i]<d) i++; const k=(d-r.l[i-1])/((r.l[i]-r.l[i-1])||1), a=r.o[i-1], b=r.o[i]; return { x:cx+(lerp(a[0],b[0],k)-cam.x)*sc, y:OY+(lerp(a[1],b[1],k)-cam.y)*sc, ang:Math.atan2(b[1]-a[1],b[0]-a[0]) }; }
+function drawRoute(r,f0,f1,col,wd,alpha,t,dash=true){ if(alpha<=0||f1<=f0) return; ctx.save(); ctx.globalAlpha=alpha; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); const n=140; for(let i=0;i<=n;i++){ const p=along(r,lerp(f0,f1,i/n)); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); } ctx.strokeStyle="rgba(8,8,10,.6)"; ctx.lineWidth=wd+7; ctx.stroke(); ctx.shadowColor=col; ctx.shadowBlur=18; ctx.strokeStyle=col; ctx.lineWidth=wd; if(dash){ ctx.setLineDash([wd*2.6,wd*2.1]); ctx.lineDashOffset=-t*70; } ctx.stroke(); ctx.restore(); }
+function ship(r,f,size,col,alpha=1){ if(f<=0||f>=1||alpha<=0) return; const p=along(r,f); ctx.save(); ctx.globalAlpha=alpha*ss(0,.05,f)*(1-ss(.95,1,f)); badge("cargo-ship",p.x,p.y,size,col); ctx.restore(); }
+const SUEZ = route([[57.5,14.2],[51,13],[46.5,12.1],[44.2,12.15],[43.34,12.58],[42.7,13.7],[41.2,16.4],[39.2,19.6],[37,23],[35.1,26],[33.6,28],[32.75,29.4],[32.55,30],[32.33,31.2],[31.6,32.4]]);
+const SUEZ_EU = route([[59,13.5],[51,13],[46.5,12.1],[44.2,12.15],[43.34,12.58],[41.2,16.4],[37,23],[33.6,28],[32.55,30],[32,32],[25,34.3],[15,36],[10.5,37.7],[2,37.5],[-5.6,36],[-9.6,37],[-10,43.5],[-5.5,48.6],[1.4,51],[3.6,52.2]]);
+const CAPE = route([[59,13.5],[55,5],[51,-6],[46.5,-13],[40.8,-20],[36,-28],[29,-34],[20,-35.6],[14.5,-30],[7,-16],[-4,-1],[-15,8],[-18.6,17],[-16.8,27],[-12,36],[-10.6,43.5],[-5.8,48.6],[1.4,51],[3.6,52.2]]);
+const CH_W = route([[43.72,12.36],[43.52,12.46],[43.36,12.57],[43.27,12.70],[43.16,12.92]]);
+const CH_E = route([[43.66,12.53],[43.52,12.605],[43.447,12.665],[43.405,12.72],[43.30,12.93]]);
+
+function map(t){
+  cam=camera(t); cam.span*=spanScale; sc=H/cam.span;
+  // stay inside the painted world
+  const hw=cx/sc; cam.x=clamp(cam.x,-28+hw,68-hw); if(hw>48) cam.x=20; cam.y=clamp(cam.y,mY(62.5)+OY/sc,mY(-60)-(H-OY)/sc);
+  ctx.fillStyle="#06202f"; ctx.fillRect(0,0,W,H); ctx.imageSmoothingQuality="high";
+  const s=cam.span/spanScale;
+  for(const l of L){ const a=l.a(s); if(a<=0) continue; const x=cx+(l.x0-cam.x)*sc,y=OY+(l.y0-cam.y)*sc,ww=(l.x1-l.x0)*sc,hh=(l.y1-l.y0)*sc; if(x>W||y>H||x+ww<0||y+hh<0) continue; ctx.globalAlpha=a;
+    // draw only the visible part: huge offscreen scales are slow and lose precision
+    const kx=l.img.width/ww, ky=l.img.height/hh, vx0=Math.max(x,-2),vy0=Math.max(y,-2),vx1=Math.min(x+ww,W+2),vy1=Math.min(y+hh,H+2);
+    ctx.drawImage(l.img,(vx0-x)*kx,(vy0-y)*ky,(vx1-vx0)*kx,(vy1-vy0)*ky,vx0,vy0,vx1-vx0,vy1-vy0); }
+  ctx.globalAlpha=1;
+  const b=ss(1.6,4,s); if(b>0){ ctx.save(); ctx.translate(cx-cam.x*sc,OY-cam.y*sc); ctx.scale(sc,sc); ctx.globalAlpha=.55*b*(s>60?.5:1); ctx.strokeStyle="#fff"; ctx.lineWidth=2.4/sc; ctx.stroke(BORDERS); ctx.restore(); }
+}
+function shade(){
+  let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"rgba(6,8,12,.82)"); g.addColorStop(.2,"rgba(6,8,12,.18)"); g.addColorStop(.34,"rgba(6,8,12,0)"); g.addColorStop(.62,"rgba(6,8,12,0)"); g.addColorStop(.78,"rgba(6,8,12,.42)"); g.addColorStop(1,"rgba(6,8,12,.86)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  g=ctx.createRadialGradient(cx,H/2,H*.28,cx,H/2,H*.72); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.42)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function titleBar(){ const y=PT?176:84,h=86*U,ww=PT?W-2*safe.x+20:760; ctx.save(); ctx.fillStyle="rgba(12,11,12,.86)"; ctx.strokeStyle="rgba(255,210,63,.75)"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.roundRect(cx-ww/2,y-h/2,ww,h,14); ctx.fill(); ctx.stroke(); ctx.restore();
+  const parts=[["باب المندب",C.yellow],[": من يملك المفتاح؟",C.white]]; ctx.font=`900 ${48*U}px ${FONT}`; const ws=parts.map(p=>ctx.measureText(p[0]).width), tot=ws[0]+ws[1]; let x=cx+tot/2; parts.forEach((p,i)=>{ st.drawText(p[0],x,y+3,{size:48*U,weight:900,family:FONT,align:"right",baseline:"middle",color:p[1],role:"title"}); x-=ws[i]; }); }
+function sources(){ const o={weight:700,strokeWidth:0,color:"rgba(255,255,255,.82)",role:"source",maxWidth:W-150}, y=PT?1622:982; text("المصادر: EIA · Lloyd’s List · رويترز · الجزيرة · الشرق الأوسط",cx,y,24,{...o}); text("الخريطة: Copernicus Sentinel-2 / ESA WorldCover · Natural Earth · أيقونات: game-icons.net",cx,y+34*U,22,{...o}); }
+// Captions: short groups, the spoken word turns yellow.
+const GROUPS=TL.scenes.flatMap(s=>{ const o=[]; let g=[]; for(const x of s.words){ g.push(x); const len=g.map(q=>q.text).join(" ").length; if(/[.،؟:]$/.test(x.text)||g.length>=4||len>22){ o.push(g); g=[]; } } if(g.length) o.push(g); return o; });
+function captions(t){ let i=GROUPS.findIndex((g,n)=>t>=g[0].start-.05&&t<(GROUPS[n+1]?Math.min(GROUPS[n+1][0].start-.05,g.at(-1).end+.6):DUR)); if(i<0) return; const g=GROUPS[i], size=62*U; ctx.font=`900 ${size}px ${FONT}`; const sp=ctx.measureText(" ").width*1.1, ws=g.map(x=>ctx.measureText(x.text).width), tot=ws.reduce((a,b)=>a+b)+sp*(g.length-1), f=Math.min(1,(W-140)/tot); let x=cx+tot*f/2; g.forEach((q,n)=>{ const on=t>=q.start-.04&&(n===g.length-1||t<g[n+1].start-.04); st.drawText(q.text,x,CAP,{size:size*f,weight:900,family:FONT,align:"right",baseline:"middle",color:on?C.yellow:C.white,strokeColor:"rgba(8,7,5,.92)",strokeWidth:size*.17,shadowBlur:12,role:"caption"}); x-=(ws[n]+sp)*f; }); }
+function ruler(a,b,label,k,col=C.yellow,off=[0,0]){ if(k<=0) return; const p=px(a),q=px(b),e=ss(0,1,k),x=lerp(p[0],q[0],e),y=lerp(p[1],q[1],e); ctx.save(); ctx.lineCap="round"; for(const [c,ww] of [["rgba(10,8,4,.75)",15],[col,7]]){ ctx.strokeStyle=c; ctx.lineWidth=ww; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(x,y); ctx.stroke(); } for(const r of [p,[x,y]]){ ctx.fillStyle=col; ctx.strokeStyle="#111"; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(r[0],r[1],13,0,TAU); ctx.fill(); ctx.stroke(); } ctx.restore(); if(k>.8) text(label,(p[0]+q[0])/2+off[0],(p[1]+q[1])/2+off[1],66,{color:col,alpha:ss(.8,1,k)}); }
+function rings(ll,t,a,col,max=230){ if(t<a) return; const [x,y]=px(ll); ctx.save(); for(let i=0;i<3;i++){ const u=((t-a)*.8+i/3)%1; if((t-a)*.8+i/3<1&&i) continue; ctx.globalAlpha=(1-u)*.85*ss(a,a+.3,t); ctx.strokeStyle=col; ctx.lineWidth=9*(1-u)+2; ctx.beginPath(); ctx.arc(x,y,24+max*u,0,TAU); ctx.stroke(); } ctx.restore(); }
+
+// ---------- scenes ----------
+const SC = {
+  hook(t){
+    const r0=at("hook","ممر"), z=at("hook","يهز"), [x,y]=px([43.35,12.6]);
+    // frame 0 already carries the question: it is also where the loop lands
+    { const k=1-ss(r0-.25,r0,t); HK=Math.max(HK,k); ctx.save(); const p=1+.10*Math.exp(-t*7)*Math.cos(t*16); ctx.translate(cx,HEAD); ctx.scale(p,p); if(k>0) text("من يملك المفتاح؟",0,0,116,{color:C.yellow,alpha:k,maxWidth:W-150,role:"headline"}); ctx.restore(); }
+    if(t<r0+.1){ ctx.save(); ctx.globalAlpha=1-ss(r0-.25,r0,t); badge("key",x,y,PT?100:80,C.yellow,1); ctx.restore(); rings([43.35,12.6],t,.15,C.yellow,420); }
+    if(t>r0-.1&&t<z) ruler([43.318,12.475],[43.462,12.683],"أقل من 30 كم",clamp((t-r0+.1)/.55,0,1),C.yellow,[PT?-205:-200,-30]);
+    const k0=ss(r0-.1,r0+.2,t)*(1-ss(z-.15,z+.1,t)); place("اليمن",[43.525,12.725],66,k0); place("جيبوتي",[43.215,12.475],58,k0);
+    headline("30 كيلومترًا فقط",t,r0,z-.05,{size:112});
+    if(t>z){ rings([43.35,12.6],t,z,C.red,460); headline("تهزّ تجارة العالم",t,z,E("hook")+.1,{size:112}); }
+  },
+  where(t){
+    const r=at("where","المحيط"), q=at("where","قناة"), h=at("where","هنا"), y=at("where","اليمن"), d=at("where","وجيبوتي"), end=E("where")+.05, fo=1-ss(end-.25,end,t);
+    const far=ss(r,r+.4,t)*(1-ss(y-.5,y-.2,t)), u=ss(0,1,(t-S("where"))/(h-S("where")));
+    drawRoute(SUEZ,0,u,C.yellow,10,ss(S("where"),S("where")+.3,t)*fo,t); for(let i=0;i<5;i++) ship(SUEZ,u-.02-i*.17,PT?36:30,C.yellow,fo*ss(r,r+.3,t));
+    place("السعودية",[45.2,23.6],62,far); place("مصر",[29.8,26.4],62,far); place("السودان",[31.5,16.2],52,far); place("المحيط الهندي",[56,11.2],44,far);
+    if(t>q){ const [x,yy]=px([32.5,30.2]); tag("قناة السويس",x+(PT?130:-190),yy-(PT?66:0),"#0E7C3F",ss(q,q+.25,t)*far,38); }
+    rings([43.35,12.6],t,h-.1,C.yellow,190);
+    tint("YEM",C.green,ss(y-.1,y+.25,t)*fo); tint("DJI",C.red,ss(d-.1,d+.25,t)*fo);
+    place("اليمن",[44.45,14.55],86,ss(y,y+.2,t)*fo); place("جيبوتي",[42.5,11.75],58,ss(d,d+.2,t)*fo);
+  },
+  island(t){
+    const m=at("island","جزيرة"), f=at("island","خريف"), n=at("island","تنازع"), end=E("island")+.05, fo=1-ss(end-.25,end,t);
+    headline("جزيرة ميّون",t,m,f-.1,{size:118,sub:"في قلب المضيق",subSize:54});
+    { const k=ss(m,m+.4,t)*(1-ss(n-.1,n+.3,t)); drawRoute(CH_W,0,1,C.blue,13,k,t); drawRoute(CH_E,0,1,C.yellow,9,k,t); for(let i=0;i<2;i++) ship(CH_W,(t-m)*.16+.12+i*.42,38,C.blue,k); }
+    pill("خريف 2026",t,f,end);
+    const h=at("island","الحوثيون"), g=at("island","والقوات"); const [x,y]=px([43.415,12.655]);
+    if(t>n-.1){ headline("من يسيطر عليها؟",t,n,end,{size:104}); ctx.save(); ctx.globalAlpha=fo; const r=(PT?178:150), rot=t*.5; ctx.lineWidth=16; ctx.shadowBlur=20; for(const [c,o,a] of [[C.red,0,h],[C.green,Math.PI,g]]){ ctx.strokeStyle=c; ctx.shadowColor=c; ctx.globalAlpha=fo*(.25+.75*ss(a-.1,a+.2,t)); ctx.beginPath(); ctx.arc(x,y,r,rot+o+.12,rot+o+Math.PI*ss(n,n+.5,t)-.12); ctx.stroke(); } ctx.restore();
+      tag("الحوثيون",x-(PT?265:330),y-(PT?235:60),"#B3202E",ss(h-.1,h+.15,t)*fo,46); tag("القوات الحكومية",x+(PT?215:340),y+(PT?265:60),"#0E7C3F",ss(g-.1,g+.15,t)*fo,46); }
+  },
+  bases(t){
+    const d=at("bases","جيبوتي"), c=at("bases","قواعد"), end=E("bases")+.05, fo=1-ss(end-.3,end,t); tint("DJI",C.red,ss(d-.1,d+.4,t)*fo*.8);
+    place("جيبوتي",[42.45,11.55],74,ss(d,d+.3,t)*(1-ss(c,c+.3,t)));
+    card(pDjib,"مدينة جيبوتي من الفضاء",t,d+.55,at("bases","أمريكا")-.15,PT?690:1480,PT?760:520,PT?500:470,.05);
+    headline("5 جيوش في بلد واحد",t,c,end,{size:104});
+    const names=[["أمريكا","أمريكا"],["وفرنسا","فرنسا"],["والصين","الصين"],["واليابان","اليابان"],["وإيطاليا","إيطاليا"]], [hx,hy]=px([43.13,11.58]);
+    names.forEach(([k,lab],i)=>{ const a=at("bases",k); if(t<a-.1) return; const pos=PT?[[215,690],[540,640],[865,690],[250,1190],[830,1190]][i]:[[430,430],[960,390],[1490,430],[520,700],[1400,700]][i], s=back((t-a+.1)/.4), fw=PT?204:176, fh=fw*.75;
+      ctx.save(); ctx.globalAlpha=.8*fo; ctx.strokeStyle=C.yellow; ctx.lineWidth=5; ctx.setLineDash([12,10]); ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(lerp(hx,pos[0],clamp(s,0,1)),lerp(hy,pos[1],clamp(s,0,1))); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.globalAlpha=fo*ss(0,.15,t-a+.1); ctx.translate(...pos); ctx.scale(s,s); ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=24; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.roundRect(-fw/2-6,-fh/2-6,fw+12,fh+12,10); ctx.fill(); ctx.shadowColor="transparent"; ctx.drawImage(flags[i],-fw/2,-fh/2,fw,fh); text(lab,0,fh/2+42*U,46); ctx.restore(); });
+    badge("military-fort",hx,hy,46,C.red,(t-c)/.4*(fo>0?1:0));
+  },
+  oil(t){
+    const n=at("oil","تسعة"), a=at("oil","هجمات"), f=at("oil","فهبط"), v=at("oil","أربعة"), end=E("oil")+.05, fo=1-ss(end-.3,end,t);
+    const thin=ss(f,f+1.2,t); drawRoute(SUEZ,.0,1,lerp(0,1,thin)>.5?C.red:C.yellow,9,.55*ss(S("oil")+.6,S("oil")+1.2,t)*fo,t);
+    for(let i=0;i<14;i++){ const u=((i/14)+(t-S("oil"))*.028)%1, keep=i%2===0?1:1-thin; ctx.save(); const p=along(SUEZ,u); if(p.x>-60&&p.x<W+60&&p.y>PILL+330*U&&p.y<CAP-90*U) ship(SUEZ,u,PT?40:34,i%2?C.red:C.yellow,keep*fo*ss(S("oil")+.7,S("oil")+1.2,t)); ctx.restore(); }
+    pill("2023",t,S("oil")+.2,f-.05); pill("يناير – أغسطس 2024",t,f,end);
+    headline("8.7 مليون برميل",t,n-.15,a-.1,{size:112,sub:"يوميًا عبر المضيق",subSize:54});
+    if(t>a-.1){ rings([43.0,13.4],t,a,C.red,260); const [x,y]=px([43.0,13.4]); badge("explosion-rays",x,y,58,C.red,(t-a)/.4*(fo>0?1:0)); headline("هجمات على السفن",t,a,f-.05,{size:104,color:C.red}); }
+    if(t>f){ const val=lerp(8.7,4,ss(f+.1,v+.5,t)); headline(`${val.toFixed(1)} مليون برميل`,t,f,end,{size:112,color:C.red,sub:"تراجع بأكثر من النصف",subSize:54}); }
+    place("اليمن",[44.75,14.35],66,ss(S("oil")+.7,S("oil")+1.1,t)*fo);
+  },
+  cape(t){
+    const h=at("cape","حول"), f=at("cape","وقود"), k=f, c=at("cape","وكلفة"), end=E("cape")+.05, fo=1-ss(end-.3,end,t);
+    drawRoute(SUEZ_EU,0,1,C.yellow,7,.8*ss(h,h+.4,t)*fo,t); const u=ss(h+.3,k+.3,t); drawRoute(CAPE,0,u,C.red,11,ss(h+.2,h+.5,t)*fo,t,false); if(u>0&&t<k+.4) ship(CAPE,Math.min(u,.985),42,C.red,fo);
+    for(let i=0;i<4;i++) if(t>k+.4) ship(CAPE,((t-k-.4)*.07+i/4)%1,34,C.red,fo*ss(k+.4,k+.8,t));
+    const [bx,by]=px([43.35,12.6]); if(t>h){ ctx.save(); ctx.globalAlpha=fo; badge("explosion-rays",bx,by,44,C.red,(t-h)/.4); ctx.restore(); }
+    headline("الطريق الأطول",t,at("cape","الطريق"),k-.1,{size:112,sub:"حول أفريقيا كلها",subSize:54});
+    card(pCape,"رأس الرجاء الصالح",t,h+.75,f+.35,PT?300:420,PT?1090:640,PT?400:400,-.06);
+    headline("+ وقود أكثر",t,f,c-.05,{size:112,color:C.red}); headline("+ كلفة أعلى",t,c,end,{size:112,color:C.red});
+    const L2=ss(h+.6,h+1,t)*fo; place("أفريقيا",[20,6],78,L2,{dx:PT?30:0}); 
+  },
+  egypt(t){
+    const n=at("egypt","سبعة"), q=at("egypt","قناة"), end=E("egypt")+.05, fo=1-ss(end-.25,end,t); tint("EGY",C.red,ss(S("egypt")+.4,S("egypt")+.9,t)*fo*.5);
+    place("مصر",PT?[30.75,28.75]:[28.4,28.6],92,ss(S("egypt")+.6,S("egypt")+1,t)*fo); headline("مصر تدفع الثمن",t,S("egypt")+.1,n-.2,{size:112,color:C.red}); pill("2024",t,n-.15,end);
+    if(t>n-.2){ const v=lerp(0,7,ss(n-.1,n+.7,t)); headline(`− ${v.toFixed(0)} مليارات دولار`,t,n-.15,end,{size:108,color:C.red,sub:"من إيرادات قناة السويس",subSize:54}); }
+    card(pSuez,"قناة السويس من الفضاء",t,q+.2,end,PT?690:1470,PT?1040:600,PT?540:500,.045);
+  },
+  now(t){
+    const a=S("now"), n=at("now","نوفمبر"), h=at("now","أعلى"), l=at("now","لكنها"), end=E("now")+.05, fo=1-ss(end-.3,end,t), g=ss(a+.9,a+1.3,t)*fo;
+    drawRoute(SUEZ,0,1,C.green,9,.7*g,t); const cnt=ss(a+.6,h+1,t); for(let i=0;i<12;i++){ const u=((i/12)+(t-a)*.03)%1, p=along(SUEZ,u); if(p.y>PILL+330*U&&p.y<CAP-90*U) ship(SUEZ,u,PT?40:34,C.green,g*ss(i/12-.05,i/12+.05,cnt)); }
+    place("اليمن",[45.2,15.3],70,g,{dy:PT?20:70}); 
+    headline("السفن تعود",t,S("now")+.05,h-.25,{size:116,color:C.green}); pill("نوفمبر 2026",t,n,l-.05);
+    const v=Math.round(lerp(700,1380,ss(h-.2,h+.7,t))); headline(`${v.toLocaleString("en-US")} عبورًا`,t,h-.2,l-.05,{size:120,color:C.green,sub:"الأعلى منذ ديسمبر 2023",subSize:54});
+    headline("لكن أقل من السابق",t,l,end,{size:104});
+  },
+  end(t){
+    const n=at("end","لا"), y=at("end","اليمن"), p=at("end","والقوى"), g=at("end","والعالم"), c=at("end","وإذا"), [x,yy]=px([43.35,12.60]), out=1-ss(c-.1,c+.2,t);
+    headline("لا أحد وحده",t,n,y-.05,{size:124});
+    if(t>n+.9&&t<y+.3){ ctx.save(); ctx.globalAlpha=1-ss(y,y+.25,t); badge("padlock",x,yy,PT?100:80,C.yellow,(t-n-.9)/.35); ctx.restore(); }
+    const row=(s,c0,k,i)=>{ if(t<k||out<=0) return; HK=1; const e=(t-k)/.35; ctx.save(); ctx.translate(cx,HEAD+i*122*U); const z=lerp(.8,1,back(e)); ctx.scale(z,z); text(s,0,0,84,{color:c0,alpha:ss(0,.2,t-k)*out,maxWidth:W-150,role:"headline"}); ctx.restore(); };
+    row("اليمن يملك الضفة",C.green,y,0); row("القوى الكبرى تحرس الممر",C.yellow,p,1); row("والعالم يدفع الثمن",C.red,g,2);
+    if(t>g&&out>0){ ctx.save(); ctx.globalAlpha=out; rings([43.37,12.60],t,g,C.red,520); ctx.restore(); }
+    headline("وإذا أُغلق غدًا؟",t,c,DUR+1,{size:116,color:C.red});
+  },
+};
+st.start((t)=>{
+  ctx.direction="rtl"; map(t); shade();
+  TL.scenes.forEach((s,i)=>{ const e=TL.scenes[i+1]?TL.scenes[i+1].start:DUR; if(t>=s.start-(i?0:9)&&t<e) SC[s.id](t); });
+  flushLabels();
+  titleBar(); captions(t); sources();
+});
+</script>
+</body>
+</html>
