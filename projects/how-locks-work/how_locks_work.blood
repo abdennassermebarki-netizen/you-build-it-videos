@@ -1,0 +1,462 @@
+/// How Locks Work. A pin-tumbler cutaway: the key profile drives the pins, the picture and the clicks.
+/// Stage coordinates: 540 x 960 points (1080 x 1920). World units match points at zoom 1.
+namespace bloodshot.how_locks_work
+
+priv const FACE: u8 = 20u8
+priv const FONT: str = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
+
+priv const INK: ui.Color = ui.Color.srgb(13u8, 19u8, 24u8, 1.0)
+priv const HOLE: ui.Color = ui.Color.srgb(9u8, 13u8, 17u8, 1.0)
+priv const SLATE: ui.Color = ui.Color.srgb(74u8, 90u8, 102u8, 1.0)
+priv const DOOR: ui.Color = ui.Color.srgb(38u8, 49u8, 58u8, 1.0)
+priv const BRASS: ui.Color = ui.Color.srgb(150u8, 112u8, 52u8, 1.0)
+priv const WALL: ui.Color = ui.Color.srgb(74u8, 58u8, 36u8, 1.0)
+priv const STEEL: ui.Color = ui.Color.srgb(150u8, 158u8, 161u8, 1.0)
+priv const NICKEL: ui.Color = ui.Color.srgb(214u8, 216u8, 206u8, 1.0)
+priv const AMBER: ui.Color = ui.Color.srgb(255u8, 166u8, 43u8, 1.0)
+priv const BLUE: ui.Color = ui.Color.srgb(74u8, 176u8, 232u8, 1.0)
+priv const RED: ui.Color = ui.Color.srgb(255u8, 84u8, 66u8, 1.0)
+priv const GREEN: ui.Color = ui.Color.srgb(110u8, 235u8, 150u8, 1.0)
+priv const PAPER: ui.Color = ui.Color.srgb(245u8, 242u8, 232u8, 1.0)
+
+// Lock geometry (world). The shear line is the top of the plug.
+priv const AXIS: f32 = 470.0
+priv const R: f32 = 62.0
+priv const SHEAR: f32 = 408.0
+priv const LEFT: f32 = 150.0
+priv const RIGHT: f32 = 516.0
+priv const PITCH: f32 = 62.0
+priv const PIN0: f32 = 204.0
+priv const STOP: f32 = 484.0
+priv const DRIVER: f32 = 50.0
+priv const CUTS: [f32; 5] = [452.0, 468.0, 446.0, 474.0, 458.0]
+priv const KEY_TIP: f32 = 500.0
+priv const KEY_LOW: f32 = 506.0
+priv const TRAVEL: f32 = 510.0
+
+// One clock for picture and sound (milliseconds).
+priv const DROP_MS: u64 = 180
+priv const DROP_GAP_MS: u64 = 120
+priv const DROP_LEN_MS: u64 = 110
+priv const JAM_MS: u64 = 2350
+priv const JAM_GAP_MS: u64 = 130
+priv const KEY_MS: u64 = 3800
+priv const KEY_LEN_MS: u64 = 1950
+priv const MEET_MS: u64 = 6200
+priv const MEET_LEN_MS: u64 = 600
+priv const TURN_MS: u64 = 7950
+priv const TURN_LEN_MS: u64 = 800
+priv const END_MS: u64 = 10000
+
+priv fn ms(n: u64) -> u64 { bloodshot.ms(n) }
+priv fn pin_x(i: u64) -> f32 { PIN0 + PITCH * i.to_f32() }
+priv fn dim(c: ui.Color, k: f32) -> ui.Color { ui.Color { r: c.r * k, g: c.g * k, b: c.b * k, a: c.a } }
+priv fn glide(t: u64, at: u64, len: u64) -> f32 {
+    bloodshot.curve_window(t, ms(at), ms(len), bloodshot.Ease.Bezier { x1: 0.5, y1: 0.0, x2: 0.2, y2: 1.0 })
+}
+
+/// Height of the key's top edge at key-local x. Seated, local x equals world x.
+priv fn profile(x: f32) -> f32 {
+    if x > KEY_TIP { return 900.0 }
+    let y: f32 = 440.0
+    for i in 0..5 {
+        let away = std.f32.max(0.0, std.f32.abs(x - pin_x(i)) - 5.0)
+        y = std.f32.max(y, CUTS[i] - away)
+    }
+    std.f32.max(y, 500.0 - (KEY_TIP - x) * 1.9)
+}
+
+/// How far left of its seat the key is. Inverse: `key_time_s`.
+priv fn key_off(t: u64) -> f32 {
+    let u = bloodshot.ramp(t, ms(KEY_MS), ms(KEY_LEN_MS))
+    0.0 - TRAVEL * std.f32.pow(1.0 - u, 1.2)
+}
+priv fn key_time_ms(off: f32) -> f64 {
+    let left = std.f32.pow((0.0 - off) / TRAVEL, 0.8333333)
+    KEY_MS.to_f64() + KEY_LEN_MS.to_f64() * (1.0 - left).to_f64()
+}
+
+/// Lowest point of key pin `i`: on its stop, falling in the opening, or riding the key.
+priv fn pin_tip(i: u64, t: u64) -> f32 {
+    let x = pin_x(i)
+    let off = key_off(t)
+    let y = STOP
+    for k in 0..9 {
+        let dx = (k.to_f32() - 4.0) * 3.0
+        let cone = std.f32.max(0.0, std.f32.abs(dx) - 3.0) * 0.8
+        y = std.f32.min(y, profile(x + dx - off) + cone)
+    }
+    let at = DROP_MS + DROP_GAP_MS * i
+    let fall = bloodshot.ramp(t, ms(at), ms(DROP_LEN_MS))
+    let b = bloodshot.ramp(t, ms(at + DROP_LEN_MS), ms(150))
+    let bounce = 7.0 * 4.0 * b * (1.0 - b)
+    y - 48.0 * (1.0 - fall * fall) - bounce
+}
+
+/// Bolt travel 0..1. The plug picks it up a quarter of the way round and runs it into its stop.
+priv fn bolt_at(t: u64) -> f32 {
+    std.f32.clamp((glide(t, TURN_MS, TURN_LEN_MS) - 0.25) / 0.65, 0.0, 1.0)
+}
+
+/// World to screen, for the camera move.
+@derive(Copy)
+priv struct Cam { z: f32, cx: f32, cy: f32 }
+
+priv fn Cam.pt(c: Cam, x: f32, y: f32) -> ui.canvas.Pt {
+    ui.canvas.Pt.new(270.0 + (x - c.cx) * c.z, 500.0 + (y - c.cy) * c.z)
+}
+
+priv fn camera(t: u64) -> Cam {
+    // Slow drifts keep the reading holds alive.
+    let push = 0.12 * bloodshot.ramp(t, 0, ms(3500))
+    let lean = 0.07 * bloodshot.ramp(t, ms(5700), ms(1700))
+    let a = glide(t, 3450, 750)
+    let b = glide(t, 5700, 700)
+    let c = glide(t, 7250, 750)
+    let z = 1.26 + push
+    let cx: f32 = 332.0
+    let cy: f32 = 390.0
+    z = z + (1.0 - z) * a
+    cx = cx + (268.0 - cx) * a
+    cy = cy + (405.0 - cy) * a
+    z = z + (1.31 + lean - z) * b
+    cx = cx + (332.0 - cx) * b
+    cy = cy + (400.0 - cy) * b
+    z = z + (1.0 - z) * c
+    cx = cx + (268.0 - cx) * c
+    cy = cy + (518.0 - cy) * c
+    Cam { z, cx, cy }
+}
+
+/// Quad p0 p1 p2 p3 (clockwise from top left); `sides` hides the antialiasing on left and right joins.
+priv fn quad(mut st: bloodshot.Stage, p: [ui.canvas.Pt; 4], c: [ui.Color; 4], a: f32, sides: bool) {
+    if a <= 0.001 { return }
+    let f1: u32 = ui.engine.TRI_SHARP_CA
+    let f2: u32 = ui.engine.TRI_SHARP_AB
+    if sides {
+        f1 = f1 | ui.engine.TRI_SHARP_BC
+        f2 = f2 | ui.engine.TRI_SHARP_CA
+    }
+    st.tri(ui.engine.tri_inst(p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, c[0], c[1], c[2], a, ui.engine.NO_CLIP, f1))
+    st.tri(ui.engine.tri_inst(p[0].x, p[0].y, p[2].x, p[2].y, p[3].x, p[3].y, c[0], c[2], c[3], a, ui.engine.NO_CLIP, f2))
+}
+
+/// Axis-aligned world rect with a vertical gradient.
+priv fn slab(mut st: bloodshot.Stage, k: Cam, x0: f32, y0: f32, x1: f32, y1: f32, top: ui.Color, low: ui.Color, a: f32) {
+    if x1 - x0 < 0.01 || y1 - y0 < 0.01 { return }
+    quad(mut st, [k.pt(x0, y0), k.pt(x1, y0), k.pt(x1, y1), k.pt(x0, y1)], [top, top, low, low], a, false)
+}
+
+/// Upright metal cylinder: a lit core between dark edges. `y_in` is the height of its edge at the foot.
+priv fn rod(mut st: bloodshot.Stage, k: Cam, x: f32, half: f32, y0: f32, y1: f32, base: ui.Color) {
+    if y1 - y0 < 0.01 { return }
+    let at: [f32; 5] = [-1.0, -0.42, -0.1, 0.45, 1.0]
+    let lit: [f32; 5] = [0.34, 1.0, 1.25, 0.72, 0.26]
+    for i in 0..4 {
+        let (a, b) = (x + half * at[i], x + half * at[i + 1])
+        let (ca, cb) = (dim(base, lit[i]), dim(base, lit[i + 1]))
+        quad(mut st, [k.pt(a, y0), k.pt(b, y0), k.pt(b, y1), k.pt(a, y1)], [ca, cb, cb, ca], 1.0, true)
+    }
+}
+
+priv fn bar(mut st: bloodshot.Stage, a: ui.canvas.Pt, b: ui.canvas.Pt, w: f32, ink: ui.Color, alpha: f32) {
+    let (dx, dy) = (b.x - a.x, b.y - a.y)
+    let len = std.f32.max(0.001, std.f32.sqrt(dx * dx + dy * dy))
+    let (nx, ny) = (0.0 - dy / len * w * 0.5, dx / len * w * 0.5)
+    st.fill_quad_gradient([
+        ui.canvas.Pt.new(a.x + nx, a.y + ny), ui.canvas.Pt.new(b.x + nx, b.y + ny)
+        ui.canvas.Pt.new(b.x - nx, b.y - ny), ui.canvas.Pt.new(a.x - nx, a.y - ny)
+    ], [ink, ink, ink, ink], alpha)
+}
+
+priv fn oval(mut st: bloodshot.Stage, k: Cam, x: f32, y: f32, rx: f32, ry: f32, ink: ui.Color, a: f32) {
+    if rx < 0.05 || ry < 0.05 { return }
+    let pts: Vec<ui.canvas.Pt> = []
+    for i in 0..56 {
+        let r = std.f32.PI * 2.0 * i.to_f32() / 56.0
+        pts.push(k.pt(x + rx * std.f32.cos(r), y + ry * std.f32.sin(r)))
+    }
+    st.fill_polygon(pts, ink, a)
+}
+
+priv fn spring(mut st: bloodshot.Stage, k: Cam, x: f32, half: f32, y0: f32, y1: f32) {
+    let n: u64 = 7
+    let step = (y1 - y0) / n.to_f32()
+    for i in 0..n {
+        let y = y0 + step * i.to_f32()
+        bar(mut st, k.pt(x + half, y), k.pt(x - half, y + step * 0.5), 2.0 * k.z, dim(SLATE, 0.8), 1.0)
+        bar(mut st, k.pt(x - half, y + step * 0.5), k.pt(x + half, y + step), 2.8 * k.z, dim(NICKEL, 0.72), 1.0)
+    }
+}
+
+/// The key pin: a rod with a coned foot, flattened about the axis by `c` as the plug turns.
+priv fn key_pin(mut st: bloodshot.Stage, k: Cam, x: f32, top: f32, tip: f32, c: f32) {
+    let y0 = AXIS + (top + 0.9 - AXIS) * c
+    let y1 = AXIS + (tip - 7.2 - AXIS) * c
+    let y2 = AXIS + (tip - AXIS) * c
+    rod(mut st, k, x, 12.0, y0, y1, AMBER)
+    let (l, m, r) = (dim(AMBER, 0.34), dim(AMBER, 1.1), dim(AMBER, 0.26))
+    quad(mut st, [k.pt(x - 12.0, y1), k.pt(x - 1.0, y1), k.pt(x - 1.0, y2), k.pt(x - 3.0, y2)], [l, m, m, l], 1.0, true)
+    quad(mut st, [k.pt(x - 1.0, y1), k.pt(x + 12.0, y1), k.pt(x + 3.0, y2), k.pt(x - 1.0, y2)], [m, r, r, m], 1.0, true)
+}
+
+priv fn draw_key(mut st: bloodshot.Stage, k: Cam, off: f32, c: f32) {
+    let f = std.f32.max(c, 0.1)
+    let (hi, lo) = (dim(STEEL, 1.0), dim(STEEL, 0.52))
+    // Blade, in columns under the cut profile.
+    let n: u64 = 175
+    for i in 0..n {
+        let a = LEFT + 2.0 * i.to_f32()
+        let b = a + 2.0
+        let (ya, yb) = (AXIS + (profile(a) - AXIS) * f, AXIS + (profile(b) - AXIS) * f)
+        let y = AXIS + (KEY_LOW - AXIS) * f
+        quad(mut st, [k.pt(a + off, ya), k.pt(b + off, yb), k.pt(b + off, y), k.pt(a + off, y)], [hi, hi, lo, lo], 1.0, true)
+    }
+    // Milled groove, collar and bow.
+    slab(mut st, k, LEFT + off, AXIS + 20.0 * f, KEY_TIP - 14.0 + off, AXIS + 25.0 * f, dim(STEEL, 0.3), dim(STEEL, 0.42), 1.0)
+    slab(mut st, k, 112.0 + off, AXIS - 33.0 * f, LEFT + 0.5 + off, AXIS + 39.0 * f, hi, lo, 1.0)
+    oval(mut st, k, 72.0 + off, AXIS + 3.0 * f, 52.0, 56.0 * f, dim(STEEL, 0.5), 1.0)
+    oval(mut st, k, 72.0 + off, AXIS + 2.0 * f, 49.5, 53.0 * f, dim(STEEL, 0.84), 1.0)
+    oval(mut st, k, 45.0 + off, AXIS + 3.0 * f, 11.0, 11.0 * f, INK, 1.0)
+}
+
+/// Glowing segment of the shear line between world x0 and x1.
+priv fn beam(mut st: bloodshot.Stage, k: Cam, x0: f32, x1: f32, ink: ui.Color, a: f32) {
+    if x1 - x0 < 0.5 || a <= 0.001 { return }
+    let clear = ui.Color { a: 0.0, ..ink }
+    let soft = ui.Color { a: 0.34, ..ink }
+    slab(mut st, k, x0, SHEAR - 9.0, x1, SHEAR, clear, soft, a)
+    slab(mut st, k, x0, SHEAR, x1, SHEAR + 9.0, soft, clear, a)
+    slab(mut st, k, x0, SHEAR - 1.3, x1, SHEAR + 1.3, ink, ink, a)
+}
+
+priv fn side_view(mut st: bloodshot.Stage, k: Cam, t: u64, theta: f32) {
+    let c = std.f32.cos(theta)
+    let s = std.f32.sin(theta)
+    let off = key_off(t)
+    // Housing section.
+    slab(mut st, k, LEFT + 6.0, 244.0, RIGHT, 566.0, dim(SLATE, 0.95), dim(SLATE, 0.5), 1.0)
+    slab(mut st, k, LEFT + 6.0, 244.0, RIGHT, 246.5, dim(SLATE, 2.0), dim(SLATE, 1.2), 1.0)
+    for i in 0..5 {
+        let x = pin_x(i)
+        slab(mut st, k, x - 14.0, 260.0, x + 14.0, SHEAR + 1.0, HOLE, HOLE, 1.0)
+    }
+    slab(mut st, k, LEFT + 6.0, SHEAR, RIGHT, AXIS + R, HOLE, HOLE, 1.0)
+    // The plug's round outside, revealed as the cut face turns away.
+    let skin = std.f32.clamp((theta - 0.12) / 0.75, 0.0, 1.0)
+    let shade: [f32; 6] = [0.35, 0.9, 1.9, 1.15, 0.6, 0.25]
+    let face = AXIS - R * c
+    let foot = AXIS + R * c
+    slab(mut st, k, LEFT - 6.0, face, RIGHT - 8.0, foot, dim(BRASS, 1.0), dim(BRASS, 0.55), 1.0)
+    slab(mut st, k, LEFT - 6.0, AXIS - 36.0 * c, KEY_TIP + 4.0, AXIS + 40.0 * c, dim(WALL, 0.7), WALL, 1.0)
+    for i in 0..5 {
+        let x = pin_x(i)
+        slab(mut st, k, x - 13.5, face, x + 13.5, AXIS - 35.0 * c, HOLE, HOLE, 1.0)
+    }
+    if off > 0.0 - TRAVEL + 0.5 { draw_key(mut st, k, off, c) }
+    for i in 0..5 {
+        let tip = pin_tip(i, t)
+        key_pin(mut st, k, pin_x(i), tip - (CUTS[i] - SHEAR), tip, c)
+    }
+    if skin > 0.0 {
+        for i in 0..5 {
+            let y0 = AXIS - R + 2.0 * R * i.to_f32() / 5.0
+            slab(mut st, k, LEFT - 6.0, y0, RIGHT - 8.0, y0 + R * 0.4, dim(BRASS, shade[i]), dim(BRASS, shade[i + 1]), skin)
+        }
+        for i in 0..5 {
+            oval(mut st, k, pin_x(i), face, 13.5, 13.5 * s, HOLE, skin)
+            oval(mut st, k, pin_x(i), face, 11.5, 11.5 * s, AMBER, skin)
+        }
+    }
+    // Driver pins and springs stay in the housing.
+    for i in 0..5 {
+        let x = pin_x(i)
+        let low = pin_tip(i, t) - (CUTS[i] - SHEAR)
+        spring(mut st, k, x, 9.0, 261.0, low - DRIVER)
+        rod(mut st, k, x, 12.0, low - DRIVER, low - 0.9, BLUE)
+        // Red marks the part of each driver that blocks the plug.
+        let on = bloodshot.ramp(t, ms(JAM_MS + JAM_GAP_MS * i), ms(90)) * (1.0 - bloodshot.ramp(t, ms(KEY_MS), ms(250)))
+        if on > 0.0 && low > SHEAR {
+            slab(mut st, k, x - 12.0, SHEAR, x + 12.0, low - 0.9, RED, dim(RED, 0.8), on)
+        }
+    }
+    let red = bloodshot.ramp(t, ms(JAM_MS - 200), ms(200)) * (1.0 - bloodshot.ramp(t, ms(KEY_MS), ms(250)))
+    beam(mut st, k, LEFT, RIGHT, RED, red)
+    let run = bloodshot.ramp(t, ms(MEET_MS), ms(MEET_LEN_MS))
+    beam(mut st, k, LEFT, LEFT + (RIGHT - LEFT) * run, GREEN, bloodshot.ramp(t, ms(MEET_MS), ms(60)))
+}
+
+priv const FX: f32 = 152.0
+priv const FY: f32 = 774.0
+priv const FS: f32 = 0.8
+
+/// A point `y` below the plug's centre, turned with the plug.
+priv fn spin(k: Cam, theta: f32, y: f32) -> ui.canvas.Pt {
+    k.pt(FX - y * std.f32.sin(theta), FY + y * std.f32.cos(theta))
+}
+
+/// The same lock from the front, set in a door. The plug carries the key pin; the driver stays.
+priv fn front_view(mut st: bloodshot.Stage, k: Cam, theta: f32, bolt: f32) {
+    let r = R * FS
+    slab(mut st, k, 34.0, FY - 176.0, 396.0, FY + 92.0, DOOR, dim(DOOR, 0.6), 1.0)
+    slab(mut st, k, 408.0, FY - 176.0, 504.0, FY + 92.0, dim(DOOR, 1.15), dim(DOOR, 0.7), 1.0)
+    // Bolt channel, strike pocket, bolt.
+    slab(mut st, k, 200.0, FY - 24.0, 396.0, FY + 24.0, HOLE, HOLE, 1.0)
+    slab(mut st, k, 408.0, FY - 24.0, 470.0, FY + 24.0, HOLE, HOLE, 1.0)
+    let bx = 0.0 - 70.0 * bolt
+    slab(mut st, k, 296.0 + bx, FY - 20.0, 462.0 + bx, FY - 6.0, dim(NICKEL, 0.5), dim(NICKEL, 1.0), 1.0)
+    slab(mut st, k, 296.0 + bx, FY - 6.0, 462.0 + bx, FY + 20.0, dim(NICKEL, 1.0), dim(NICKEL, 0.3), 1.0)
+    // Housing, chamber, driver.
+    slab(mut st, k, FX - 36.0, FY - 158.0, FX + 36.0, FY, dim(SLATE, 0.95), dim(SLATE, 0.7), 1.0)
+    oval(mut st, k, FX, FY, r + 20.0, r + 20.0, dim(SLATE, 0.7), 1.0)
+    slab(mut st, k, FX - 11.5, FY - 148.0, FX + 11.5, FY - r + 2.0, HOLE, HOLE, 1.0)
+    spring(mut st, k, FX, 7.5, FY - 147.0, FY - r - DRIVER * FS)
+    rod(mut st, k, FX, 9.6, FY - r - DRIVER * FS, FY - r - 0.8, BLUE)
+    oval(mut st, k, FX, FY, r, r, BRASS, 1.0)
+    // Everything below is fixed to the plug.
+    let cut = (CUTS[2] - AXIS) * FS
+    bar(mut st, spin(k, theta, 1.0 - r), spin(k, theta, cut), 23.0 * k.z, HOLE, 1.0)
+    bar(mut st, spin(k, theta, cut - 4.0), spin(k, theta, 40.0), 13.0 * k.z, HOLE, 1.0)
+    bar(mut st, spin(k, theta, 1.0 - r), spin(k, theta, cut), 19.2 * k.z, AMBER, 1.0)
+    bar(mut st, spin(k, theta, cut), spin(k, theta, 36.0), 8.0 * k.z, NICKEL, 1.0)
+}
+
+priv struct Line { text: str, ink: ui.Color }
+
+pub struct Lock { pub face: u8 }
+
+priv fn caption(mut v: ui.View<bloodshot.PreviewMsg>, mut st: bloodshot.Stage, t: u64, key: str, from: u64, to: u64, a: Line, b: Line) {
+    if t < ms(from) || t >= ms(to) { return }
+    let rise: f32 = if from == 0 { 1.0 } else { bloodshot.snap_window(t, ms(from), ms(420)) }
+    let show: f32 = if from == 0 { 1.0 } else { bloodshot.ramp(t, ms(from), ms(140)) }
+    let gone: f32 = if to >= END_MS { 0.0 } else { bloodshot.ramp(t, ms(to - 140), ms(140)) }
+    st.layer_begin(v, bloodshot.gpu.LayerTransform { ty: 26.0 * (1.0 - rise), opacity: show * (1.0 - gone) })
+    let base = bloodshot.TextSpec { x: 36.0, y: 92.0, size_pt: 50.0, face: FACE, ink: a.ink }
+    bloodshot.draw_text(mut v, mut st, "${key}a", a.text, base)
+    bloodshot.draw_text(mut v, mut st, "${key}b", b.text, bloodshot.TextSpec { y: 148.0, ink: b.ink, ..base })
+    st.layer_end(v)
+}
+
+impl bloodshot.Painter for Lock {
+    fn draw(r: Lock, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let k = camera(t)
+        let theta = std.f32.PI * 0.5 * glide(t, TURN_MS, TURN_LEN_MS)
+        let bolt = bolt_at(t)
+        let root_st = v.style(ui.Style { bg: .Some(INK) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade { bloom_intensity: 0.03, halation_intensity: 0.0, ..bloodshot.gpu.CinemaGrade.apple_dark() }.with_grain_frame(sample.frame, 0))
+            side_view(mut stage, k, t, theta)
+            let seen = bloodshot.ramp(t, ms(7250), ms(400))
+            if seen > 0.0 {
+                stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: seen })
+                front_view(mut stage, k, theta, bolt)
+                stage.layer_end(v)
+            }
+            caption(mut v, mut stage, t, "q", 0, 1950, Line { text: "How does a lock", ink: PAPER }, Line { text: "know your key?", ink: PAPER })
+            caption(mut v, mut stage, t, "j", 1950, 3850, Line { text: "Blue pins jam", ink: BLUE }, Line { text: "the cylinder.", ink: PAPER })
+            caption(mut v, mut stage, t, "c", 3850, 5850, Line { text: "Each cut lifts", ink: PAPER }, Line { text: "one pin.", ink: AMBER })
+            caption(mut v, mut stage, t, "m", 5850, 7500, Line { text: "Every gap meets", ink: PAPER }, Line { text: "the shear line.", ink: GREEN })
+            caption(mut v, mut stage, t, "t", 7500, END_MS, Line { text: "Nothing blocks it.", ink: PAPER }, Line { text: "It turns.", ink: PAPER })
+        }
+    }
+}
+
+priv fn soundtrack() -> audio.Buffer {
+    let tr = audio.sfx.Track.new(ms(END_MS), 48000u32)
+    let steel = audio.sfx.ModalMaterial.Metal
+    let wood = audio.sfx.ModalMaterial.Wood
+    for i in 0..5 {
+        let pan = -0.4 + 0.2 * i.to_f32()
+        let up = i.to_f64()
+        // Opening: each stack lands on its stop.
+        let land = ms(DROP_MS + DROP_GAP_MS * i + DROP_LEN_MS)
+        tr.strike(land, steel, 1500.0 + 130.0 * up, 320.0, 0.35, pan, 0.26)
+        tr.strike(land, wood, 420.0 + 30.0 * up, 140.0, 0.4, pan, 0.42)
+        // Jam: a dull knock for each blocked pin.
+        let jam = ms(JAM_MS + JAM_GAP_MS * i)
+        tr.strike(jam, wood, 250.0, 200.0, 0.4, pan, 0.6)
+        tr.strike(jam, steel, 620.0, 180.0, 0.3, pan, 0.2)
+        // Key: pin i drops into every cut j that passes under it.
+        for j in i..5 {
+            let hit = key_time_ms(pin_x(i) - pin_x(j))
+            let gain: f64 = if i == j { 0.4 } else { 0.24 }
+            tr.strike((hit * 1000000.0).to_u64(), steel, 1700.0 + 140.0 * up, 170.0, 0.4, pan, gain)
+        }
+        // Alignment: the line reaches gap i.
+        let frac = (pin_x(i) - LEFT) / (RIGHT - LEFT)
+        let scale: [f64; 5] = [523.25, 587.33, 659.25, 783.99, 880.0]
+        tr.add_harmonic_tick((MEET_MS.to_f64() + MEET_LEN_MS.to_f64() * frac.to_f64()) / 1000.0, scale[i], pan, -16.0)
+    }
+    tr.strike(ms(KEY_MS + KEY_LEN_MS), steel, 760.0, 380.0, 0.5, -0.3, 0.45)
+    tr.strike(ms(KEY_MS + KEY_LEN_MS), wood, 210.0, 240.0, 0.4, -0.3, 0.7)
+    tr.strike(ms(TURN_MS + 130), steel, 1150.0, 160.0, 0.4, -0.1, 0.22)
+    // The clunk lands on the first millisecond the bolt is home.
+    let stop = TURN_MS
+    while stop < END_MS && bolt_at(ms(stop)) < 1.0 { stop += 1 }
+    let clunk = ms(stop)
+    tr.stamp_thunk(clunk, 0.2, 0.95)
+    tr.strike(clunk, steel, 480.0, 700.0, 0.6, 0.25, 0.6)
+    tr.strike(clunk + ms(46), steel, 930.0, 450.0, 0.5, 0.3, 0.32)
+    tr.master_clean(-20.0, -2.5)
+}
+
+priv fn build_scene(path: Option<str>) -> bloodshot.Scene<Lock> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let _ = bloodshot.register_font_file(FONT, FACE)
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Question")
+    seq.seek(ms(1950))
+    let _ = seq.beat("Jam")
+    seq.seek(ms(KEY_MS))
+    let _ = seq.beat("Key")
+    seq.seek(ms(5850))
+    let _ = seq.beat("Meet")
+    seq.seek(ms(7500))
+    let _ = seq.beat("Turn")
+    seq.seek(ms(END_MS))
+    let clips: Vec<bloodshot.AudioClip> = match path {
+        .Some(wav) => {
+            bloodshot.write_wav_i16(wav, soundtrack())?
+            [bloodshot.AudioClip.single(wav)]
+        }
+        .None => []
+    }
+    bloodshot.Scene<Lock> {
+        title: "How Locks Work", duration_ns: ms(END_MS), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec {
+            width_px: bloodshot.EvenPx(1080u32), height_px: bloodshot.EvenPx(1920u32)
+            ..bloodshot.CanvasSpec.hd1080p60()
+        }
+        rig: Lock { face: FACE }
+        fonts: [bloodshot.FontSpec { slot: FACE, spec: FONT, weight: 3u8 }]
+        holds: [bloodshot.Span.new(ms(8800), ms(END_MS))]
+        auto_glide: true, audio: clips
+    }
+}
+
+/// Runs the film CLI, synthesizing the soundtrack only for commands that use audio.
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        if !opts.uses_audio() {
+            return bloodshot.run_scene_cli(build_scene(.None)?, opts)
+        }
+        let (pid, nonce) = std.sys.Fs.temp_seed("how-locks-work")
+        let wav = std.path.join_in(std.path.host_flavor(), std.sys.temp_dir(), "how-locks-work-${pid}-${nonce}.wav")
+        defer { std.sys.Fs.remove(wav) ?? () }
+        bloodshot.run_scene_cli(build_scene(.Some(wav.clone()))?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("How Locks Work: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}
