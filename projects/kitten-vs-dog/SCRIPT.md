@@ -5,6 +5,8 @@
 
 **Story:** A tiny kitten believes she is fighting the final boss. The dog thinks they are cuddling.
 
+**Finished video:** `final-boss.mp4` (29 seconds, voices, sound and subtitles included). It uses moving drawings made from the real clip, plus free Pexels cat photos (29286051, 29235334, 29235336, 39211992, 33825917) for the kitten close-ups. The scripts in `make/` are kept for reference; they need the drawings and voices, which are not stored here.
+
 ## Characters (keep these the same in every shot)
 
 - **Kitten, the warrior.** Small calico-tabby: dark brown tabby and orange head, white chest and legs, grey-black patches, amber eyes, pink and white harness. Voice: fierce, dramatic, very small.
@@ -22,7 +24,7 @@
 | 4 | 0:06.3–0:09.3 | Side view. She strikes with a storm of fast paw hits into his chest fur. The fur only wobbles. | Kitten: "Hundred Paw Storm!" | Fast whooshes, tiny soft "pof pof pof" |
 | 5 | 0:09.3–0:11.3 | Close-up of the dog, eyes closed, smiling. | Dog: "Lower. A little to the left." | One happy sigh |
 | 6 | 0:11.3–0:13.3 | Extreme close-up of her eye. The dog's reflection is inside it. | Kitten: "He feels nothing?!" | Heartbeat |
-| 7 | 0:13.3–0:16.8 | She leaps up in slow motion, light behind her, one paw glowing gold. | Kitten: "Secret Art... Heaven's Tiny Claw!" | Music climbs, then cuts out |
+| 7 | 0:13.3–0:16.8 | She leaps up in slow motion, light behind her, one paw glowing gold. | Kitten: "My Secret Art... Heaven's Tiny Claw!" | Music climbs, then cuts out |
 | 8 | 0:16.8–0:17.6 | Black-and-white ink frame: her paw touches his nose. | none | Silence, then one small "boop" |
 | 9 | 0:17.6–0:20.0 | Wide shot. Nothing happens. A single tuft of fur floats down between them. | none | One cricket |
 | 10 | 0:20.0–0:22.5 | The dog slowly opens his huge mouth. His shadow covers her. Her ears go flat. | Kitten: "So this is how it ends..." | Deep rumble building |
