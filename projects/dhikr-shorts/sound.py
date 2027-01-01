@@ -6,7 +6,7 @@ import os, sys, wave
 import numpy as np
 from scipy.signal import fftconvolve, resample_poly
 CFG = {"palm": dict(COUNT=10, T0=1.3, STEP=3.0, DUR=36.5, FALL=.8, LEAD=(1, 2, 3, 10), ROOT=69.30, SEED=3464),
-       "jar": dict(COUNT=100, T0=1.6, STEP=1.0, DUR=113.5, FALL=0, LEAD=(*range(2, 11), 33, 34, 35, 66, 67, 68, *range(91, 101)), ROOT=73.42, SEED=2698)}[sys.argv[1]]   # keep in sync with the page
+       "jar": dict(COUNT=100, T0=2.5, STEP=1.0, DUR=114.4, FALL=0, LEAD=(*range(1, 11), 33, 34, 35, 66, 67, 68, *range(91, 101)), ROOT=73.42, SEED=2698)}[sys.argv[1]]   # keep in sync with the page
 SR, LO = 48000, 24000; COUNT, T0, STEP, DUR, FALL = (CFG[k] for k in ("COUNT", "T0", "STEP", "DUR", "FALL"))
 N = int(DUR * SR); M = int(DUR * LO); tl = np.arange(M) / LO; t = np.arange(N) / SR; rng = np.random.default_rng(CFG["SEED"])
 def ss(a, b, x): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
@@ -72,6 +72,8 @@ if sys.argv[1] == "palm":
 if sys.argv[1] == "jar":
     def tick(f0): u = np.arange(int(.12 * SR)) / SR; return (np.sin(2 * np.pi * f0 * u) + .5 * np.sin(2 * np.pi * f0 * 2.76 * u) * np.exp(-u * 60)) * np.exp(-u * 46) * ss(0, .0008, u)
     scale = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22]
+    for j, s in enumerate((29, 36, 41, 45, 48)): put(drop(hz(s), 1.3), .06 + j * .03, .11, (j - 2) * .3)   # opening: the full jar shines
+    for j in range(14): put(drop(hz(41 + scale[j % 10] + 12 * (j // 10)), 3.4), .15 + j * .075, .035, np.sin(j * 1.3) * .85)
     for n in range(1, COUNT + 1):
         a = beat(n); up = n / COUNT; sh = 0 if n <= 33 else 3 if n <= 66 else 5
         put(bead(rng.uniform(.97, 1.03)), a - .02, .42, .05); put(bead(1.06), a + .035, .20, -.1); put(doum(78 if n % 4 == 1 else 88), a, .34 if n % 4 == 1 else .17)

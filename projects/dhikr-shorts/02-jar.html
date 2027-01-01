@@ -19,7 +19,7 @@ import * as THREE from "three";
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, lerp, smoothstep as ss, createRng, TAU } from "/core/runtime/motion.js";
 
-const COUNT = 100, T0 = 1.6, STEP = 1.0, T_LAST = T0 + (COUNT - 1) * STEP, DUR = 113.5, PER = 10, G = 15;   // keep in sync with sound.py
+const COUNT = 100, T0 = 2.5, STEP = 1.0, T_LAST = T0 + (COUNT - 1) * STEP, DUR = 114.4, CUT = 1.7, PER = 10, G = 15;   // keep in sync with sound.py
 const at = n => T0 + (n - 1) * STEP;
 const TXT = { ar: "سُبْحَانَ اللّٰهِ", tr: "SubhanAllah", en: "Glory be to Allah", h0: "The Prophet, peace be upon him, said that", h1: "whoever glorifies Allah", h2: "one hundred times,", h3: "a thousand good deeds", h4: "are written for them,", h5: "or a thousand sins wiped away.", ref: "SAHIH MUSLIM 2698" };
 const events = Array.from({ length: COUNT }, (_, k) => ({ t: at(k + 1), sfx: "land", n: k + 1 }));
@@ -106,9 +106,19 @@ const inner_ = spr(0xff9a30), crown = spr(0xffe9b8); inner_.position.set(0, 1.45
 const key = new THREE.DirectionalLight(0xffe2b4, 1.5), core = new THREE.PointLight(0xffc266, 0, 12, 1.5), hemi = new THREE.HemisphereLight(0x93a8ff, 0x55301c, .7); key.position.set(-5, 9, 7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, near: 1, far: 30 }); key.shadow.bias = -.0006; key.shadow.normalBias = .03; const front = new THREE.DirectionalLight(0xfff0dc, .9); front.position.set(2, 3, 10); scene.add(key, core, hemi, front);
 
 const GLW = C("#ffab3d"), O = new THREE.Object3D(), cc = new THREE.Color(), MILE = [33, 66, 100];
+// shots change on the count: [first count, view]. Every milestone and the ending return to the wide view.
+const SHOTS = [[0, "wide"], [6, "beads"], [11, "land"], [18, "wide"], [24, "above"], [32, "wide"], [38, "beads"], [44, "low"], [52, "above"], [59, "land"], [65, "wide"], [71, "low"], [78, "beads"], [84, "above"], [90, "wide"]];
+function frameShot(t, P, end) {
+  const i = SHOTS.findLastIndex(([c]) => !c || t >= at(c) - .12), [c, v] = SHOTS[i], u = t - (c ? at(c) : 0), lv = TOP[clamp(Math.floor(clamp((t - T0) / STEP, 0, 99) * PER / 50), 0, TOP.length - 1)], far = P ? 1 : 1.3, L = (px, py, pz, x, y, z) => { camera.position.set(x + (px - x) * far, y + (py - y) * far, z + (pz - z) * far); camera.lookAt(x, y, z); };
+  if (v === "beads") L(.9 - u * .10, 3.75, 5.3 - u * .07, 0, 3.42, .3);
+  else if (v === "land") L(-1.3 + u * .16, lv + 2.0, 6.1 - u * .06, 0, lv + .45, 0);
+  else if (v === "above") L(1.0 - u * .14, 7.9 - u * .06, 4.9, 0, 2.0, 0);
+  else if (v === "low") L(2.9 - u * .20, .95 + u * .05, 7.9 - u * .08, 0, 1.95, 0);
+  else { const ang = Math.sin(t * .17) * .16, d = P ? 10.6 - .5 * end : 11.2; camera.position.set(Math.sin(ang) * d, 2.95 + Math.sin(t * .11) * .12, Math.cos(ang) * d); camera.lookAt(0, P ? 2.02 : 2.15, 0); }
+}
 function world(t) {
   const n = clamp(Math.floor((t - T0) / STEP + 1e-6) + 1, 0, COUNT), since = n ? t - at(n) : 9, fill = clamp((t - T0) / (T_LAST - T0)), P = stage.isPortrait, end = ss(T_LAST + .5, T_LAST + 4, t); const shine = ss(T_LAST + .75, T_LAST + 2.1, t) * (1 + .06 * Math.sin(t * 2.4)), calm = 1 - .45 * ss(T_LAST + 4, T_LAST + 5.2, t); U.uT.value = t; U.uFill.value = fill; U.uDawn.value = ss(.12, 1.02, fill) * .9 + .1 * end;
-  const ang = Math.sin(t * .17) * .16, dist = P ? 10.6 - .5 * end : 11.2; camera.position.set(Math.sin(ang) * dist, 2.95 + Math.sin(t * .11) * .12, Math.cos(ang) * dist); camera.lookAt(0, P ? 2.02 : 2.15, 0);
+  frameShot(t, P, end);
   for (let i = 0; i < NP; i++) {
     const c = Math.floor(i / PER) + 1, j = i % PER, a = t - at(c) - .02 - j * .048, r = REST[i]; if (a <= 0) { O.position.set(0, -50, 0); O.scale.setScalar(.001); O.updateMatrix(); pearls.setMatrixAt(i, O.matrix); continue; }
     const y0 = curve(0) - .1, T = Math.sqrt(2 * (y0 - r.y) / G), [jx, jz] = JIT[i]; let x, y, z, f = 0;
@@ -129,12 +139,12 @@ function world(t) {
 
 // ---------- typography ----------
 const NUM = "AmiriLa, serif", AR = "AmiriAr, serif", LA = "Cormorant, serif";
-const LEADS = [[0, "100 × SUBHANALLAH FILLS THIS JAR"], [at(2) - .1, "SAY IT WITH ME"], [at(11) - .3, "NOW YOU SAY IT"], [at(33), "33 DONE, KEEP GOING"], [at(38) - .3, "NOW YOU SAY IT"], [at(66), "66 DONE, ALMOST THERE"], [at(71) - .3, "NOW YOU SAY IT"], [at(91) - .3, "THE LAST TEN, TOGETHER"], [at(100) + .9, "100 DONE, THE JAR IS FULL"], [999, ""]];
+const LEADS = [[0, "SAY IT WITH ME"], [at(11) - .3, "NOW YOU SAY IT"], [at(33), "33 DONE, KEEP GOING"], [at(38) - .3, "NOW YOU SAY IT"], [at(66), "66 DONE, ALMOST THERE"], [at(71) - .3, "NOW YOU SAY IT"], [at(91) - .3, "THE LAST TEN, TOGETHER"], [at(100) + .9, "100 DONE, THE JAR IS FULL"], [999, ""]];
 function hud(st, t, { n, since, fill, mb }) {
   const c = st.ctx, P = st.isPortrait, X = P ? st.W / 2 : 470, k = P ? 1 : .84, y0 = P ? 150 : 170, sh = { align: "center", shadowBlur: 24, shadowColor: "rgba(10,4,34,.9)" }, pulse = n ? Math.exp(-since * 5) : 0, out = 1 - ss(T_LAST + 4.0, T_LAST + 4.5, t), dn = U.uDawn.value, lg = `${Math.round(lerp(10, 58, dn))},${Math.round(lerp(8, 26, dn))},${Math.round(lerp(40, 44, dn))}`;
   const g = P ? c.createLinearGradient(0, 0, 0, 860) : c.createLinearGradient(0, 0, 1000, 0); g.addColorStop(0, `rgba(${lg},.80)`); g.addColorStop(.62, `rgba(${lg},.55)`); g.addColorStop(1, `rgba(${lg},0)`); c.fillStyle = g; c.fillRect(0, 0, st.W, st.H);
   if (out > .01) {
-    LEADS.slice(0, -1).forEach(([a, s], i) => { const v = (i ? ss(a, a + .3, t) : 1) * (1 - ss(LEADS[i + 1][0] - .3, LEADS[i + 1][0], t)) * out; if (v > .01) st.drawText(s, X, y0, { size: (i ? 44 : 41) * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: i ? 6 : 3, alpha: v, ...sh }); });
+    LEADS.slice(0, -1).forEach(([a, s], i) => { const v = (i ? ss(a, a + .3, t) : 1) * (1 - ss(LEADS[i + 1][0] - .3, LEADS[i + 1][0], t)) * out; if (v > .01) st.drawText(s, X, y0, { size: 44 * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: 6, alpha: v, ...sh }); });
     c.save(); c.translate(X, y0 + 158 * k); c.scale(1 + .03 * pulse, 1 + .03 * pulse); st.drawText(TXT.ar, 0, 0, { size: 138 * k, weight: 700, family: AR, color: "#fffaf0", alpha: out, ...sh, shadowBlur: 24 + pulse * 26, shadowColor: pulse > .3 ? "rgba(255,190,80,.9)" : "rgba(10,4,34,.9)" }); c.restore();
     st.drawText(`${TXT.tr} · ${TXT.en}`, X, y0 + 254 * k, { size: 48 * k, weight: 700, family: LA, color: "#fff3dc", alpha: out, ...sh });
     c.save(); c.translate(X, y0 + 352 * k); c.scale(1 + .10 * pulse, 1 + .10 * pulse); st.drawText(`${n} / 100`, 0, 0, { size: 88 * k, weight: 700, family: NUM, color: "#fffaf0", alpha: out, ...sh }); c.restore();
@@ -144,7 +154,15 @@ function hud(st, t, { n, since, fill, mb }) {
   const h = ss(T_LAST + 4.5, T_LAST + 5.2, t); if (h > .01) { const y = y0 - 14 * k, d = (1 - h) * 20; st.drawText(TXT.h0, X, y + d, { size: 42 * k, weight: 500, style: "italic", family: LA, color: "#ffe7b0", alpha: h, ...sh }); [[TXT.h1, 60, 72], [TXT.h2, 60, 140], [TXT.h3, 82, 232], [TXT.h4, 60, 306], [TXT.h5, 60, 374]].forEach(([s, z, o], i) => st.drawText(s, X, y + o * k + d, { size: z * k, weight: 700, family: LA, color: i === 2 ? "#ffe08a" : "#fffaf0", alpha: h, ...sh })); st.drawText(TXT.ref, X, y + 440 * k + d, { size: 32 * k, weight: 700, family: NUM, color: "#ffe08a", letterSpacing: 4, alpha: h, ...sh }); }
   const b = ss(T_LAST + 6.4, T_LAST + 7, t); if (b > .01) { const y = P ? 1580 : 800, q = c.createRadialGradient(X, y, 20, X, y, 400); q.addColorStop(0, `rgba(30,12,30,${.72 * b})`); q.addColorStop(1, "rgba(30,12,30,0)"); c.fillStyle = q; c.fillRect(X - 420, y - 380, 840, 760); st.drawText("خطوة", X, y - 40 * k, { size: 84 * k, weight: 700, family: AR, color: "#ffd98a", alpha: b, ...sh }); st.drawText("Khutwa Dhikr", X, y + 50 * k, { size: 66 * k, weight: 700, family: LA, color: "#fff", alpha: b, ...sh }); }
 }
-stage.start((t, st) => { hud(st, t, world(t)); });
+// the first moment is the strongest one: the full, shining jar. A soft flash then takes us back to the empty one.
+function teaser(st, t) {
+  const c = st.ctx, P = st.isPortrait, X = P ? st.W / 2 : 470, k = P ? 1 : .84, y = P ? 250 : 260, sh = { align: "center", shadowBlur: 26, shadowColor: "rgba(40,14,10,.95)" }, g = P ? c.createLinearGradient(0, 0, 0, 900) : c.createLinearGradient(0, 0, 1000, 0); g.addColorStop(0, "rgba(58,26,44,.85)"); g.addColorStop(.6, "rgba(58,26,44,.55)"); g.addColorStop(1, "rgba(58,26,44,0)"); c.fillStyle = g; c.fillRect(0, 0, st.W, st.H);
+  st.drawText("Say it 100 times", X, y, { size: 100 * k, weight: 700, family: NUM, color: "#ffe08a", ...sh }); st.drawText("to fill this jar", X, y + 118 * k, { size: 92 * k, weight: 700, family: NUM, color: "#fffaf0", ...sh }); st.drawText(TXT.ar, X, y + 290 * k, { size: 118 * k, weight: 700, family: AR, color: "#fffaf0", ...sh });
+}
+stage.start((t, st) => {
+  if (t < CUT) { world(T_LAST + 2.0 + t * .8); teaser(st, t); } else hud(st, t, world(t));
+  const f = t < CUT ? ss(CUT - .22, CUT, t) : 1 - ss(CUT, CUT + .45, t); if (f > .003) { st.ctx.fillStyle = `rgba(255,236,190,${f})`; st.ctx.fillRect(0, 0, st.W, st.H); }
+});
 </script>
 </body>
 </html>

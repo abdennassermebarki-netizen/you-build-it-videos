@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process"; import { fileURLToPath } from
 import { renderExplainer } from "../../core/render/render-video.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)), page = process.argv[2], aspect = process.argv[3] || "9:16";
 const out = path.resolve(process.argv[4] || path.join(here, "../../videos", `short-${page}-${aspect.replace(":", "x")}.mp4`));
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dhikr-")), DUR = { "01-palm": 36.5, "02-jar": 113.5 }[page], SHARDS = 4, len = Math.ceil(DUR / SHARDS);
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dhikr-")), DUR = { "01-palm": 36.5, "02-jar": 114.4 }[page], SHARDS = 4, len = Math.ceil(DUR / SHARDS);
 const parts = await Promise.all(Array.from({ length: SHARDS }, async (_, i) => {
   const outMp4 = path.join(tmp, `${i}.mp4`), startTime = i * len;
   await renderExplainer({ target: path.join(here, `${page}.html`), aspect, fps: 30, startTime, duration: Math.min(len, DUR - startTime), outMp4 });
