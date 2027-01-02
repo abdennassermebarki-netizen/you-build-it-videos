@@ -1,0 +1,65 @@
+{
+ "speed": 1.0,
+ "bpm": 92,
+ "key": ["legs", "prosthetics", "sneakers", "hide", "short", "closer", "stickers", "skateboard", "owns", "face", "confidence"],
+ "shots": [
+  ["hook", 6152629, 2.9, [0.5, 0.7, 1], [0.55, 0.8, 1.25]],
+  ["hook.legs", 6152621, 0.3, [0.5, 0.75, 1.1], [0.5, 0.8, 1.35]],
+  ["both", 6152616, 1.4, [0.56, 0.55, 1], [0.5, 0.55, 1.1]],
+  ["both.one", 6152616, 5.5, [0.68, 0.6, 1], [0.68, 0.75, 1.35]],
+  ["hide", 6152615, 4.0, [0.5, 0.55, 1], [0.5, 0.7, 1.25]],
+  ["but", 6152623, 13.7, [0.5, 0.65, 1.3], [0.5, 0.75, 1.55]],
+  ["but.he", 6152624, 8.6, [0.36, 0.55, 1], [0.36, 0.6, 1.25]],
+  ["close", 6152613, 11.8, [0.3, 0.45, 1], [0.3, 0.4, 1.3]],
+  ["close.they're", 6152627, 1, [0.4, 0.5, 1], [0.4, 0.5, 1.25], {"punch": 1}],
+  ["like", 6152627, 0.2, [0.42, 0.3, 1.4], [0.42, 0.25, 1.6]],
+  ["like.favorite", 6152616, 6.8, [0.68, 0.4, 1.4], [0.68, 0.35, 1.8]],
+  ["sit", 6152620, 1.5, [0.55, 0.55, 1.1], [0.55, 0.55, 1.25]],
+  ["sit.and", 6152628, 2.2, [0.42, 0.5, 1], [0.42, 0.5, 1.15]],
+  ["stand", 6152621, 4.1, [0.5, 0.45, 1], [0.5, 0.4, 1.05]],
+  ["walk", 6152611, 5.2, [0.42, 0.5, 1], [0.43, 0.5, 1.1], {"whip": 1}],
+  ["walk.like", 6152625, 1.4, [0.46, 0.5, 1.1], [0.48, 0.45, 1.2]],
+  ["face", 6152619, 4.4, [0.42, 0.45, 1], [0.45, 0.42, 1.1]],
+  ["face.look#2", 6152625, 9.8, [0.5, 0.45, 1], [0.5, 0.42, 1.15], {"punch": 1}],
+  ["conf", 6152620, 8.3, [0.5, 0.42, 1], [0.52, 0.4, 1.15]],
+  ["conf.confidence-.35", 6152625, 11.6, [0.52, 0.45, 1], [0.57, 0.45, 1.08]],
+  ["end", 6152623, 8.3, [0.4, 0.6, 1.4], [0.4, 0.75, 2.0]]
+ ],
+ "tracker": [
+  ["both", "YOU SEE", "HIS LEGS", "w"],
+  ["close", "YOU SEE", "THE STICKERS", "y"],
+  ["sit", "YOU SEE", "THE STYLE", "y"],
+  ["face.look#2", "YOU SEE", "HIM", "g"]
+ ],
+ "tracker_end": "end",
+ "music": [
+  ["hook", "close", "tender"],
+  ["close", "END", "warm"]
+ ],
+ "look": {"sat": 1.2, "gain": 1.05, "warm": 1.03, "cool": 1.0},
+ "sfx": [
+  ["405114", 0, 1.6, "both-.1", -22, 150],
+  ["405114", 1.6, 3.0, "walk-.1", -18, 150],
+  ["404846", 0, 1.0, "face.look#2-.05", -18, 100]
+ ],
+ "hush": [],
+ "track_y": 200,
+ "track": [
+  ["tripnorth", 0, "hook", "close"],
+  ["tripnorth", 12, "close", "END"]
+ ],
+ "lines": [
+  {"id": "hook", "text": "Everyone looks at his legs first.", "after": 0.25},
+  {"id": "both", "text": "Two prosthetics, and one great pair of sneakers.", "after": 0.25},
+  {"id": "hide", "text": "He could hide them under long pants.", "after": 0.2},
+  {"id": "but", "text": "But look. He wears them short.", "after": 0.25},
+  {"id": "close", "text": "Now get closer. They're covered in stickers.", "after": 0.2},
+  {"id": "like", "text": "Like a kid's favorite skateboard.", "after": 0.3},
+  {"id": "sit", "text": "He sits down, and takes his time.", "after": 0.2},
+  {"id": "stand", "text": "He gets up, fixes his outfit,", "after": 0.1},
+  {"id": "walk", "text": "and walks like he owns the room.", "after": 0.35},
+  {"id": "face", "text": "And if you finally look up, look at that face.", "after": 0.35},
+  {"id": "conf", "text": "That's not a man who's missing something. That's confidence.", "after": 0.35},
+  {"id": "end", "text": "But every time,", "after": 0.05}
+ ]
+}

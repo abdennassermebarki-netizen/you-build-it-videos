@@ -1,0 +1,1043 @@
+{
+ "speed": 1.0,
+ "key": [
+  "cheaper",
+  "eggs",
+  "meat",
+  "fat",
+  "bread",
+  "fuel",
+  "dumplings",
+  "animals",
+  "58",
+  "16",
+  "grass",
+  "hen",
+  "kilo",
+  "winters",
+  "8",
+  "41",
+  "true"
+ ],
+ "shots": [
+  [
+   "hook",
+   4360050,
+   0.2,
+   [
+    0.62,
+    0.5,
+    1
+   ],
+   [
+    0.64,
+    0.48,
+    1.3
+   ]
+  ],
+  [
+   "hook.meat",
+   3691104,
+   1,
+   [
+    0.7,
+    0.45,
+    1
+   ],
+   [
+    0.75,
+    0.42,
+    1.15
+   ],
+   {
+    "punch": 1
+   }
+  ],
+  [
+   "hook.eggs",
+   5116399,
+   0.1,
+   [
+    0.5,
+    0.55,
+    1
+   ],
+   [
+    0.5,
+    0.6,
+    1.2
+   ],
+   {
+    "punch": 1
+   }
+  ],
+  [
+   "seen",
+   4399561,
+   1,
+   [
+    0.4,
+    0.5,
+    1
+   ],
+   [
+    0.55,
+    0.5,
+    1.15
+   ]
+  ],
+  [
+   "seen.meat",
+   4995679,
+   0.3,
+   [
+    0.5,
+    0.45,
+    1
+   ],
+   [
+    0.5,
+    0.5,
+    1.25
+   ]
+  ],
+  [
+   "seen.meat#2",
+   3207798,
+   1,
+   [
+    0.45,
+    0.7,
+    1.1
+   ],
+   [
+    0.55,
+    0.72,
+    1.25
+   ]
+  ],
+  [
+   "seen.fat",
+   4995679,
+   5.0,
+   [
+    0.55,
+    0.35,
+    1.2
+   ],
+   [
+    0.6,
+    0.33,
+    1.55
+   ]
+  ],
+  [
+   "seen.no",
+   4828474,
+   0.5,
+   [
+    0.5,
+    0.45,
+    1.1
+   ],
+   [
+    0.5,
+    0.47,
+    1.3
+   ]
+  ],
+  [
+   "true",
+   9467601,
+   1.0,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.5,
+    0.45,
+    1.15
+   ]
+  ],
+  [
+   "fat",
+   4995679,
+   5.6,
+   [
+    0.6,
+    0.33,
+    1.5
+   ],
+   [
+    0.6,
+    0.33,
+    1.25
+   ],
+   {
+    "whip": 1
+   }
+  ],
+  [
+   "fat.winter",
+   9467603,
+   0.3,
+   [
+    0.24,
+    0.55,
+    1
+   ],
+   [
+    0.3,
+    0.52,
+    1.1
+   ]
+  ],
+  [
+   "fat.minus",
+   7456585,
+   8.5,
+   [
+    0.6,
+    0.5,
+    1
+   ],
+   [
+    0.72,
+    0.55,
+    1.2
+   ]
+  ],
+  [
+   "fat.and",
+   9466934,
+   0.4,
+   [
+    0.4,
+    0.5,
+    1
+   ],
+   [
+    0.36,
+    0.45,
+    1.15
+   ]
+  ],
+  [
+   "bread",
+   4473016,
+   1,
+   [
+    0.36,
+    0.55,
+    1
+   ],
+   [
+    0.42,
+    0.55,
+    1.1
+   ]
+  ],
+  [
+   "bread.they",
+   5091096,
+   14,
+   [
+    0.7,
+    0.6,
+    1
+   ],
+   [
+    0.76,
+    0.7,
+    1.2
+   ],
+   {
+    "whip": 1
+   }
+  ],
+  [
+   "bread.noodles",
+   "5241405b",
+   6,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.5,
+    0.5,
+    1.12
+   ]
+  ],
+  [
+   "bread.fried",
+   10704506,
+   8,
+   [
+    0.48,
+    0.45,
+    1
+   ],
+   [
+    0.5,
+    0.42,
+    1.2
+   ]
+  ],
+  [
+   "why",
+   8477216,
+   1,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.5,
+    0.45,
+    1.06
+   ]
+  ],
+  [
+   "why.count",
+   8419437,
+   3,
+   [
+    0.45,
+    0.6,
+    1
+   ],
+   [
+    0.55,
+    0.65,
+    1.2
+   ],
+   {
+    "whip": 1
+   }
+  ],
+  [
+   "people",
+   9708240,
+   1,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.5,
+    0.6,
+    1.2
+   ]
+  ],
+  [
+   "people.and",
+   11661108,
+   6,
+   [
+    0.55,
+    0.6,
+    1
+   ],
+   [
+    0.5,
+    0.65,
+    1.25
+   ]
+  ],
+  [
+   "each",
+   9466609,
+   3,
+   [
+    0.4,
+    0.5,
+    1
+   ],
+   [
+    0.36,
+    0.45,
+    1.15
+   ]
+  ],
+  [
+   "each.16",
+   5713059,
+   0.2,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.5,
+    0.55,
+    1.15
+   ]
+  ],
+  [
+   "grass",
+   8419437,
+   8,
+   [
+    0.35,
+    0.65,
+    1.1
+   ],
+   [
+    0.5,
+    0.65,
+    1.25
+   ]
+  ],
+  [
+   "grass.and",
+   8419436,
+   0.2,
+   [
+    0.35,
+    0.6,
+    1.1
+   ],
+   [
+    0.55,
+    0.6,
+    1.3
+   ]
+  ],
+  [
+   "hen",
+   6966152,
+   1,
+   [
+    0.4,
+    0.5,
+    1
+   ],
+   [
+    0.42,
+    0.45,
+    1.2
+   ],
+   {
+    "whip": 1
+   }
+  ],
+  [
+   "hen.she",
+   3370949,
+   0.3,
+   [
+    0.35,
+    0.5,
+    1
+   ],
+   [
+    0.33,
+    0.45,
+    1.15
+   ]
+  ],
+  [
+   "hen.and",
+   6726908,
+   3,
+   [
+    0.38,
+    0.45,
+    1
+   ],
+   [
+    0.36,
+    0.4,
+    1.2
+   ]
+  ],
+  [
+   "price",
+   "5657925b",
+   3,
+   [
+    0.45,
+    0.6,
+    1
+   ],
+   [
+    0.5,
+    0.62,
+    1.2
+   ]
+  ],
+  [
+   "price.mutton",
+   3691104,
+   8,
+   [
+    0.6,
+    0.45,
+    1
+   ],
+   [
+    0.7,
+    0.42,
+    1.15
+   ]
+  ],
+  [
+   "price.16",
+   3691102,
+   1,
+   [
+    0.45,
+    0.6,
+    1
+   ],
+   [
+    0.5,
+    0.6,
+    1.2
+   ],
+   {
+    "punch": 1
+   }
+  ],
+  [
+   "weigh",
+   5116398,
+   1,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.45,
+    0.5,
+    1.15
+   ]
+  ],
+  [
+   "weigh.weigh",
+   3972394,
+   2,
+   [
+    0.5,
+    0.5,
+    1
+   ],
+   [
+    0.5,
+    0.55,
+    1.2
+   ]
+  ],
+  [
+   "then",
+   9467598,
+   1,
+   [
+    0.4,
+    0.5,
+    1
+   ],
+   [
+    0.42,
+    0.45,
+    1.2
+   ],
+   {
+    "whip": 1
+   }
+  ],
+  [
+   "snow",
+   7456585,
+   2,
+   [
+    0.35,
+    0.5,
+    1
+   ],
+   [
+    0.45,
+    0.52,
+    1.2
+   ]
+  ],
+  [
+   "snow.animals",
+   6805550,
+   2,
+   [
+    0.45,
+    0.85,
+    2.1
+   ],
+   [
+    0.42,
+    0.85,
+    1.8
+   ]
+  ],
+  [
+   "lost",
+   7456585,
+   10.8,
+   [
+    0.8,
+    0.35,
+    1.15
+   ],
+   [
+    0.82,
+    0.33,
+    1.0
+   ]
+  ],
+  [
+   "lost.8",
+   9467602,
+   1,
+   [
+    0.5,
+    0.6,
+    1.1
+   ],
+   [
+    0.5,
+    0.55,
+    1.25
+   ]
+  ],
+  [
+   "now",
+   "5657925b",
+   6.5,
+   [
+    0.55,
+    0.65,
+    1.25
+   ],
+   [
+    0.55,
+    0.62,
+    1
+   ]
+  ],
+  [
+   "now.so",
+   3972394,
+   5,
+   [
+    0.5,
+    0.6,
+    1.3
+   ],
+   [
+    0.5,
+    0.5,
+    1.05
+   ]
+  ],
+  [
+   "now.same",
+   3691104,
+   5,
+   [
+    0.7,
+    0.45,
+    1.2
+   ],
+   [
+    0.72,
+    0.42,
+    1.6
+   ]
+  ],
+  [
+   "forty",
+   5116399,
+   5.0,
+   [
+    0.5,
+    0.6,
+    1.3
+   ],
+   [
+    0.5,
+    0.6,
+    1.05
+   ],
+   {
+    "punch": 1
+   }
+  ],
+  [
+   "end",
+   9466605,
+   9.5,
+   [
+    0.5,
+    0.45,
+    1
+   ],
+   [
+    0.5,
+    0.4,
+    1.2
+   ]
+  ],
+  [
+   "end.but",
+   4360050,
+   5.6,
+   [
+    0.6,
+    0.5,
+    1
+   ],
+   [
+    0.62,
+    0.5,
+    1
+   ]
+  ]
+ ],
+ "tracker": [
+  [
+   "hook.cheaper",
+   "MEAT CHEAPER THAN EGGS",
+   "TRUE OR FALSE?",
+   "y"
+  ],
+  [
+   "seen",
+   "WHAT THE VIDEOS SAY",
+   "ONLY MEAT?",
+   "y"
+  ],
+  [
+   "seen.no",
+   "WHAT THE VIDEOS SAY",
+   "NO BREAD?",
+   "y"
+  ],
+  [
+   "true",
+   "SO WHAT'S TRUE?",
+   "???",
+   "w"
+  ],
+  [
+   "fat",
+   "LOTS OF MEAT AND FAT",
+   "TRUE",
+   "g"
+  ],
+  [
+   "bread",
+   "NO BREAD",
+   "FALSE",
+   "r"
+  ],
+  [
+   "why",
+   "MEAT CHEAPER THAN EGGS",
+   "HOW?",
+   "y"
+  ],
+  [
+   "people.58",
+   "FOR EVERY PERSON",
+   "? ANIMALS",
+   "y"
+  ],
+  [
+   "each.16",
+   "FOR EVERY PERSON",
+   "16+ ANIMALS",
+   "g"
+  ],
+  [
+   "hen",
+   "MEAT CHEAPER THAN EGGS",
+   "HOW?",
+   "y"
+  ],
+  [
+   "price.2016",
+   "1 KILO OF MUTTON, 2016",
+   "? EGGS",
+   "y"
+  ],
+  [
+   "price.16",
+   "1 KILO OF MUTTON, 2016",
+   "16 EGGS",
+   "g"
+  ],
+  [
+   "then",
+   "1 KILO OF MUTTON, TODAY",
+   "? EGGS",
+   "y"
+  ],
+  [
+   "forty",
+   "1 KILO OF MUTTON, TODAY",
+   "41 EGGS",
+   "r"
+  ],
+  [
+   "end",
+   "CHEAPER THAN EGGS TODAY?",
+   "NOT ANYMORE",
+   "r"
+  ]
+ ],
+ "tracker_end": "end.but",
+ "track_y": 250,
+ "music": [],
+ "track": [
+  [
+   "tripnorth",
+   0,
+   "hook",
+   "true$"
+  ],
+  [
+   "pagetopractice",
+   0,
+   "fat",
+   "then"
+  ],
+  [
+   "isolation",
+   0,
+   "then",
+   "now$"
+  ],
+  [
+   "inventingflight",
+   9,
+   "forty",
+   "END"
+  ]
+ ],
+ "look": {
+  "sat": 1.08,
+  "gain": 1.05,
+  "warm": 1.02,
+  "cool": 1.0
+ },
+ "sfx": [
+  [
+   "417913",
+   2,
+   4.0,
+   "seen",
+   -17,
+   200
+  ],
+  [
+   "353111",
+   4,
+   5.6,
+   "seen.meat",
+   -17,
+   150
+  ],
+  [
+   "417913",
+   8,
+   9.6,
+   "seen.meat#2",
+   -18,
+   200
+  ],
+  [
+   "113175",
+   1,
+   4,
+   "fat.winter",
+   -21,
+   100
+  ],
+  [
+   "320139",
+   1.1,
+   2.2,
+   "fat.fuel-.2",
+   -14,
+   150
+  ],
+  [
+   "417913",
+   12,
+   14.4,
+   "bread.fried",
+   -17,
+   200
+  ],
+  [
+   "414541",
+   2,
+   3.4,
+   "why.count+.2",
+   -14,
+   150
+  ],
+  [
+   "428103",
+   1,
+   3,
+   "each.16+.1",
+   -17,
+   150
+  ],
+  [
+   "353252",
+   1.5,
+   5.2,
+   "hen.a",
+   -17,
+   200
+  ],
+  [
+   "389181",
+   1.3,
+   3,
+   "price",
+   -16,
+   150
+  ],
+  [
+   "403573",
+   0,
+   1.6,
+   "price.16+.35",
+   -15,
+   200
+  ],
+  [
+   "113175",
+   0,
+   7.5,
+   "then",
+   -17,
+   100
+  ],
+  [
+   "403573",
+   0,
+   1.6,
+   "forty",
+   -11,
+   200
+  ]
+ ],
+ "amb": [],
+ "hush": [
+  [
+   "now$",
+   "forty"
+  ]
+ ],
+ "lines": [
+  {
+   "id": "hook",
+   "text": "In Mongolia, meat used to be cheaper than eggs.",
+   "after": 0.3
+  },
+  {
+   "id": "seen",
+   "text": "You've probably seen the videos. Meat in the morning. Meat at night. The fat with it, and no bread.",
+   "after": 0.3
+  },
+  {
+   "id": "true",
+   "text": "So what's actually true?",
+   "after": 0.45
+  },
+  {
+   "id": "fat",
+   "text": "The fat is real. Winter here can hit minus 40, and fat is fuel.",
+   "after": 0.3
+  },
+  {
+   "id": "bread",
+   "text": "The no bread part isn't. They also eat dumplings, noodles, and fried dough.",
+   "after": 0.3
+  },
+  {
+   "id": "why",
+   "text": "But why so much meat? Count the animals.",
+   "after": 0.25
+  },
+  {
+   "id": "people",
+   "text": "There are about 3.5 million people here. And 58 million animals.",
+   "after": 0.2
+  },
+  {
+   "id": "each",
+   "text": "That's more than 16 for every person.",
+   "after": 0.35
+  },
+  {
+   "id": "grass",
+   "text": "Sheep live outside, and eat wild grass.",
+   "after": 0.25
+  },
+  {
+   "id": "hen",
+   "text": "A hen can't do that. She needs a warm barn, and bags of feed.",
+   "after": 0.3
+  },
+  {
+   "id": "price",
+   "text": "So in 2016, a whole kilo of mutton cost the same as 16 eggs.",
+   "after": 0.3
+  },
+  {
+   "id": "weigh",
+   "text": "And 16 eggs don't even weigh a kilo.",
+   "after": 0.5
+  },
+  {
+   "id": "then",
+   "text": "But then came the winters.",
+   "after": 0.4
+  },
+  {
+   "id": "snow",
+   "text": "The snow gets so hard, the animals can't reach the grass.",
+   "after": 0.25
+  },
+  {
+   "id": "lost",
+   "text": "In just one winter, more than 8 million of them died.",
+   "after": 0.5
+  },
+  {
+   "id": "now",
+   "text": "Meat prices shot up. So how many eggs is that same kilo worth today?",
+   "after": 0.7
+  },
+  {
+   "id": "forty",
+   "text": "41.",
+   "after": 0.6
+  },
+  {
+   "id": "end",
+   "text": "So no, it's not true anymore. But only ten years ago,",
+   "after": 0.05
+  }
+ ]
+}

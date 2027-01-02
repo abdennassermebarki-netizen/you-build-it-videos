@@ -1,0 +1,81 @@
+{
+ "speed": 0.98,
+ "bpm": 84,
+ "key": ["25", "nobody", "cake", "couch", "guests", "lonely", "laptop", "face", "called", "wish", "candles", "quiet", "forgot", "friend", "loudest", "full", "remembers"],
+ "shots": [
+  ["hook", 5804941, 9.0, [0.49, 0.45, 1.05], [0.5, 0.38, 1.4]],
+  ["hook.nobody", 5804950, 6, [0.5, 0.55, 1.1], [0.5, 0.55, 1]],
+  ["alone", 5804947, 0.3, [0.48, 0.5, 1], [0.48, 0.45, 1.2]],
+  ["alone.one#2", 5804950, 8.2, [0.42, 0.55, 1], [0.5, 0.55, 1.12]],
+  ["alone.no", 5804945, 4.2, [0.5, 0.42, 1.1], [0.5, 0.36, 1.3]],
+  ["conf", 5804941, 3.6, [0.52, 0.45, 1], [0.5, 0.42, 1.2]],
+  ["ring", 5804950, 0.2, [0.6, 0.55, 1.05], [0.7, 0.62, 1.5]],
+  ["face", 5804939, 0.2, [0.42, 0.45, 1.35], [0.45, 0.42, 1.6], {"whip": 1}],
+  ["friends", 5804939, 3.8, [0.5, 0.55, 1.15], [0.5, 0.5, 1.35]],
+  ["friends.so", 5804944, 2.9, [0.4, 0.4, 1], [0.45, 0.36, 1.1]],
+  ["wish", 5804944, 4.9, [0.5, 0.5, 1], [0.5, 0.5, 1.1]],
+  ["wish.and", 5804944, 6.3, [0.55, 0.6, 1.05], [0.55, 0.62, 1.25]],
+  ["dark", 5804944, 12.5, [0.55, 0.4, 1.05], [0.55, 0.38, 1.12]],
+  ["dark.and", 5804941, 0.3, [0.47, 0.45, 1.1], [0.47, 0.45, 1]],
+  ["dark$", 5804950, 9.8, [0.5, 0.55, 1.05], [0.5, 0.55, 1]],
+  ["next", 5804945, 18.2, [0.45, 0.4, 1.15], [0.45, 0.34, 1.5]],
+  ["his", 5804940, 0.3, [0.45, 0.5, 1.05], [0.45, 0.5, 1.2], {"whip": 1}],
+  ["his.friend", 5804935, 4, [0.45, 0.45, 1.2], [0.45, 0.45, 1.35]],
+  ["loud", 5804942, 0.8, [0.33, 0.35, 1.15], [0.33, 0.28, 1.35], {"punch": 1}],
+  ["loud.cheering", 5804937, 3.4, [0.24, 0.35, 1.1], [0.235, 0.32, 1.25]],
+  ["loud$", 5804942, 2.2, [0.45, 0.45, 1], [0.5, 0.45, 1.08], {"punch": 1}],
+  ["full", 5804937, 9.6, [0.62, 0.5, 1], [0.45, 0.5, 1.05]],
+  ["full.and", 5804937, 14.1, [0.24, 0.35, 1.1], [0.24, 0.32, 1.3]],
+  ["end", 5804937, 12, [0.27, 0.35, 1.25], [0.27, 0.32, 1.4]],
+  ["end.the", 5804945, 0.2, [0.5, 0.45, 1.1], [0.48, 0.42, 1.2]]
+ ],
+ "tracker": [
+  ["alone", "GUESTS", "0", "r"],
+  ["face", "GUESTS", "ALL ON SCREEN", "y"],
+  ["dark.and", "GUESTS", "0", "r"],
+  ["his", "HIS BIRTHDAY", "GUESTS: ?", "y"],
+  ["loud", "HIS PARTY", "FULL HOUSE!", "g"]
+ ],
+ "tracker_end": "end.the",
+ "music": [
+  ["hook", "ring", "lonely"],
+  ["face", "dark", "tender"],
+  ["dark", "his", "lonely"],
+  ["his", "end.the", "warm"],
+  ["end.the", "END", "lonely"]
+ ],
+ "look": {"sat": 1.18, "gain": 1.12, "warm": 1.05, "cool": 1.0},
+ "sfx": [
+  ["171324", 0, 1.6, "ring$-.35", -19, 300],
+  ["406648", 0, 2.0, "wish.blows", -13, 150],
+  ["139972", 0, 1.8, "wish$+.15", -25, 900],
+  ["333404", 0, 2.0, "loud$-.1", -14, 200],
+  ["184416", 0, 2.2, "full$-.1", -24, 200]
+ ],
+ "hush": [
+  ["ring", "face"]
+ ],
+ "track_y": 200,
+ "track": [
+  ["isolation", 0, "hook", "ring"],
+  ["pagetopractice", 28, "face", "dark"],
+  ["pianomagic", 0, "dark", "his"],
+  ["pickledpink", 0, "his", "end.the"],
+  ["isolation", 0, "end.the", "END"]
+ ],
+ "lines": [
+  {"id": "hook", "text": "She turned 25, and nobody came.", "after": 0.25},
+  {"id": "alone", "text": "One cake. One couch. No guests.", "after": 0.15},
+  {"id": "conf", "text": "Even the confetti feels lonely.", "after": 0.3},
+  {"id": "ring", "text": "But then, her laptop rings.", "after": 0.35},
+  {"id": "face", "text": "And look at her face now.", "after": 0.15},
+  {"id": "friends", "text": "Her friends couldn't be there, so they all called.", "after": 0.2},
+  {"id": "wish", "text": "She makes a wish, and blows out the candles.", "after": 0.8},
+  {"id": "dark", "text": "Then the call ends, and the room goes quiet again.", "after": 0.55},
+  {"id": "next", "text": "But she never forgot that feeling.", "after": 0.2},
+  {"id": "his", "text": "So when her friend turned 25,", "after": 0.12},
+  {"id": "loud", "text": "she was the one cheering the loudest.", "after": 1.0},
+  {"id": "full", "text": "The room was full, and she made sure of it.", "after": 0.3},
+  {"id": "end", "text": "Because she still remembers the night", "after": 0.05}
+ ]
+}

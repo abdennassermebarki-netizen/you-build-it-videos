@@ -1,0 +1,80 @@
+{
+ "speed": 1.0,
+ "bpm": 100,
+ "key": ["boots", "none", "yellow", "black", "left", "right", "proud", "problem", "foot", "friend", "off", "nobody", "rain", "this", "best"],
+ "shots": [
+  ["hook", 8498882, 7, [0.6, 0.5, 1.05], [0.61, 0.6, 1.4]],
+  ["hook.and", 8498896, 0.3, [0.8, 0.5, 1], [0.8, 0.6, 1.25]],
+  ["coat", 8498895, 8.4, [0.5, 0.45, 1], [0.5, 0.5, 1.1], {"whip": 1}],
+  ["coat.one", 8498898, 7.9, [0.45, 0.45, 1], [0.5, 0.4, 1.1]],
+  ["coat.one#2", 8498884, 0.1, [0.35, 0.78, 1.5], [0.38, 0.72, 1.6]],
+  ["left", 8498883, 0.2, [0.5, 0.55, 1], [0.5, 0.6, 1.12]],
+  ["left.first", 8498883, 2, [0.62, 0.72, 1.3], [0.62, 0.74, 1.5]],
+  ["left.then", 8498883, 7.2, [0.62, 0.72, 1.3], [0.62, 0.74, 1.5]],
+  ["proud", 8498883, 15.9, [0.52, 0.5, 1.05], [0.55, 0.42, 1.25]],
+  ["prob", 8498882, 2, [0.56, 0.6, 1.15], [0.56, 0.75, 1.7]],
+  ["lift", 8498879, 6.3, [0.5, 0.5, 1], [0.5, 0.5, 1.1]],
+  ["lift.and", 8498879, 9.3, [0.42, 0.5, 1.0], [0.42, 0.5, 1.2]],
+  ["lift.what", 8498882, 6.1, [0.6, 0.38, 1.4], [0.61, 0.34, 1.7]],
+  ["friend", 8498885, 1.5, [0.5, 0.4, 1], [0.45, 0.36, 1.25], {"whip": -1}],
+  ["off", 8498896, 3.2, [0.17, 0.5, 1], [0.17, 0.55, 1.15]],
+  ["run", 8498893, 7.8, [0.6, 0.6, 1.0], [0.6, 0.6, 1.08], {"whip": 1}],
+  ["run.nobody", 8498884, 4.4, [0.5, 0.5, 1.2], [0.45, 0.48, 1.4]],
+  ["run$", 8498890, 0.9, [0.45, 0.62, 1.3], [0.46, 0.62, 1.45]],
+  ["this", 8498886, 3.0, [0.55, 0.5, 1], [0.55, 0.48, 1.1]],
+  ["this$-.05", 8498886, 4.2, [0.55, 0.42, 1.0], [0.55, 0.42, 1.0], {"speed": 0.8}],
+  ["hug", 8498886, 6.9, [0.5, 0.42, 1.05], [0.5, 0.38, 1.2]],
+  ["hug.he#2", 8498886, 10.4, [0.5, 0.36, 1.2], [0.52, 0.32, 1.35]],
+  ["hug$-.15", 8498886, 15.5, [0.48, 0.42, 1.0], [0.48, 0.38, 1.12]],
+  ["end", 8498882, 10, [0.62, 0.55, 1.15], [0.62, 0.6, 1.35]]
+ ],
+ "tracker": [
+  ["coat", "RAIN BOOTS", "ONE DOG ONLY", "y"],
+  ["prob", "RAIN BOOTS", "UH-OH", "r"],
+  ["off", "RAIN BOOTS", "OFF!", "w"],
+  ["this$-.05", "BEST FRIENDS", "HUG!", "g"]
+ ],
+ "tracker_end": "end",
+ "music": [
+  ["hook", "friend", "playful"],
+  ["off", "this", "playful"],
+  ["this$", "end", "warm"],
+  ["end", "END", "playful"]
+ ],
+ "look": {"sat": 1.15, "gain": 1.1, "warm": 1.03, "cool": 1.0},
+ "sfx": [
+  ["235667", 0, 0.7, "left.first+.5", -21, 300],
+  ["235667", 0.8, 1.5, "left.then+.5", -21, 300],
+  ["235667", 0, 0.9, "lift.and-.5", -19, 300],
+  ["353107", 1.1, 2.1, "friend$-.2", -18, 200],
+  ["249930", 0.2, 2.4, "run-.1", -19, 200],
+  ["397882", 11, 14, "hug$-.3", -20, 200]
+ ],
+ "amb": [
+  ["137022", "hook", "END", -27]
+ ],
+ "hush": [
+  ["friend", "off"],
+  ["this", "this$"]
+ ],
+ "track_y": 200,
+ "track": [
+  ["funshine", 0, "hook", "this"],
+  ["inventingflight", 9, "this$", "end"],
+  ["funshine", 20, "end", "END"]
+ ],
+ "lines": [
+  {"id": "hook", "text": "This dog got brand new rain boots, and his best friend got none.", "after": 0.2},
+  {"id": "coat", "text": "They both got raincoats. One yellow, one black.", "after": 0.12},
+  {"id": "left", "text": "But only one gets the boots. First the left. Then the right.", "after": 0.2},
+  {"id": "proud", "text": "Look how proud he is.", "after": 0.3},
+  {"id": "prob", "text": "There's just one problem.", "after": 0.15},
+  {"id": "lift", "text": "He lifts one foot, and has no idea what to do next.", "after": 0.35},
+  {"id": "friend", "text": "His friend saw the whole thing.", "after": 0.45},
+  {"id": "off", "text": "So, the boots come off.", "after": 0.2},
+  {"id": "run", "text": "And suddenly, nobody cares about the rain.", "after": 0.5},
+  {"id": "this", "text": "Then he does this.", "after": 0.7},
+  {"id": "hug", "text": "He didn't need new boots. He already had a best friend.", "after": 0.6},
+  {"id": "end", "text": "And it all started because", "after": 0.05}
+ ]
+}

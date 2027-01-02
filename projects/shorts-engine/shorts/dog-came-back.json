@@ -1,0 +1,70 @@
+{
+ "speed": 0.98,
+ "bpm": 84,
+ "key": ["home", "nothing", "somebody", "homeless", "hungry", "nobody", "dog", "leaves", "wait", "around", "lap", "coat", "sign", "hug", "friend"],
+ "shots": [
+  ["hook", 8077541, 5.5, [0.5, 0.4, 1.05], [0.5, 0.36, 1.2]],
+  ["hook.and", 8076873, 2, [0.5, 0.4, 1.0], [0.5, 0.7, 1.35]],
+  ["tease", 8077525, 2.6, [0.55, 0.5, 1.0], [0.55, 0.45, 1.12]],
+  ["tease.choose", 8076876, 3, [0.45, 0.5, 1.0], [0.45, 0.48, 1.3]],
+  ["sign", 8076872, 12.2, [0.875, 0.85, 1.6], [0.885, 0.88, 1.85], {"whip": 1}],
+  ["alone", 8077541, 15.4, [0.55, 0.4, 1.0], [0.55, 0.35, 1.15]],
+  ["alone.nobody", 8077532, 2.6, [0.5, 0.6, 1.0], [0.5, 0.6, 1.25]],
+  ["dog", 8077532, 5.25, [0.2, 0.7, 1.1], [0.5, 0.65, 1.25], {"whip": -1}],
+  ["leave", 8077532, 8.35, [0.42, 0.68, 1.35], [0.28, 0.68, 1.35], {"speed": 0.65}],
+  ["leave$+.1", 8077532, 10.9, [0.48, 0.6, 1.5], [0.48, 0.58, 1.85]],
+  ["wait", 8077525, 18.0, [0.55, 0.45, 1.0], [0.4, 0.45, 1.1]],
+  ["back", 8077528, 1.3, [0.15, 0.7, 1.4], [0.47, 0.68, 1.5], {"whip": -1}],
+  ["lap", 8077538, 4.9, [0.44, 0.5, 1.05], [0.44, 0.55, 1.25]],
+  ["love", 8077538, 8.3, [0.52, 0.5, 1.35], [0.5, 0.5, 1.5]],
+  ["love.coat", 8077528, 8.3, [0.5, 0.5, 1.7], [0.5, 0.45, 1.95]],
+  ["payoff", 8077538, 12.3, [0.36, 0.5, 1.05], [0.4, 0.52, 1.2]],
+  ["hug", 8077538, 16.6, [0.52, 0.45, 1.35], [0.54, 0.42, 1.75]],
+  ["end", 8077538, 14.4, [0.5, 0.5, 1.2], [0.5, 0.5, 1.35]],
+  ["end.everyone", 8077541, 3.6, [0.5, 0.42, 1.0], [0.5, 0.4, 1.05]]
+ ],
+ "tracker": [
+  ["tease", "WHO WILL STOP?", "NOBODY YET", "y"],
+  ["dog.dog", "WHO WILL STOP?", "THE DOG?", "w"],
+  ["leave$", "WHO WILL STOP?", "NOT EVEN HIM", "r"],
+  ["lap+.4", "WHO WILL STOP?", "HE CAME BACK!", "g"]
+ ],
+ "music": [
+  ["hook", "dog", "lonely"],
+  ["dog", "leave$", "tender"],
+  ["back", "payoff$", "tender"],
+  ["hug", "end.everyone", "warm"],
+  ["end.everyone", "END", "lonely"]
+ ],
+ "look": {"sat": 1.12, "gain": 1.12, "warm": 1.04},
+ "tracker_end": "end.everyone",
+ "sfx": [
+  ["353107", 1.1, 2.1, "dog$-.1", -17, 200],
+  ["397882", 3, 5.6, "lap+.6", -22, 200],
+  ["353107", 1.1, 2.1, "love+.2", -18, 200],
+  ["397882", 11, 14, "hug$", -19, 200]
+ ],
+ "amb": [
+  ["154835", "hook", "END", -26]
+ ],
+ "track_y": 200,
+ "track": [
+  ["pianomagic", 0, "hook", "hug"],
+  ["inventingflight", 9, "hug", "END"]
+ ],
+ "lines": [
+  {"id": "hook", "text": "This man has no home, and nothing to give.", "after": 0.12},
+  {"id": "tease", "text": "But somebody is about to choose him anyway.", "after": 0.2},
+  {"id": "sign", "text": "His sign says, homeless and hungry."},
+  {"id": "alone", "text": "He sits, and he waits. Nobody stops.", "after": 0.3},
+  {"id": "dog", "text": "Then, a little white dog walks up."},
+  {"id": "leave", "text": "And walks right past him.", "after": 0.75},
+  {"id": "wait", "text": "But wait.", "after": 0.2},
+  {"id": "back", "text": "The dog turns around."},
+  {"id": "lap", "text": "And climbs right into his lap.", "after": 0.35},
+  {"id": "love", "text": "He doesn't care about the old coat, or the sign."},
+  {"id": "payoff", "text": "He came back for one thing.", "after": 0.3},
+  {"id": "hug", "text": "A hug.", "after": 1.0},
+  {"id": "end", "text": "The dog saw a friend. Everyone else only thinks,", "after": 0.05}
+ ]
+}

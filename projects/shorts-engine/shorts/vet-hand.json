@@ -1,0 +1,73 @@
+{
+ "speed": 0.98,
+ "bpm": 80,
+ "key": ["scared", "knows", "small", "miss", "paw", "eyes", "teeth", "heart", "nervous", "angry", "close", "see", "hand", "holding", "chin", "head", "rests"],
+ "shots": [
+  ["hook", 6235187, 0.1, [0.48, 0.5, 1.1], [0.48, 0.43, 1.4], {"speed": 0.65}],
+  ["hook.and", 6235181, 3.6, [0.57, 0.45, 1], [0.57, 0.45, 1.12]],
+  ["small", 6235196, 0.3, [0.4, 0.4, 1.05], [0.5, 0.38, 1.4]],
+  ["small.that", 6235182, 2.2, [0.5, 0.45, 1], [0.6, 0.5, 1.2]],
+  ["paw", 6235183, 0.3, [0.52, 0.55, 1], [0.55, 0.55, 1.2], {"whip": 1}],
+  ["eyes", 6235187, 4.6, [0.53, 0.4, 1.05], [0.52, 0.38, 1.25]],
+  ["teeth", 6235186, 1.0, [0.4, 0.4, 1], [0.42, 0.38, 1.2]],
+  ["heart", 6235181, 8.6, [0.53, 0.45, 1], [0.53, 0.45, 1.12]],
+  ["heart.old", 6235197, 3.0, [0.5, 0.45, 1], [0.52, 0.45, 1.2]],
+  ["heart$+.2", 6235181, 12.0, [0.4, 0.55, 1.05], [0.42, 0.55, 1.2]],
+  ["up", 6235180, 2.4, [0.4, 0.55, 1.3], [0.42, 0.5, 1.45], {"whip": -1}],
+  ["up.nervous", 6235182, 4.2, [0.55, 0.5, 1], [0.55, 0.45, 1.15]],
+  ["up.tries", 6235182, 5.3, [0.55, 0.5, 1.1], [0.55, 0.5, 1.15]],
+  ["calm", 6235182, 10.3, [0.5, 0.45, 1], [0.45, 0.42, 1.12]],
+  ["calm.he", 6235182, 12.3, [0.55, 0.45, 1.0], [0.65, 0.5, 1.2]],
+  ["calm.and", 6235180, 11.2, [0.42, 0.55, 1.25], [0.42, 0.55, 1.45]],
+  ["see", 6235195, 0.5, [0.38, 0.55, 1.15], [0.43, 0.6, 1.5]],
+  ["hand", 6235181, 5.8, [0.57, 0.6, 1.1], [0.6, 0.72, 1.6]],
+  ["hand.stops", 6235197, 5.4, [0.5, 0.6, 1.2], [0.52, 0.68, 1.6]],
+  ["list", 6235187, 0.9, [0.5, 0.5, 1.3], [0.52, 0.6, 1.7], {"punch": 1}],
+  ["list.on", 6235183, 2.4, [0.5, 0.55, 1.3], [0.52, 0.6, 1.6], {"punch": 1}],
+  ["list.on#2", 6235182, 14.9, [0.62, 0.5, 1.2], [0.72, 0.55, 1.45], {"punch": 1}],
+  ["rest", 6235197, 6.6, [0.42, 0.5, 1], [0.48, 0.55, 1.2]],
+  ["rest.he", 6235197, 8.9, [0.53, 0.62, 1.3], [0.53, 0.65, 1.75]],
+  ["rest$+.1", 6235183, 10.6, [0.52, 0.55, 1.0], [0.54, 0.58, 1.12]],
+  ["end", 6235181, 11.0, [0.5, 0.4, 1.0], [0.47, 0.38, 1.3]],
+  ["end.he", 6235197, 1.2, [0.52, 0.4, 1.05], [0.53, 0.4, 1.25]]
+ ],
+ "tracker": [
+  ["small", "ONE SMALL THING", "DID YOU SEE IT?", "y"],
+  ["hand.one", "ONE SMALL THING", "HIS HAND", "g"]
+ ],
+ "tracker_end": "end",
+ "music": [
+  ["hook", "heart$", "tender"],
+  ["up", "see", "lonely"],
+  ["see", "rest.he", "tender"],
+  ["rest.he", "end.he", "warm"],
+  ["end.he", "END", "tender"]
+ ],
+ "look": {"sat": 1.2, "gain": 1.14, "warm": 1.05, "cool": 0.97},
+ "sfx": [
+  ["353107", 1.1, 2.1, "hook$-.9", -24, 200],
+  ["heartbeat", 0, 1.7, "heart.heart", -9, 30],
+  ["397882", 3, 4.6, "up$-.2", -20, 200],
+  ["397882", 11, 14, "rest$-.2", -19, 200]
+ ],
+ "track_y": 200,
+ "track": [
+  ["pagetopractice", 0, "hook", "see"],
+  ["pagetopractice", 28, "see", "END"]
+ ],
+ "lines": [
+  {"id": "hook", "text": "This old dog is scared of the vet, and the vet knows it.", "after": 0.2},
+  {"id": "small", "text": "So he does one small thing that most people miss.", "after": 0.25},
+  {"id": "paw", "text": "First, he checks the paw."},
+  {"id": "eyes", "text": "Then the eyes."},
+  {"id": "teeth", "text": "Then the teeth.", "after": 0.2},
+  {"id": "heart", "text": "Then he listens to that old heart.", "after": 0.9},
+  {"id": "up", "text": "Halfway through, the dog gets nervous, and tries to get up.", "after": 0.2},
+  {"id": "calm", "text": "The vet doesn't get angry. He stays close, and waits.", "after": 0.4},
+  {"id": "see", "text": "Now, did you see it?", "after": 0.3},
+  {"id": "hand", "text": "One hand never stops holding him.", "after": 0.2},
+  {"id": "list", "text": "Under his chin. On his paw. On his head.", "after": 0.4},
+  {"id": "rest", "text": "And look at the dog now. He rests his whole head in that hand.", "after": 0.9},
+  {"id": "end", "text": "Nobody asked him to do that. He just knew,", "after": 0.05}
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "speed": 1.02,
+ "bpm": 112,
+ "key": ["mission", "cat", "skateboard", "other", "excited", "lies", "board", "face", "never", "leaving", "better", "tank", "last", "thinks", "sits", "king", "drivers", "who"],
+ "look": {"sat": 1.1, "gain": 1.05, "warm": 1.02},
+ "shots": [
+  ["hook", 6864866, 10.45, [0.55, 0.5, 1.05], [0.52, 0.5, 1.2]],
+  ["hook.teach", 6864861, 3.3, [0.42, 0.5, 1.15], [0.42, 0.48, 1.4]],
+  ["tease", 6864859, 14.4, [0.42, 0.5, 1.0], [0.4, 0.5, 1.08], {"speed": 0.6}],
+  ["one", 6864864, 5, [0.8, 0.5, 1.15], [0.79, 0.55, 1.3], {"whip": 1}],
+  ["one.excited", 6864864, 17.6, [0.2, 0.7, 1.9], [0.2, 0.72, 2.1]],
+  ["lie", 6864856, 1, [0.5, 0.72, 1.1], [0.5, 0.82, 1.45]],
+  ["two", 6864861, 0.2, [0.35, 0.55, 1.05], [0.38, 0.62, 1.25], {"whip": 1}],
+  ["face", 6864859, 12.0, [0.4, 0.5, 1.0], [0.42, 0.5, 1.12], {"speed": 0.6}],
+  ["face.never", 6864859, 10.45, [0.38, 0.36, 1.35], [0.38, 0.34, 1.5], {"punch": 1, "speed": 0.28}],
+  ["off", 6864862, 0, [0.42, 0.68, 1.15], [0.42, 0.75, 1.4]],
+  ["tank", 6864858, 6.7, [0.36, 0.55, 1.0], [0.38, 0.5, 1.15], {"whip": 1}],
+  ["tank.empty", 6864858, 8.7, [0.4, 0.5, 1.15], [0.44, 0.55, 1.3]],
+  ["last", 6864866, 4.4, [0.52, 0.55, 1.1], [0.55, 0.6, 1.25], {"whip": -1}],
+  ["slow", 6864859, 1.3, [0.45, 0.5, 1.0], [0.45, 0.5, 1.1]],
+  ["slow.thinks", 6864859, 3.1, [0.46, 0.5, 1.0], [0.48, 0.45, 1.15], {"speed": 0.6}],
+  ["pay", 6864853, 1.0, [0.47, 0.6, 1.0], [0.5, 0.62, 1.25]],
+  ["ride", 6864853, 3.3, [0.52, 0.58, 1.0], [0.54, 0.58, 1.1]],
+  ["ride.two", 6864853, 4.6, [0.55, 0.5, 1.5], [0.56, 0.48, 1.7], {"punch": 1}],
+  ["end", 6864866, 8.84, [0.45, 0.55, 1.0], [0.55, 0.5, 1.05]]
+ ],
+ "tracker": [
+  ["tease", "CAT TRAINING", "0%", "y"],
+  ["lie+.2", "CAT TRAINING", "-10%", "r"],
+  ["two.board", "CAT TRAINING", "20%", "y"],
+  ["off.leaving", "CAT TRAINING", "-50%", "r"],
+  ["tank.fish", "CAT TRAINING", "-100%", "r"],
+  ["slow", "CAT TRAINING", "THINKING...", "y"],
+  ["pay.king", "CAT TRAINING", "COMPLETE!", "g"],
+  ["end", "WHO TRAINED WHO?", "CAT 1 - GIRLS 0", "w"]
+ ],
+ "music": [
+  ["hook", "face", "playful"],
+  ["face", "off", "tense"],
+  ["off", "slow", "playful"],
+  ["slow", "slow$", "tense"],
+  ["pay", "ride", "drive"],
+  ["ride", "END", "drive"]
+ ],
+ "hush": [
+  ["face$", "off"],
+  ["slow$", "pay"]
+ ],
+ "sfx": [
+  ["401930", 0, 0.6, "tease$", -14],
+  ["390244", 8, 9.6, "two+.3", -22],
+  ["412017", 0, 1.7, "face$-.05", -10],
+  ["390244", 8.2, 10.4, "last", -23],
+  ["353107", 1.1, 2.1, "slow+.1", -17, 200],
+  ["213346", 2, 4.2, "slow$", -15, 60],
+  ["390244", 13, 15.8, "ride", -19],
+  ["372900", 0, 0.9, "ride$-.05", -15]
+ ],
+ "track_y": 195,
+ "track": [
+  ["mischief", 0, "hook", "pay"],
+  ["funkeriffic", 2, "pay", "END", 1]
+ ],
+ "lines": [
+  {"id": "hook", "text": "These two sisters have one mission. Teach this cat to skateboard.", "after": 0.12},
+  {"id": "tease", "text": "The cat has other plans.", "after": 0.25},
+  {"id": "one", "text": "Step one. Get him excited."},
+  {"id": "lie", "text": "He lies down.", "after": 0.45},
+  {"id": "two", "text": "Step two. Put him on the board."},
+  {"id": "face", "text": "This is the face of a cat who never agreed to this.", "after": 0.5},
+  {"id": "off", "text": "One paw down. And he's leaving.", "after": 0.2},
+  {"id": "tank", "text": "Because he found something better. An empty fish tank.", "after": 0.35},
+  {"id": "last", "text": "So they try one last time."},
+  {"id": "slow", "text": "He sniffs it. He thinks about it.", "after": 0.55},
+  {"id": "pay", "text": "And he sits down, like a king.", "after": 0.3},
+  {"id": "ride", "text": "He's not skateboarding. He just got two drivers.", "after": 0.35},
+  {"id": "end", "text": "So who trained who? Because,", "after": 0.04}
+ ]
+}

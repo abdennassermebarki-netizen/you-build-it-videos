@@ -1,0 +1,76 @@
+{
+ "speed": 1.0,
+ "bpm": 104,
+ "key": ["dad", "crib", "sleep", "screw", "big", "up", "tire", "play", "tired", "mom's", "kiss", "silence", "this", "trampoline"],
+ "shots": [
+  ["hook", 7509037, 0.3, [0.5, 0.45, 1.05], [0.5, 0.42, 1.25]],
+  ["hook.this", 7509042, 2, [0.45, 0.6, 1.2], [0.5, 0.62, 1.45]],
+  ["hook.so", 7509039, 0.4, [0.42, 0.4, 1], [0.42, 0.38, 1.15]],
+  ["screw", 7509037, 9, [0.5, 0.42, 1.4], [0.5, 0.42, 1.75]],
+  ["moment", 7509032, 4.7, [0.33, 0.4, 1], [0.36, 0.35, 1.1], {"whip": 1}],
+  ["lift", 7509032, 7.0, [0.37, 0.5, 1], [0.43, 0.6, 1.2]],
+  ["up", 7509039, 17.8, [0.53, 0.72, 1.25], [0.53, 0.68, 1.6]],
+  ["tire", 7509040, 0.4, [0.5, 0.58, 1.05], [0.55, 0.6, 1.2], {"whip": 1}],
+  ["play", 7509033, 0.3, [0.55, 0.6, 1], [0.5, 0.6, 1.1]],
+  ["play.and", 7509040, 10.3, [0.55, 0.6, 1.1], [0.55, 0.62, 1.25]],
+  ["play.and#2", 7509033, 13, [0.4, 0.5, 1], [0.42, 0.45, 1.15]],
+  ["who", 7509033, 8.5, [0.75, 0.45, 1.1], [0.75, 0.38, 1.4]],
+  ["who.is", 7509033, 15.2, [0.42, 0.5, 1.0], [0.45, 0.5, 1.2]],
+  ["mom", 7509028, 3.2, [0.22, 0.45, 1], [0.22, 0.42, 1.2], {"whip": -1}],
+  ["kiss", 7509030, 1.7, [0.45, 0.5, 1.05], [0.45, 0.5, 1.2]],
+  ["kiss.a#2", 7509030, 17.0, [0.52, 0.45, 1.15], [0.52, 0.42, 1.3]],
+  ["kiss.back", 7509028, 8.6, [0.42, 0.6, 1], [0.42, 0.65, 1.1]],
+  ["quiet", 7509028, 0.0, [0.6, 0.6, 1], [0.6, 0.85, 1.35], {"speed": 0.32}],
+  ["until", 7509025, 12.2, [0.57, 0.5, 1], [0.57, 0.48, 1.08], {"punch": 1}],
+  ["until$", 7509025, 8.2, [0.57, 0.38, 1.45], [0.57, 0.34, 1.7]],
+  ["tramp", 7509031, 2, [0.55, 0.52, 1.5], [0.55, 0.52, 1.7]],
+  ["tramp.he", 7509025, 9.3, [0.57, 0.42, 1.3], [0.57, 0.36, 1.6]],
+  ["tramp$", 7509025, 0.2, [0.56, 0.38, 1.5], [0.56, 0.34, 1.7]],
+  ["end", 7509037, 6, [0.5, 0.45, 1.1], [0.5, 0.45, 1.15]]
+ ],
+ "tracker": [
+  ["lift.and", "TRY 1: DAD", "ASLEEP?", "y"],
+  ["up", "TRY 1: DAD", "NOPE", "r"],
+  ["tire", "TRY 2: PLAY", "ASLEEP?", "y"],
+  ["who.only", "TRY 2: PLAY", "NOPE", "r"],
+  ["mom", "TRY 3: MOM", "ASLEEP?", "y"],
+  ["until", "TRY 3: MOM", "NOT EVEN CLOSE", "r"]
+ ],
+ "tracker_end": "end",
+ "music": [
+  ["hook", "mom", "playful"],
+  ["mom", "quiet", "tender"],
+  ["until", "END", "playful"]
+ ],
+ "look": {"sat": 1.15, "gain": 1.25, "warm": 1.03, "cool": 1.0},
+ "sfx": [
+  ["386208", 0, 1.0, "hook.building", -27, 300],
+  ["386206", 0, 1.2, "screw$-.35", -15, 200],
+  ["388407", 0, 1.7, "until-.1", -13, 150],
+  ["60606", 0, 1.3, "tramp$-.1", -15, 150]
+ ],
+ "hush": [
+  ["quiet", "until"]
+ ],
+ "track_y": 200,
+ "track": [
+  ["bunnyfriend", 0, "hook", "quiet"],
+  ["bunnyfriend", 24, "until", "END", 1]
+ ],
+ "lines": [
+  {"id": "hook", "text": "Dad spent all day building this crib, so the baby would finally sleep.", "after": 0.2},
+  {"id": "screw", "text": "Every screw, nice and tight.", "after": 0.25},
+  {"id": "moment", "text": "Then comes the big moment.", "after": 0.15},
+  {"id": "lift", "text": "Up he goes, and into the crib.", "after": 0.25},
+  {"id": "up", "text": "And he stands right back up.", "after": 0.3},
+  {"id": "tire", "text": "So Dad tries to tire him out.", "after": 0.15},
+  {"id": "play", "text": "They play. And play. And play.", "after": 0.2},
+  {"id": "who", "text": "But only one of them is getting tired.", "after": 0.25},
+  {"id": "mom", "text": "Now it's Mom's turn.", "after": 0.12},
+  {"id": "kiss", "text": "A hug. A kiss. Back in the crib.", "after": 0.3},
+  {"id": "quiet", "text": "And finally, silence.", "after": 1.0},
+  {"id": "until", "text": "Until this.", "after": 0.9},
+  {"id": "tramp", "text": "Dad didn't build a bed. He built a trampoline.", "after": 0.6},
+  {"id": "end", "text": "And to think,", "after": 0.05}
+ ]
+}
