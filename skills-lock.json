@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "find-skills": {
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "hyperframes": {
+      "commit": "70b8ac7b45268d4d0d74bfab963c7f0e70be517a",
+      "computedHash": "f1781d835778723abead329ab00af6539c2110d47b760525a4e27b59a054e122",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "reanimate": {
+      "commit": "3f7a55a2986a84ca2173e86ee9127eefe31d046d",
+      "computedHash": "5c7f0f2362037d5a45ae799c54ae427631d797c2b8ce0c32cdfde111883b3e1c",
+      "skillPath": "skills/reanimate/SKILL.md",
+      "source": "niazmorshed2007/reanimate",
+      "sourceType": "github"
+    },
+    "style-sampling": {
+      "commit": "70b8ac7b45268d4d0d74bfab963c7f0e70be517a",
+      "computedHash": "96cacb20672c82ab43a9fdd1c1163c5b04e672c16e479c4ede66956172634c96",
+      "skillPath": "skills/style-sampling/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

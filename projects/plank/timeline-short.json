@@ -1,0 +1,63 @@
+{
+ "duration": 25.4,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Hold a plank every single day, for thirty days! Watch this!",
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 4.23,
+   "next": 4.404
+  },
+  {
+   "id": "d1",
+   "text": "Day one! Twelve seconds! And, he's down!",
+   "scene": 4.404,
+   "start": 4.464,
+   "end": 7.142,
+   "next": 7.275
+  },
+  {
+   "id": "form",
+   "text": "Elbows under your shoulders! Squeeze your belly! Don't drop your hips!",
+   "scene": 7.275,
+   "start": 7.335,
+   "end": 10.865,
+   "next": 11.103
+  },
+  {
+   "id": "d10",
+   "text": "Day ten! Thirty seconds! Too hard? Put your knees down!",
+   "scene": 11.103,
+   "start": 11.163,
+   "end": 14.489,
+   "next": 14.691
+  },
+  {
+   "id": "d20",
+   "text": "Day twenty! Forty five seconds! And look, less shaking!",
+   "scene": 14.691,
+   "start": 14.751,
+   "end": 17.989,
+   "next": 18.28
+  },
+  {
+   "id": "d30",
+   "text": "Day thirty! One! Full! Minute!",
+   "scene": 18.28,
+   "start": 18.34,
+   "end": 20.694,
+   "next": 21.868
+  },
+  {
+   "id": "cta",
+   "text": "So, how long can you hold? Comment your time!",
+   "scene": 21.868,
+   "start": 21.928,
+   "end": 24.475,
+   "next": 25.218
+  }
+ ]
+}

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Making popcorn</title></head><body>
+<script type="module">
+// Original cartoon short: three corn kernels mistake a frying pan for a beach vacation.
+// World space is 1080x1920 (portrait); the camera reframes the same world for 16:9.
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, Easing, createRng, TAU } from "/core/runtime/motion.js";
+
+const TL = await (await fetch(new URL("./timeline.json", import.meta.url))).json();
+const L = Object.fromEntries(TL.lines.map((l) => [l.id, l])), DUR = TL.duration;
+const POP1 = L.hair.end + 0.2, POP2 = L.next.end + 0.15, POUR = L.tall.end + 0.1;
+const GRAB = L.bye.start + 0.25;
+// Hard-cut shot list: [start, set, camera x, y, zoom]
+const SHOTS = [
+  [0, "pan", 540, 1010, 1], [L.pan.start - 0.1, "pan", 775, 1130, 2.0], [L.ruin.start - 0.06, "pan", 325, 1110, 2.0],
+  [L.jumpy.start - 0.15, "pan", 540, 1190, 1.55], [L.face.start - 0.08, "pan", 775, 1130, 2.25], [L.hair.start - 0.06, "pan", 540, 1230, 2.1],
+  [POP1, "pan", 540, 1010, 1], [L.fluffy.start - 0.08, "glam", 540, 1200, 1.75], [L.cloud.start - 0.08, "pan", 775, 1130, 2.0],
+  [L.next.start - 0.08, "pan", 370, 1130, 1.7], [POP2, "pan", 540, 1010, 1], [L.tall.start - 0.08, "pan", 350, 1090, 1.6],
+  [POUR, "pan", 540, 1010, 1], [L.butter.start - 0.05, "pan", 775, 1130, 2.25], [L.fancy.start - 0.05, "pan", 440, 1130, 1.5],
+  [L.movie.start - 0.25, "sofa", 540, 1010, 1], [L.bottom.start - 0.08, "deep", 540, 1000, 1.25], [L.wave.start - 0.25, "sofa", 540, 1010, 1],
+  [L.notwave.start - 0.08, "deep", 540, 1000, 1.7], [L.bye.start - 0.2, "sofa", 540, 1010, 1], [L.glad.start - 0.4, "deep", 540, 1000, 1.25],
+];
+
+const st = new ExplainerStage({
+  id: "making-popcorn", title: "Making popcorn", duration: DUR, fps: 30, aspect: "9:16", bgm: "bento_warm", bg: "#F2C879",
+  events: [
+    { t: POP1 - 0.9, sfx: "riser", gain: 0.25 }, { t: POP1, sfx: "pop", gain: 1 }, { t: POP1 + 0.02, sfx: "sub_drop", gain: 0.35 }, { t: POP1 + 0.85, sfx: "stamp", gain: 0.3 },
+    { t: L.fluffy.start - 0.08, sfx: "chime", gain: 0.55 }, { t: POP2, sfx: "pop", gain: 1 }, { t: POP2 + 0.85, sfx: "stamp", gain: 0.3 },
+    { t: POUR + 0.1, sfx: "whoosh", gain: 0.3 }, { t: L.movie.start - 0.25, sfx: "whoosh", gain: 0.4 }, { t: L.wave.start, sfx: "whoosh", gain: 0.3 },
+    { t: GRAB + 0.45, sfx: "click", gain: 0.5 }, { t: GRAB + 0.7, sfx: "whoosh", gain: 0.45 }, { t: L.glad.end + 0.35, sfx: "sub_drop", gain: 0.4 },
+  ],
+});
+const { ctx } = st;
+const INK = "#46210F";
+const on = (t, a, d = 0.3, e = Easing.easeOutCubic) => e(clamp((t - a) / d, 0, 1));
+const at = (x, y, sx, sy, r, fn) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(sx, sy); fn(); ctx.restore(); };
+const fillS = (c, w = 0, o = INK) => { ctx.fillStyle = c; ctx.fill(); if (w) { ctx.strokeStyle = o; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); } };
+const ell = (x, y, rx, ry, c, w = 0, o = INK) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, TAU); fillS(c, w, o); };
+const poly = (pts, c, w = 0, o = INK) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); fillS(c, w, o); };
+const rr = (x, y, w, h, r, c, lw = 0, o = INK) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); fillS(c, lw, o); };
+const path = (pts, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(...pts[0]); if (pts.length === 3) ctx.quadraticCurveTo(...pts[1], ...pts[2]); else pts.slice(1).forEach((p) => ctx.lineTo(...p)); ctx.stroke(); };
+const step = (t, fps = 12) => Math.floor(t * fps + 1e-6) / fps; // cartoons hold poses "on twos"
+
+// ---------- voices drive the mouths ----------
+const talk = (who, t) => { const l = TL.lines.find((q) => q.who === who && t >= q.start && t < q.end); return l ? l.mouth[Math.min(l.mouth.length - 1, Math.floor(step(t - l.start, 15) * 30))] : 0; };
+
+// ---------- characters ----------
+const LOOK = {
+  dot: { body: "#F59A2E", shade: "#DB7C1B", brow: "#7A2E12", mouth: "smile" },
+  pip: { body: "#FFD23F", shade: "#F0B21F", brow: "#A8650F", mouth: "smile" },
+  gus: { body: "#E3A72B", shade: "#C2851A", brow: "#5A2A12", mouth: "flat" },
+};
+const puffs = [[-92, -70, 78], [-30, -138, 84], [56, -128, 80], [104, -52, 76], [84, 34, 70], [-84, 26, 72], [0, 52, 78]];
+function face(who, o) {
+  const c = LOOK[who], { m = 0, lx = 0, ly = 0, wide = 0, laugh = 0, blink = 0, brow = 0 } = o, ex = who === "gus" ? 38 : 41;
+  for (const s of [-1, 1]) {
+    const x = s * ex, r = 31 + wide * 8;
+    if (laugh || blink) path(laugh ? [[x - 26, -22], [x, -54], [x + 26, -22]] : [[x - 27, -30], [x, -18], [x + 27, -30]], INK, 9);
+    else {
+      ell(x, -32, r * 0.92, r * 1.12, "#FFFFFF", 6);
+      ell(x + lx * 13, -32 + ly * 15, wide ? 9 : 14, wide ? 10 : 16, "#2A130A"); ell(x + lx * 13 + 4, -38 + ly * 15, 4.5, 4.5, "#FFFFFF");
+      if (who === "gus" && !wide) { ctx.save(); ctx.beginPath(); ctx.ellipse(x, -32, r * 0.92 + 3, r * 1.12 + 3, 0, 0, TAU); ctx.clip(); ctx.fillStyle = c.shade; ctx.fillRect(x - 45, -80, 90, 36); ctx.restore(); path([[x - 30, -44], [x + 30, -44]], INK, 7); }
+      if (who === "dot") for (const k of [0, 1]) path([[x + s * (22 + k * 7), -56 + k * 14], [x + s * (38 + k * 8), -68 + k * 18]], INK, 6);
+    }
+    const by = -84 - wide * 14 - brow * 10, tilt = who === "gus" ? 9 : -6 - brow * 6;
+    path([[x - s * 26, by + tilt], [x, by - 9], [x + s * 26, by - tilt * 0.4]], c.brow, who === "gus" ? 17 : 10);
+  }
+  const my = who === "gus" ? 45 : 34, open = Math.max(m, laugh ? 0.55 : 0);
+  if (open > 0.12) {
+    const w = 25 + 13 * (1 - open) + (laugh ? 12 : 0), h = 10 + 34 * open;
+    const lips = new Path2D(); lips.moveTo(-w, my - 6); lips.quadraticCurveTo(0, my - 14, w, my - 6); lips.quadraticCurveTo(w * 0.9, my + h, 0, my + h); lips.quadraticCurveTo(-w * 0.9, my + h, -w, my - 6);
+    ctx.save(); ctx.clip(lips); ctx.fillStyle = "#6B1420"; ctx.fillRect(-60, my - 30, 120, 100); ctx.fillStyle = "#fff"; ctx.fillRect(-60, my - 22, 120, 20); ell(0, my + h + 4, w * 0.62, h * 0.42, "#F0637A"); ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineJoin = "round"; ctx.stroke(lips);
+  } else path(c.mouth === "flat" ? [[-20, my + 6], [0, my], [20, my + 7]] : wide ? [[-13, my + 8], [0, my - 2], [13, my + 8]] : [[-24, my], [0, my + 20], [24, my]], INK, 8);
+  if (who === "gus") { ctx.beginPath(); ctx.moveTo(0, 8); ctx.bezierCurveTo(26, 0, 52, 14, 62, 36); ctx.bezierCurveTo(36, 38, 14, 34, 0, 26); ctx.bezierCurveTo(-14, 34, -36, 38, -62, 36); ctx.bezierCurveTo(-52, 14, -26, 0, 0, 8); fillS(c.brow, 5); }
+  if (who === "pip") for (const s of [-1, 1]) for (const k of [0, 1, 2]) ell(s * (62 + (k % 2) * 13), 10 + k * 7, 4, 4, "#D98A12");
+  if (who === "dot") for (const s of [-1, 1]) ell(s * 70, 14, 15, 9, "rgba(240,80,70,.45)");
+}
+function flower(x, y, s) { at(x, y, s, s, 0.2, () => { for (let i = 0; i < 5; i++) ell(Math.cos((i / 5) * TAU) * 24, Math.sin((i / 5) * TAU) * 24, 19, 19, "#FF5D8F", 5); ell(0, 0, 14, 14, "#FFE27A", 5); }); }
+// (x, y) is where the character touches the ground
+function actor(who, x, y, t, o = {}) {
+  const { s = 1, popped = 0, rot = 0, swell = 0, butter = 0, shadow = 1 } = o, c = LOOK[who], m = o.m ?? talk(who, t), ph = { dot: 0.4, pip: 1.7, gus: 2.6 }[who];
+  const blink = (t + ph) % 2.7 < 0.1 ? 1 : 0, q = o.sq ?? 0, sy = s * (1 + 0.06 * m - q + swell * 0.12), sx = s * (1 - 0.045 * m + q + swell * 0.22);
+  if (shadow) ell(x, y + 4, (popped ? 120 : 82) * s, 20 * s, "rgba(50,15,5,.3)");
+  at(x, y, sx, sy, rot + 0.02 * Math.sin(step(t) * 3 + ph), () => {
+    if (popped) {
+      ctx.translate(0, -150);
+      ctx.beginPath(); ctx.ellipse(6, 118, 52, 32, 0, 0, TAU); fillS("#B8701B", 7);
+      puffs.forEach(([a, b, r]) => ell(a, b, r, r, INK)); puffs.forEach(([a, b, r]) => ell(a, b, r - 7, r - 7, "#FFF6DF"));
+      ell(0, -30, 118, 100, "#FFF6DF"); for (const [a, b, r, k] of [[-118, -40, 34, 2.4], [40, -178, 30, 3.6], [130, -30, 30, 5.4], [-88, 60, 30, 1.2]]) { ctx.strokeStyle = "#E6C98C"; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(a, b, r, k, k + 1.5); ctx.stroke(); }
+      if (butter > 0) { ctx.globalAlpha *= Math.min(1, butter * 2); ctx.beginPath(); ctx.moveTo(-108, -112); ctx.bezierCurveTo(-60, -232, 70, -232, 118, -104); const d = 60 * butter; ctx.bezierCurveTo(112, -104 + d, 84, -104 + d, 80, -118); ctx.bezierCurveTo(66, -138, 48, -120, 44, -112 + d * 0.3); ctx.bezierCurveTo(20, -132, -12, -138, -30, -122); ctx.bezierCurveTo(-52, -112 + d * 0.7, -76, -110 + d, -80, -112); ctx.closePath(); fillS("#FFC928"); path([[-60, -160], [-20, -196], [30, -196]], "#FFF0A8", 10); ctx.globalAlpha = 1; }
+      ctx.translate(0, -12);
+    } else {
+      ctx.translate(0, -118);
+      ctx.beginPath(); ctx.moveTo(0, 118); ctx.bezierCurveTo(-44, 116, -106, 30, -106, -46); ctx.bezierCurveTo(-106, -118, -50, -136, 0, -122); ctx.bezierCurveTo(50, -136, 106, -118, 106, -46); ctx.bezierCurveTo(106, 30, 44, 116, 0, 118); ctx.closePath();
+      ctx.save(); fillS(c.body, 14); ctx.clip(); ctx.fillStyle = c.shade; ctx.beginPath(); ctx.ellipse(74, 24, 70, 140, 0.35, 0, TAU); ctx.fill(); ctx.fillStyle = c.body; ctx.beginPath(); ctx.ellipse(12, -20, 92, 130, 0.12, 0, TAU); ctx.fill(); ell(0, 124, 74, 50, "#FFEFC2"); ell(-66, -78, 16, 26, "rgba(255,255,255,.55)"); if (swell) { ctx.fillStyle = `rgba(255,70,30,${0.45 * swell})`; ctx.fillRect(-150, -160, 300, 320); } ctx.restore();
+      if (who === "pip") { path([[0, -124], [-6, -160], [-30, -170]], INK, 13); path([[0, -124], [8, -158], [30, -164]], INK, 13); path([[0, -124], [-6, -160], [-30, -170]], "#6FB23C", 6); path([[0, -124], [8, -158], [30, -164]], "#6FB23C", 6); }
+      ctx.translate(0, 8);
+    }
+    face(who, { m, blink: o.wide || o.laugh ? 0 : blink, ...o });
+    if (who === "dot") flower(popped ? 96 : 70, popped ? -108 : -112, popped ? 1.15 : 0.95);
+  });
+}
+
+// ---------- hand ----------
+function hand(x, y, r, s, pinch, wig = 0) {
+  at(x, y, s, s, r, () => {
+    const F = pinch
+      ? [[[62, -30], [120, -120], [66, -196], [14, -222]], [[20, -50], [70, -150], [30, -210], [4, -232]], [[-60, 6], [-104, -92], [-62, -180], [-16, -216]]]
+      : [[[-58, -40], [-92 - wig, -182]], [[-20, -60], [-32 - wig, -226]], [[24, -60], [36 - wig, -220]], [[62, -40], [96 - wig, -172]], [[-66, 30], [-164, -24 - wig * 0.4]]];
+    path([[0, 60], [0, 1500]], INK, 138); path([[0, 60], [0, 1500]], "#8D5535", 122);
+    F.forEach((f) => { ctx.strokeStyle = INK; ctx.lineWidth = 66; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); f.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); });
+    rr(-92, -74, 184, 190, 74, "#8D5535", 14);
+    F.forEach((f) => { ctx.strokeStyle = "#8D5535"; ctx.lineWidth = 50; ctx.beginPath(); f.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); });
+    rr(-84, -66, 168, 174, 68, "#8D5535"); path([[-40, 40], [0, 62], [48, 34]], "#6E3E24", 7);
+    rr(-112, 210, 224, 1400, 30, "#2E8C8A", 14); for (let k = 0; k < 6; k++) rr(-105, 300 + k * 130, 210, 52, 0, "#F6E3B4"); rr(-124, 196, 248, 62, 28, "#24706F", 12);
+  });
+}
+
+// ---------- sets ----------
+const X0 = -1500, WW = 4100;
+function kitchen(t) {
+  ctx.fillStyle = "#F4CF86"; ctx.fillRect(X0, -900, WW, 2100);
+  for (let i = 0; i < 26; i++) for (let j = 0; j < 4; j++) rr(X0 + i * 165 + (j % 2) * 82, 700 + j * 92, 151, 80, 10, "#FBE3B0");
+  rr(90, 130, 560, 500, 26, "#8A4B2A", 12); ctx.save(); ctx.beginPath(); ctx.rect(122, 162, 496, 436); ctx.clip(); const g = ctx.createLinearGradient(0, 162, 0, 600); g.addColorStop(0, "#FF9E6B"); g.addColorStop(1, "#FFDF9C"); ctx.fillStyle = g; ctx.fillRect(122, 162, 496, 436); ell(470, 470, 74, 74, "#FFF1C9"); ell(210, 610, 190, 110, "#C65F54"); ell(520, 640, 230, 120, "#A8484C"); ctx.restore();
+  ctx.fillStyle = "#8A4B2A"; ctx.fillRect(360, 162, 20, 436); rr(60, 606, 620, 40, 12, "#A65E36", 10);
+  rr(770, 250, 900, 30, 8, "#8A4B2A", 10); rr(815, 120, 92, 130, 18, "#2E8C8A", 10); rr(805, 104, 112, 32, 10, "#F6E3B4", 9); rr(940, 160, 78, 90, 14, "#E4574C", 10); path([[980, 160], [968, 96], [930, 78]], "#4F8A3C", 12); path([[980, 160], [992, 84], [1032, 70]], "#4F8A3C", 12);
+  ctx.fillStyle = "#1F5E63"; ctx.fillRect(X0, 1068, WW, 1900); ctx.fillStyle = "#2E8C8A"; ctx.fillRect(X0, 1068, WW, 66);
+  rr(-70, 1500, 1220, 70, 30, "#16383C", 10); for (let i = 0; i < 4; i++) { rr(150 + i * 230, 1700, 96, 96, 48, "#F6E3B4", 11); path([[198 + i * 230, 1712], [198 + i * 230, 1740]], INK, 10); }
+  const f = step(t, 10); for (let i = 0; i < 15; i++) { const x = 190 + i * 50, h = 62 + 24 * Math.sin(f * 23 + i * 2.3); ctx.beginPath(); ctx.moveTo(x - 25, 1510); ctx.quadraticCurveTo(x - 20, 1510 - h * 0.6, x, 1510 - h); ctx.quadraticCurveTo(x + 20, 1510 - h * 0.6, x + 25, 1510); fillS("#4FC3F7"); ell(x, 1500, 11, 20, "#E3F8FF"); }
+}
+function pan(t) {
+  path([[980, 1250], [1700, 1130]], INK, 92); path([[980, 1250], [1700, 1130]], "#8A4B2A", 74);
+  ctx.beginPath(); ctx.moveTo(30, 1235); ctx.bezierCurveTo(60, 1420, 160, 1468, 300, 1468); ctx.lineTo(780, 1468); ctx.bezierCurveTo(920, 1468, 1020, 1420, 1050, 1235); ctx.closePath(); fillS("#C9392F", 14);
+  path([[130, 1370], [180, 1425], [260, 1436]], "#EE7A62", 14);
+  ell(540, 1235, 512, 200, "#E4574C", 14); ell(540, 1240, 470, 172, "#3A3F4C", 9); ell(540, 1258, 420, 138, "#565D6E");
+  for (let i = 0; i < 9; i++) { const v = (t * 1.3 + i * 0.37) % 1, a = i * 2.4; ctx.strokeStyle = `rgba(255,226,140,${0.8 * (1 - v)})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(540 + Math.cos(a) * 340, 1265 + Math.sin(a) * 100, 8 + v * 22, 4 + v * 10, 0, 0, TAU); ctx.stroke(); }
+}
+const steam = (t) => { for (let i = 0; i < 5; i++) { const v = (t * 0.32 + i * 0.2) % 1, x = 190 + i * 178; ctx.globalAlpha = 0.3 * Math.sin(v * Math.PI); path([[x, 1090 - v * 330], [x + 44 * Math.sin(t * 2 + i), 1030 - v * 330], [x, 960 - v * 330]], "#FFFFFF", 26); } ctx.globalAlpha = 1; };
+const pr = createRng(5), PILE = Array.from({ length: 58 }, (_, i) => [pr(), pr(), pr() * TAU, 0.85 + pr() * 0.4]);
+const corn = (x, y, s, r) => at(x, y, s, s, r, () => { [[-34, 0, 36], [12, -32, 40], [36, 18, 34], [-6, 30, 34]].forEach(([a, b, q]) => ell(a, b, q, q, INK)); [[-34, 0, 30], [12, -32, 34], [36, 18, 28], [-6, 30, 28]].forEach(([a, b, q]) => ell(a, b, q, q, "#FFF1CC")); ell(4, 2, 28, 26, "#FFF1CC"); ell(2, 6, 11, 9, "#D99A3A"); path([[-46, -10], [-36, -22], [-22, -22]], "#FFC928", 9); });
+function sofaSet(t) {
+  ctx.fillStyle = "#2B2350"; ctx.fillRect(X0, -900, WW, 3800); for (let i = 0; i < 30; i++) { ctx.fillStyle = "#322A5E"; ctx.fillRect(X0 + i * 140, -900, 62, 2000); }
+  rr(110, 420, 260, 200, 10, "#5B4A9C", 11); ell(240, 540, 60, 50, "#FFB45E"); rr(690, 380, 230, 270, 10, "#5B4A9C", 11); poly([[720, 620], [805, 450], [890, 620]], "#3FA7A0");
+  rr(-420, 760, 1920, 900, 110, "#B9414A", 14); rr(-350, 830, 850, 620, 80, "#D2545B", 12); rr(580, 830, 850, 620, 80, "#D2545B", 12); rr(-520, 1390, 2120, 330, 80, "#C74A52", 14); ctx.fillStyle = "#1B1538"; ctx.fillRect(X0, 1716, WW, 1300); ell(540, 1736, 1100, 46, "#120E28");
+}
+function bowlBack() { ell(540, 1250, 400, 118, "#8E1F27", 14); }
+function bowlFront(t) {
+  for (let i = 0; i < 26; i++) { const [a, , r, s] = PILE[i]; const u = (i + 0.5) / 26; corn(180 + u * 720, 1262 + 52 * Math.sin(u * Math.PI) + (a - 0.5) * 24, s * 1.05, r); }
+  ctx.beginPath(); ctx.moveTo(140, 1262); ctx.quadraticCurveTo(540, 1462, 940, 1262); ctx.lineTo(850, 1610); ctx.quadraticCurveTo(540, 1700, 230, 1610); ctx.closePath(); ctx.save(); fillS("#FFF6E4", 14); ctx.clip();
+  for (let i = 0; i < 5; i++) poly([[158 + i * 170, 1200], [246 + i * 170, 1200], [300 + i * 122, 1720], [236 + i * 122, 1720]], "#E4574C"); ctx.fillStyle = "rgba(43,35,80,.18)"; ctx.fillRect(690, 1200, 300, 520); ctx.restore();
+}
+const tvGlow = (t) => { const f = 0.5 + 0.5 * Math.sin(step(t, 5) * 9.1); ctx.fillStyle = `rgba(${90 + 70 * f},${170 + 30 * f},255,${0.1 + 0.07 * f})`; ctx.fillRect(X0, -900, WW, 3800); };
+
+// ---------- acting ----------
+const hop = (t, t0, h, d) => { const u = clamp((t - t0) / d, 0, 1); return h * 4 * u * (1 - u); };
+const land = (t, t1) => (t < t1 ? 0 : 0.24 * Math.exp(-(t - t1) * 7) * Math.cos((t - t1) * 24));
+function cast(t) {
+  const p1 = t >= POP1, p2 = t >= POP2, jig = step(t, 15), hot = clamp((t - L.jumpy.start) / (POP1 - L.jumpy.start), 0, 1);
+  const nextOn = t >= L.next.start && !p2, but = t < POUR + 0.5 ? 0 : on(t, POUR + 0.5, 1.6);
+  // Gus: right side, unimpressed; checks on whoever is misbehaving
+  const gusShock = (t > POP1 && t < POP1 + 1.1) || (t > POP2 && t < POP2 + 1);
+  const gl = t < L.pan.start ? [0, 0.1] : t < L.jumpy.start ? [-0.9, 0] : t < L.next.start ? [-0.95, 0.35] : t > POUR && t < L.butter.start ? [0, -1] : [-0.9, 0];
+  if (t > L.butter.start - 0.05 && t < L.fancy.start) gl[0] = 0;
+  // Dot: left side
+  const dy = p2 ? hop(t, POP2, 640, 0.85) : nextOn ? Math.abs(Math.sin((t - L.next.start) * 9)) * 46 : 0;
+  const dl = p2 ? land(t, POP2 + 0.85) : 0;
+  const dotO = { popped: p2, lx: t < L.pan.start ? 0.3 : t < POP1 + 0.4 ? 0.95 : t > POUR - 0.1 && t < POUR + 0.8 ? 0.2 : 0.8, ly: t > POUR - 0.1 && t < POUR + 0.8 ? -1 : 0.2, wide: t > POP1 && t < L.amazing.start - 0.1 ? 1 : 0, brow: nextOn ? 1 : 0.2, sq: dl, rot: p2 ? (1 - clamp((t - POP2) / 0.85, 0, 1)) * -TAU : 0, butter: but, laugh: (t > L.beach.start + 1.95 && t < L.pan.start) || (t > L.fluffy.start && t < L.next.start) || (t > L.fancy.end - 0.1) ? 1 : 0, s: p2 ? 0.92 : 1 };
+  if (t < POP2 && t > L.next.end - 0.25) dotO.swell = 0.7;
+  actor("dot", 315, 1235 - dy, t, { ...dotO, shadow: dy < 40 });
+  actor("gus", 790, 1240, t, { lx: gl[0], ly: gl[1], wide: gusShock ? 1 : 0, brow: gusShock ? 1 : -0.4, sq: gusShock ? -0.05 : 0 });
+  const shake = p1 ? 0 : hot * 11 * Math.sin(jig * 61), jump = !p1 && t > L.jumpy.start ? Math.abs(Math.sin((t - L.jumpy.start) * 7)) * 30 * (1 - hot * 0.6) : 0;
+  const py = p1 ? hop(t, POP1, 760, 0.85) : jump, pl = p1 ? land(t, POP1 + 0.85) : 0;
+  actor("pip", 548 + shake, 1345 - py, t, { popped: p1, swell: p1 || t < L.hair.start ? 0 : 0.35 + 0.65 * on(t, L.hair.start, 1.6), lx: p1 ? (t > POUR - 0.1 && t < POUR + 1 ? 0 : 0.2 * Math.sin(t * 2)) : t > L.jumpy.start ? 0 : -0.3, ly: t > POUR - 0.1 && t < POUR + 1.2 ? -1 : t > L.hair.start && !p1 ? -1 : 0, wide: t > L.jumpy.start && !p1 ? 1 : 0, sq: pl, rot: p1 ? (1 - clamp((t - POP1) / 0.85, 0, 1)) * TAU : 0, butter: but, laugh: (t > L.pan.start - 0.3 && t < L.pan.start) || (t > L.fluffy.end - 0.1 && t < L.next.start) || (t > L.fancy.start) ? 1 : 0, s: p1 ? 0.92 : 1, shadow: py < 40 });
+}
+function burst(t, T, x, y) {
+  const u = (t - T) / 0.5; if (u < 0 || u > 1) return; const e = Easing.easeOutCubic(u); ctx.globalAlpha = 1 - u;
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; path([[x + Math.cos(a) * (90 + 220 * e), y + Math.sin(a) * (90 + 220 * e)], [x + Math.cos(a) * (150 + 330 * e), y + Math.sin(a) * (150 + 330 * e)]], i % 2 ? "#FFFFFF" : "#FFD23F", 22 * (1 - u) + 4); } ctx.globalAlpha = 1;
+}
+function butterPour(t) {
+  const a = t - POUR; if (a < 0 || a > 3.2) return; const q = on(t, POUR, 0.35), out = on(t, POUR + 2.1, 0.4), x = 180 - (1 - q + out) * 700, y = 640;
+  const s = clamp((a - 0.3) / 0.25, 0, 1), e = clamp((a - 2.0) / 0.3, 0, 1); // stream sweeps from Dot to Pip
+  if (s > 0 && e < 1) { const tx = lerp(315, 548, on(t, POUR + 0.9, 0.5)), y1 = lerp(700, tx > 450 ? 1010 : 930, s), y0 = lerp(700, y1, e); for (const [c, w] of [[INK, 46], ["#FFC928", 32], ["#FFF0A8", 8]]) path([[tx - 40 * (1 - e), y0], [tx, (y0 + y1) / 2 - 30], [tx, y1]], c, w); }
+  at(x + on(t, POUR + 0.9, 0.5) * 200 - on(t, POUR + 2.1, 0.4) * 200, y, 1, 1, 0.75 * q * (1 - out), () => { path([[-150, -40], [-230, 20], [-150, 90]], INK, 44); path([[-150, -40], [-230, 20], [-150, 90]], "#F6E3B4", 28); poly([[-150, -110], [130, -110], [190, -140], [160, -40], [130, 140], [-150, 140]], "#F6E3B4", 14); rr(-150, 0, 280, 60, 0, "#2E8C8A"); path([[-140, -92], [140, -92]], "#FFC928", 20); });
+}
+
+const SETS = {
+  pan(t) { kitchen(t); pan(t); cast(t); burst(t, POP1, 545, 1180); burst(t, POP2, 315, 1100); butterPour(t); steam(t); },
+  glam(t) { // Pip's shampoo-commercial moment
+    ctx.fillStyle = "#FF7FA5"; ctx.fillRect(X0, -900, WW, 3800); at(540, 1160, 1, 1, t * 0.25, () => { for (let i = 0; i < 16; i++) { ctx.rotate(TAU / 16); if (i % 2) poly([[0, 0], [-300, -2200], [300, -2200]], "#FF9DBB"); } });
+    ell(540, 1390, 1200, 90, "#E9557F"); actor("pip", 540, 1375, t, { popped: 1, s: 1.05, rot: 0.16 * Math.sin((t - L.fluffy.start) * 4.5), brow: 1, lx: 0.5 * Math.sin(t * 4), laugh: t > L.fluffy.end - 0.12 ? 1 : 0 });
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 250 + (i % 3) * 70, k = Math.abs(Math.sin(step(t, 15) * 5 + i * 1.3)); at(540 + Math.cos(a) * r, 1180 + Math.sin(a) * r, k, k, 0, () => poly([[0, -46], [10, -10], [46, 0], [10, 10], [0, 46], [-10, 10], [-46, 0], [-10, -10]], "#FFFFFF")); }
+  },
+  sofa(t) {
+    sofaSet(t); bowlBack(); for (let i = 0; i < 24; i++) { const [a, b, r, s] = PILE[i + 26]; corn(230 + a * 620, 1200 + b * 70 - 30 * Math.sin(a * Math.PI), s * 1.1, r); }
+    const wv = on(t, L.wave.start - 0.1, 0.4, Easing.easeOutBack), wo = on(t, L.wave.end + 0.02, 0.2), late = t > L.bye.start - 0.3, lift = late ? on(t, GRAB + 0.55, 0.9, Easing.easeInCubic) : 0, reach = late ? on(t, GRAB - 0.35, 0.75, Easing.easeInOutCubic) : 0;
+    const waving = t > L.wave.start - 0.2 && !late, up = waving || late ? 1 : 0;
+    actor("dot", 385, 1268, t, { popped: 1, s: 0.98, butter: 1, lx: late ? 0.9 : up ? 1 : 0.1, ly: late ? 0.1 - lift * 1.2 : up ? -0.8 : 0.1, wide: late && t > GRAB + 0.4 ? 1 : 0, laugh: t > L.movie.end - 1.2 && t < L.movie.end + 0.1 ? 1 : 0, shadow: 0 });
+    const px = 690, py = 1275 - lift * 1500; actor("pip", px, py, t, { popped: 1, s: 0.98, butter: 1, lx: up && !late ? 0.8 : -0.4 * (late ? 1 : 0), ly: up && !late ? -0.9 : 0, brow: 1, rot: 0.1 * Math.sin(t * 9) * lift, shadow: 0, laugh: late && t > L.bye.end ? 1 : 0 });
+    if (waving) hand(930 + (1 - wv + wo) * 700, 900, -0.32 + 0.16 * Math.sin(step(t, 15) * 11), 1.15, false, 14 * Math.sin(step(t, 15) * 11));
+    bowlFront(t); if (late) hand(px + 4, lerp(-520, 765, reach) - lift * 1500, Math.PI, 1.1, true); tvGlow(t);
+  },
+  deep(t) { // cutaway: Gus, still a kernel, at the bottom of the bowl
+    const end = t > L.glad.start - 0.5, shadowIn = end ? on(t, L.glad.end + 0.3, 0.35) : 0;
+    ctx.fillStyle = end ? "#8E1F27" : "#5E1420"; ctx.fillRect(X0, -900, WW, 3800); for (let i = 0; i < 12; i++) poly([[X0 + i * 350, -900], [X0 + 175 + i * 350, -900], [X0 + 175 + i * 350, 2900], [X0 + i * 350, 2900]], end ? "#A62A32" : "#6E1A26");
+    ell(540, 1500, 1500, 260, end ? "#6E1720" : "#450D17");
+    if (!end) for (let i = 0; i < 58; i++) { const [a, b, r, s] = PILE[i]; const x = -700 + ((i * 0.618) % 1) * 2480, y = 330 + b * 1150; if (Math.hypot(x - 540, (y - 1120) * 1.05) > 330) corn(x, y, s * 2.1, r); }
+    else [[180, 1420, 0.4], [905, 1440, 2], [-200, 1450, 3], [1290, 1420, 1]].forEach(([x, y, r]) => at(x, y, 0.55, 0.55, r, () => corn(0, 0, 1.4, 0)));
+    const nw = t > L.notwave.start - 0.2 && !end; actor("gus", 540, 1300, t, { s: 1.75, m: shadowIn > 0.1 ? 0 : undefined, lx: end ? 0 : nw ? 0.7 * Math.sin(step(t, 3) * 5) : 0, ly: nw || shadowIn > 0.3 ? -1 : 0, wide: nw || shadowIn > 0.3 ? 1 : 0, brow: nw || shadowIn > 0.3 ? 1 : 0, rot: end ? 0 : 0.1 });
+    if (!end) { corn(250, 1390, 2.1, 1); corn(860, 1400, 2.2, 2.6); corn(560, 1540, 2.3, 4); }
+    if (shadowIn > 0) { ctx.fillStyle = `rgba(20,4,12,${0.5 * shadowIn})`; ctx.fillRect(X0, -900, WW, 3800); hand(560, lerp(-300, 560, shadowIn), Math.PI, 1.25, true); }
+  },
+};
+
+await document.fonts.ready;
+st.start((t) => {
+  const { W, H } = st, P = st.isPortrait; let sh = SHOTS[0]; for (const s of SHOTS) if (t >= s[0] - 1e-6) sh = s;
+  const [t0, set, cx, cy, z] = sh, age = t - t0, k = z * (P ? 1 : z > 1.3 ? 0.62 : 0.74) * (1 + 0.012 * Math.min(age, 3)), yy = P ? cy : cy + (z > 1.3 ? 10 : 130);
+  const kick = [POP1, POP2].reduce((a, T) => a + (t >= T && t < T + 0.45 ? 26 * (1 - (t - T) / 0.45) : 0), 0);
+  ctx.save(); ctx.translate(W / 2 + kick * Math.sin(step(t, 30) * 97), H / 2 + kick * Math.cos(step(t, 30) * 83)); ctx.scale(k, k); ctx.translate(-cx, -yy); SETS[set](t); ctx.restore();
+  for (const T of [POP1, POP2]) if (t >= T && t < T + 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - (t - T) / 0.1)})`; ctx.fillRect(0, 0, W, H); }
+  st.drawText("Making popcorn:", W / 2, P ? 262 : 118, { size: P ? 74 : 66, weight: 800, align: "center", baseline: "middle", color: "#FFFFFF", strokeColor: "#000000", strokeWidth: 14 });
+  const out = clamp((t - (DUR - 0.25)) / 0.25, 0, 1); if (out) { ctx.fillStyle = `rgba(0,0,0,${out})`; ctx.fillRect(0, 0, W, H); }
+});
+</script></body></html>

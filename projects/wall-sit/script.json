@@ -1,0 +1,10 @@
+[
+ {"id": "hook", "short": 1, "text": "Can you hold this for one minute? You will quit in twelve seconds! But watch day thirty!", "hold": 0.4, "short_hold": 0.3},
+ {"id": "d1", "short": 1, "text": "Day one! Twelve seconds! Your legs turn into jelly!", "hold": 0.5, "short_hold": 0.4},
+ {"id": "form", "short": 1, "text": "Do it right! Back flat on the wall! Knees over your ankles! And keep breathing!", "hold": 0.3, "short_hold": 0.2},
+ {"id": "d7", "short": 1, "text": "Day seven! Twenty five seconds! It burns! That's normal!", "hold": 0.4, "short_hold": 0.3},
+ {"id": "easy", "short": 1, "text": "Too hard? Slide up a little! Higher is easier!", "hold": 0.4, "short_hold": 0.3},
+ {"id": "d18", "short": 1, "text": "Day eighteen! Forty five seconds! Now you even check your phone!", "hold": 0.4, "short_hold": 0.3},
+ {"id": "d30", "short": 1, "text": "Day thirty! One! Full! Minute!", "hold": 1.2, "short_hold": 1.0},
+ {"id": "cta", "short": 1, "text": "So, how long can you last? Try it now! Comment your seconds!", "hold": 0.6, "short_hold": 0.5}
+]

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why is the sky blue?</title></head><body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { resolveScene } from "/core/runtime/cinema.js";
+import { drawRadialGlow, drawVignette } from "/core/runtime/primitives.js";
+import { clamp, lerp, Easing, createRng, lerpColor, withAlpha, TAU } from "/core/runtime/motion.js";
+
+const TL = await (await fetch(new URL("./timeline.json", import.meta.url))).json();
+const L = Object.fromEntries(TL.lines.map((l) => [l.id, l]));
+const DUR = TL.duration;
+const cut = (id) => L[id].start - 0.2; // scenes change just before their line
+const cue = (id, i) => L[id].cues[i].start;
+const ids = [["hook", 0], ["myth", cut("myth")], ["prism", cut("secret")], ["waves", cut("waves")], ["air", cut("air")],
+  ["look", cut("look")], ["violet", cut("violet")], ["path", cut("path")], ["dusk", cut("sunset")], ["end", cut("end")]];
+const SCENES = ids.map(([id, start], i) => ({ id, start, end: ids[i + 1]?.[1] ?? DUR }));
+const RAINBOW = ["#FF4D4D", "#FF9838", "#FFD93D", "#4ADE80", "#38BDF8", "#4F6BFF", "#A855F7"];
+const RED = "#FF5A4F", BLUE = "#3FA9FF", VIOLET = "#A855F7", INK = "#0B1030";
+
+const cues = TL.lines.flatMap((l) => l.cues);
+const st = new ExplainerStage({
+  id: "why-is-the-sky-blue", title: "Why is the sky blue?", duration: DUR, fps: 30, bgm: "minimal_pad", bg: INK, captions: cues,
+  events: [
+    { t: 0.4, sfx: "chime", gain: 0.3 }, { t: cue("q", 1), sfx: "sub_drop", gain: 0.35 }, { t: cue("q", 2) + 0.75, sfx: "pop", gain: 0.5 },
+    { t: cue("myth", 0) + 0.7, sfx: "stamp", gain: 0.4 }, { t: cue("myth", 1) + 1.3, sfx: "stamp", gain: 0.4 },
+    { t: cut("secret"), sfx: "whoosh", gain: 0.35 }, { t: L.prism.start + 0.5, sfx: "chime", gain: 0.45 },
+    { t: cue("waves", 0), sfx: "pop", gain: 0.35 }, { t: cue("waves", 1), sfx: "pop", gain: 0.35 },
+    { t: cut("air"), sfx: "whoosh", gain: 0.35 }, { t: cue("blue", 0) + 0.3, sfx: "data_tick", gain: 0.4 }, { t: cue("blue", 1), sfx: "pop", gain: 0.5 },
+    { t: cut("look"), sfx: "whoosh", gain: 0.35 }, { t: cue("look", 2), sfx: "chime", gain: 0.4 },
+    { t: cue("violet", 1), sfx: "click", gain: 0.4 }, { t: cue("violet", 2), sfx: "click", gain: 0.4 },
+    { t: cut("path"), sfx: "whoosh", gain: 0.35 }, { t: cut("sunset"), sfx: "riser", gain: 0.2 },
+    { t: cut("end"), sfx: "whoosh", gain: 0.35 }, { t: cue("end", 1), sfx: "chime", gain: 0.4 },
+  ],
+});
+
+const { ctx } = st;
+let W, H, P;
+const on = (t, a, d = 0.45, e = Easing.easeOutCubic) => e(clamp((t - a) / d, 0, 1));
+const pop = (t, a) => { const p = clamp((t - a) / 0.5, 0, 1); return p <= 0 ? 0 : 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2; };
+const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); ctx.fill(); };
+const line = (pts, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); };
+const fade = (a, fn) => { if (a <= 0.003) return; ctx.save(); ctx.globalAlpha *= clamp(a, 0, 1); fn(); ctx.restore(); };
+const at = (x, y, s, fn) => { if (s <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); fn(); ctx.restore(); };
+const sky = (...cs) => { const g = ctx.createLinearGradient(0, 0, 0, H); cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c)); ctx.fillStyle = g; ctx.fillRect(-200, -200, W + 400, H + 400); };
+const word = (s, x, y, size, color, a = 1, o = {}) => a > 0.01 && st.drawText(s, x, y, { size, weight: 900, color, align: "center", baseline: "middle", alpha: a, maxWidth: st.safe.w - 20, ...o });
+
+const starRng = createRng(7), STARS = Array.from({ length: 170 }, () => [starRng(), starRng(), 1 + starRng() * 2.6, starRng() * 6]);
+const stars = (t, a = 1) => STARS.forEach(([x, y, r, ph]) => disc(x * W, y * H, r, `rgba(255,255,255,${a * (0.55 + 0.35 * Math.sin(t * 1.6 + ph))})`));
+function sun(x, y, r, t, core = "#FFFFFF", glow = "#FFF3C4") {
+  if (r < 1) return;
+  drawRadialGlow(ctx, x, y, r * 3.4, glow, 0.6);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.08); ctx.fillStyle = withAlpha(glow, 0.55);
+  for (let i = 0; i < 12; i++) { ctx.rotate(TAU / 12); ctx.beginPath(); ctx.moveTo(-r * 0.13, -r * 1.18); ctx.lineTo(r * 0.13, -r * 1.18); ctx.lineTo(0, -r * (1.5 + 0.06 * Math.sin(t * 3 + i))); ctx.fill(); }
+  ctx.restore(); disc(x, y, r, core);
+}
+function cloud(x, y, s, c = "#FFFFFF") { at(x, y, s, () => { disc(-62, 6, 40, c); disc(-10, -22, 58, c); disc(56, 0, 46, c); ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(-102, 2, 204, 44, 22); ctx.fill(); }); }
+function hills(y, a, b, c) {
+  [[0, a, 90, 1.1], [60, b, 70, 1.7], [130, c, 46, 2.4]].forEach(([dy, col, amp, f], k) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-200, H + 200);
+    for (let x = -200; x <= W + 200; x += 20) ctx.lineTo(x, y + dy - amp * Math.sin((x / 1920) * TAU * f + k * 2.1 + 0.6));
+    ctx.lineTo(W + 200, H + 200); ctx.fill();
+  });
+}
+// Our little sky-watcher: round body, one scarf, eyes that follow (lx, ly)
+function watcher(x, y, s, t, lx = 0.5, ly = -0.8, tint = "#FFC93C") {
+  at(x, y, s, () => {
+    ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(0, 4, 62, 12, 0, 0, TAU); ctx.fill();
+    line([[-20, -14], [-20, 2]], "#2B2350", 9); line([[20, -14], [20, 2]], "#2B2350", 9);
+    ctx.translate(0, Math.sin(t * 2.4) * 2.5);
+    ctx.fillStyle = tint; ctx.beginPath(); ctx.roundRect(-52, -128, 104, 118, 50); ctx.fill();
+    ctx.fillStyle = "#F0476B"; ctx.beginPath(); ctx.roundRect(-55, -56, 110, 18, 9); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-46, -50, 18, 40, 8); ctx.fill();
+    const blink = t % 3.1 < 0.12 ? 0.12 : 1;
+    [-19, 19].forEach((ex) => { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(ex, -92, 15, 17 * blink, 0, 0, TAU); ctx.fill(); if (blink === 1) disc(ex + lx * 6, -92 + ly * 7, 7.5, "#1B1640"); });
+  });
+}
+const wave = (x0, x1, y, amp, len, ph, c, w) => { const p = []; for (let x = x0; x <= x1; x += 4) p.push([x, y + amp * Math.sin(((x - x0) / len) * TAU - ph) * Math.min(1, (x - x0) / 60, (x1 - x) / 60)]); if (p.length > 1) line(p, c, w); };
+const cross = (t, a, r) => { const p = on(t, a, 0.14), q = on(t, a + 0.12, 0.14); if (p > 0) line([[-r, -r], [lerp(-r, r, p), lerp(-r, r, p)]], "#FF3B5C", 26); if (q > 0) line([[r, -r], [lerp(r, -r, q), lerp(-r, r, q)]], "#FF3B5C", 26); };
+
+const mr = createRng(21), MOL = Array.from({ length: 46 }, (_, i) => [(i * 0.6180339) % 1, (i + 0.5) / 46, mr() * TAU, 0.8 + mr() * 0.5]);
+const molecule = (x, y, a, s, c = "#BFD6FF") => at(x, y, s, () => { ctx.rotate(a); disc(-11, 0, 15, c); disc(11, 0, 15, "#E4EEFF"); });
+
+const DRAW = {
+  hook(t) {
+    sky("#04050F", "#0A0E2A", "#101A4A"); stars(t);
+    const b = on(t, cue("q", 2), 0.9), R = P ? 1500 : 2100, cy = H * (P ? 0.76 : 0.74) + R;
+    [130, 90, 48].forEach((d, i) => fade(0.25 + b * 0.5, () => disc(W / 2, cy, R + d * (0.5 + b * (P ? 2.0 : 1.2)), ["#17439B", "#2B7BEA", "#7CC8FF"][i])));
+    disc(W / 2, cy, R, "#1FA37A"); disc(W * 0.3, cy + 60, R - 14, "#17876A");
+    sun(W * (P ? 0.5 : 0.2), H * (P ? 0.2 : 0.27), 92 * pop(t, 0.05), t);
+    word("WHITE", W * (P ? 0.5 : 0.2), H * (P ? 0.325 : 0.52), 78, "#FFFFFF", on(t, 0.75));
+    word("BLACK", W * 0.5, H * (P ? 0.41 : 0.27), 78, "#8E97C9", on(t, cue("q", 1) + 0.45));
+    at(W * (P ? 0.5 : 0.76), H * (P ? 0.53 : 0.42), pop(t, cue("q", 2) + 0.7), () => word("BLUE?", 0, 0, P ? 190 : 170, "#6CC4FF"));
+    watcher(W / 2, H * (P ? 0.76 : 0.74) + 8, 1.05, t, Math.sin(t) * 0.6, -0.9);
+  },
+  myth(t) {
+    sky("#2E8FF0", "#7CC8FF", "#CDEBFF"); cloud(W * 0.14 + t * 6, H * 0.13, 1.1); cloud(W * 0.84 - t * 5, H * 0.2, 0.9);
+    const p1 = P ? [W / 2, H * 0.31] : [W * 0.3, H * 0.44], p2 = P ? [W / 2, H * 0.62] : [W * 0.7, H * 0.44], r = P ? 235 : 230;
+    at(...p1, pop(t, cue("myth", 0)), () => {
+      disc(0, 0, r, "#12205C"); ctx.save(); ctx.rotate(-0.25 + 0.12 * Math.sin(t * 5));
+      ctx.fillStyle = BLUE; ctx.beginPath(); ctx.roundRect(-120, -120, 240, 82, 22); ctx.fill();
+      line([[120, -80], [150, -80], [150, 0], [0, 0], [0, 40]], "#C9D3F5", 14); ctx.fillStyle = "#FFC93C"; ctx.beginPath(); ctx.roundRect(-20, 36, 40, 110, 16); ctx.fill(); ctx.restore();
+      cross(t, cue("myth", 0) + 0.7, 130);
+    });
+    at(...p2, pop(t, cue("myth", 1)), () => {
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); ctx.fillStyle = "#12205C"; ctx.fillRect(-r, -r, 2 * r, 2 * r);
+      ["#2B7BEA", "#1E5FC9", "#174AA3"].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-r, r); for (let x = -r; x <= r; x += 8) ctx.lineTo(x, -10 + i * 62 + 20 * Math.sin(x / 42 + t * 2.2 + i * 1.7)); ctx.lineTo(r, r); ctx.fill(); });
+      ctx.restore(); cross(t, cue("myth", 1) + 1.3, 130);
+    });
+  },
+  prism(t) {
+    sky("#0A0B24", "#17154A", "#241C63"); stars(t, 0.5);
+    const s = P ? 0.92 : 1.12, cx = W * (P ? 0.36 : 0.42), cy = H * (P ? 0.42 : 0.44), t0 = cut("secret");
+    const beam = on(t, t0 + 0.3, 1.0), fan = on(t, L.prism.start + 0.45, 1.3), ex = cx + 74 * s, ey = cy + 6, far = W + 200;
+    const ax = cx - 84 * s, ay = cy + 18, sy0 = cy + 250 * s; // white beam climbs into the prism's left face
+    const tip = [lerp(-60, ax, beam), lerp(sy0, ay, beam)];
+    line([[-60, sy0], tip], "rgba(255,255,255,.28)", 46); line([[-60, sy0], tip], "#FFFFFF", 22);
+    RAINBOW.forEach((c, i) => {
+      if (fan <= 0) return;
+      const spread = P ? 0.17 : 0.105, a0 = (P ? -0.42 : -0.2) + i * spread, a1 = a0 + spread * 1.03, d = (far - ex) * fan * 1.15;
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(ex, ey - 9 + i * 2.6); ctx.lineTo(ex + d, ey + d * Math.tan(a0)); ctx.lineTo(ex + d, ey + d * Math.tan(a1)); ctx.lineTo(ex, ey - 6 + i * 2.6); ctx.fill();
+      for (let j = 0; j < 5; j++) { const u = ((t * 0.32 + j / 5 + i * 0.07) % 1) * d; if (u > 160) disc(ex + u, ey + u * Math.tan((a0 + a1) / 2), 4 + u * 0.007, "rgba(255,255,255,.75)"); }
+    });
+    if (fan > 0) line([[ax, ay], [ex, ey]], "rgba(255,255,255,.5)", 16);
+    at(cx, cy, s * pop(t, t0), () => {
+      ctx.fillStyle = "rgba(170,200,255,.26)"; ctx.strokeStyle = "#DCE8FF"; ctx.lineWidth = 9; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(0, -170); ctx.lineTo(178, 135); ctx.lineTo(-178, 135); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    word("WHITE LIGHT", W * (P ? 0.5 : 0.2), P ? H * 0.68 : H * 0.3, P ? 72 : 54, "#FFFFFF", on(t, t0 + 1.2));
+    word("= EVERY COLOR", W * (P ? 0.5 : 0.2), P ? H * 0.73 : H * 0.37, P ? 72 : 54, "#FFD93D", on(t, L.prism.start + 0.9));
+  },
+  waves(t) {
+    sky("#0C1030", "#141B4D"); const x0 = W * 0.08, x1 = W * 0.92, r0 = cue("waves", 0), b0 = cue("waves", 1);
+    const yr = H * 0.31, yb = H * (P ? 0.59 : 0.65), foc = on(t, b0, 0.4), pr = on(t, r0 - 0.1, 1.1), pb = on(t, b0 - 0.05, 0.9);
+    fade(1 - foc * 0.35, () => {
+      drawRadialGlow(ctx, W / 2, yr, W * 0.42, RED, 0.22); wave(x0, lerp(x0, x1, pr), yr, 88, P ? 440 : 480, t * 3.2, RED, 20);
+      word("RED: LONG WAVES", W / 2, yr - 158, 60, "#FF8F85", on(t, r0 + 0.4));
+    });
+    if (pb > 0) { drawRadialGlow(ctx, W / 2, yb, W * 0.42, BLUE, 0.22 * pb); wave(x0, lerp(x0, x1, pb), yb, 66, P ? 200 : 218, t * 8, BLUE, 20); }
+    word("BLUE: SHORT WAVES", W / 2, yb - 130, 60, "#86CBFF", on(t, b0 + 0.35));
+  },
+  air(t) {
+    const t0 = cut("air"), rT = cue("red", 0), bT = cue("blue", 0), fT = cue("blue", 1);
+    sky("#0D1C57", "#1B4CA8", "#3D8BE0");
+    const top = H * 0.09, bot = H * (P ? 0.72 : 0.79);
+    fade(1 - 0.6 * on(t, bT, 0.4), () => MOL.forEach(([x, y, a, s], i) => molecule(x * W * 0.94 + W * 0.03 + 9 * Math.sin(t * 1.1 + i), lerp(top, bot, y) + 9 * Math.cos(t * 0.9 + i * 2), a + t * 0.35 * (i % 2 ? 1 : -1), s * (P ? 1.15 : 1.1) * pop(t, t0 + 0.7 + (i % 12) * 0.12))));
+    // white sunlight, before the colors separate
+    fade((1 - on(t, rT - 0.2, 0.4)) * on(t, t0 + 0.2, 0.3), () => [0.27, 0.45, 0.62].forEach((y, i) => { const h = lerp(-100, W + 200, clamp((t - t0 - 0.2 - i * 0.15) / 2.4, 0, 1)); line([[-100, H * y], [h, H * y]], "rgba(255,255,255,.3)", 36); line([[-100, H * y], [h, H * y]], "#FFFFFF", 14); }));
+    // red: straight through
+    fade(on(t, rT, 0.25) * (1 - on(t, bT - 0.1, 0.4) * 0.75), () => [0.2, 0.36, 0.52, 0.66].forEach((y, i) => { const h = lerp(-100, W + 300, clamp((t - rT - i * 0.1) / 0.95, 0, 1)); if (h > -60) wave(-100, h, H * y, 15, 210, t * 8, RED, 13); }));
+    // blue: hits a molecule, leaves in every direction
+    if (t > bT) {
+      const hits = P ? [[0.3, 0.24], [0.68, 0.38], [0.36, 0.54]] : [[0.24, 0.3], [0.5, 0.52], [0.77, 0.3]];
+      hits.forEach(([hx, hy], i) => {
+        const a = bT + i * 0.22, X = hx * W, Y = hy * H, go = clamp((t - a) / 0.45, 0, 1), s = t - a - 0.45;
+        wave(-100, lerp(-100, X, go), Y, 11, 84, t * 12, BLUE, 13);
+        if (s <= 0) return;
+        drawRadialGlow(ctx, X, Y, 210, "#9AD8FF", 0.55 * Math.min(1, s * 4));
+        for (let k = 0; k < 10; k++) for (let j = 0; j < 3; j++) {
+          const u = s * 0.55 - j / 3; if (u < 0) continue;
+          const d = 46 + (u % 1) * 400; ctx.save(); ctx.translate(X, Y); ctx.rotate((k / 10) * TAU + i * 0.4); ctx.globalAlpha *= 1 - (u % 1);
+          line([[d, 0], [d + 14, -11], [d + 28, 11], [d + 42, -11], [d + 56, 0]], "#8FD3FF", 9); ctx.restore();
+        }
+        molecule(X, Y, t * 5 + i, 1.9, "#FFFFFF");
+      });
+    }
+    at(W / 2, H * (P ? 0.66 : 0.72), pop(t, fT), () => { ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(-350, -72, 700, 144, 72); ctx.fill(); word("ABOUT 4× MORE", 0, 4, 76, "#8FD3FF"); });
+  },
+  look(t) {
+    const t0 = cut("look"), g = on(t, t0 + 0.4, 3.4, Easing.easeInOutCubic);
+    sky(lerpColor("#060818", "#1E74E6", g), lerpColor("#0B1236", "#58AEFB", g), lerpColor("#142058", "#BFE5FF", g)); stars(t, 1 - g);
+    const ex = W * 0.5, ey = H * (P ? 0.73 : 0.77); sun(W * (P ? 0.8 : 0.84), H * 0.17, 74, t);
+    fade(g, () => { const c = (t - t0) * 6; cloud(W * (P ? 0.2 : 0.12) + c, H * (P ? 0.17 : 0.2), 0.9); cloud(W * (P ? 0.82 : 0.86) - c, H * (P ? 0.4 : 0.5), 0.7); });
+    for (let k = 0; k < 13; k++) for (let j = 0; j < 3; j++) {
+      const u = (t - t0) * 0.36 + j / 3 + ((k * 0.37) % 1), v = u % 1, d = lerp(P ? 900 : 830, 135, v);
+      ctx.save(); ctx.translate(ex, ey - 95); ctx.rotate(Math.PI + ((k + 0.5) / 13) * Math.PI); ctx.globalAlpha *= Math.sin(v * Math.PI) * on(t, t0 + 0.2);
+      line(Array.from({ length: 25 }, (_, i) => [d + i * 4, 9 * Math.sin((i / 24) * TAU * 2)]), lerpColor("#5CB6FF", "#FFFFFF", g * 0.75), 9); ctx.restore();
+    }
+    hills(H * (P ? 0.77 : 0.83), "#2FBF87", "#1FA37A", "#17876A"); watcher(ex, ey + 40, 1.45, t, Math.sin(t * 1.3), -0.7);
+    at(W / 2, H * 0.28, pop(t, cue("look", 2)), () => word("THE SKY", 0, 0, P ? 180 : 200, "#FFFFFF"));
+  },
+  violet(t) {
+    sky("#1A1145", "#2C1B6B", "#3A2A8C"); const a = cue("violet", 1), b = cue("violet", 2), t0 = cut("violet");
+    const S0 = P ? [W * 0.5, H * 0.17] : [W * 0.15, H * 0.42], E0 = P ? [W * 0.5, H * 0.61] : [W * 0.8, H * 0.42], R = P ? 165 : 180;
+    const less = on(t, a + 0.3, 0.7), dull = on(t, b + 0.4, 0.7);
+    const flow = (c, off, dim) => { for (let i = 0; i < 16; i++) { const u = ((t - t0) * 0.42 + i / 16) % 1, x = lerp(S0[0], E0[0], u) + (P ? off : 0), y = lerp(S0[1], E0[1], u) + (P ? 0 : off); fade(Math.min(1, Math.sin(u * Math.PI) * 1.4) * (1 - dim * u * 0.75), () => { drawRadialGlow(ctx, x, y, 44, c, 0.6); disc(x, y, 17, c); }); } };
+    fade(on(t, t0 + 0.2), () => { flow(BLUE, 62, 0); flow(BLUE, 104, 0); flow(VIOLET, -62, dull); fade(1 - less, () => flow(VIOLET, -104, dull)); });
+    sun(...S0, P ? 105 : 120, t);
+    at(...E0, pop(t, t0 + 0.05), () => {
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.moveTo(-R * 1.45, 0); ctx.quadraticCurveTo(0, -R * 1.35, R * 1.45, 0); ctx.quadraticCurveTo(0, R * 1.35, -R * 1.45, 0); ctx.fill();
+      const lx = P ? 0 : -16, ly = P ? -12 : 0; disc(lx, ly, R * 0.56, "#2B7BEA"); disc(lx, ly, R * 0.44, "#58AEFB"); disc(lx, ly, R * 0.27, INK); disc(lx + 22, ly - 24, 13, "#fff");
+    });
+    const hy = P ? H * 0.735 : H * 0.72;
+    word("VIOLET SCATTERS MORE", W / 2, hy, 60, "#D8B4FE", on(t, t0 + 0.5) * (1 - on(t, a - 0.1, 0.2)));
+    word("1. LESS VIOLET ARRIVES", W / 2, hy, 60, "#D8B4FE", on(t, a + 0.15) * (1 - on(t, b - 0.1, 0.2)));
+    word("2. EYES FAVOR BLUE", W / 2, hy, 60, "#8FD3FF", on(t, b + 0.15));
+  },
+  path(t) {
+    sky("#050716", "#0B1236"); stars(t, 0.8); const t0 = cut("path"), b = cue("path", 1);
+    // Exaggerated planet slice: observer on top, atmosphere is the shell between R and R + A.
+    const R = P ? 620 : 900, A = P ? 250 : 230, cx = W * (P ? 0.62 : 0.66), top = H * (P ? 0.52 : 0.62), cy = top + R;
+    [1, 0.72, 0.44].forEach((k, i) => disc(cx, cy, R + A * k, ["#16357F", "#1F55B8", "#3A86E8"][i])); disc(cx, cy, R, "#1FA37A"); disc(cx + 30, cy + 40, R - 20, "#17876A");
+    const ny = H * (P ? 0.15 : 0.12), n = on(t, t0 + 0.25, 0.7), s = on(t, b - 0.35, 1.3, Easing.easeInOutCubic), y = top - 92, x1 = cx - 60;
+    const edge = cx - Math.sqrt((R + A) ** 2 - (R + 92) ** 2); // where the low ray enters the air
+    fade(1 - 0.5 * on(t, b, 0.4), () => { sun(cx, ny, 58, t); line([[cx, ny + 78], [cx, lerp(ny + 78, top - 130, n)]], "#FFFFFF", 14); });
+    word("NOON: SHORT PATH", P ? W * 0.31 : cx + 340, H * (P ? 0.235 : 0.2), P ? 50 : 46, "#CFE6FF", n * (P ? 1 - on(t, b, 0.3) : 1));
+    if (s > 0) {
+      const x0 = P ? -80 : 150, hx = lerp(x0, x1, s), m = 60; if (!P) sun(150, y, 58, t, "#FFE2A8", "#FF9838");
+      for (let i = 0; i < m; i++) { const a = lerp(x0, x1, i / m), z = lerp(x0, x1, (i + 1) / m); if (a > hx) break; const k = clamp((a - edge) / (x1 - edge), 0, 1); line([[a, y], [Math.min(z, hx), y]], k < 0.5 ? lerpColor("#FFFFFF", "#FFD166", k * 2) : lerpColor("#FFD166", "#FF5A2B", k * 2 - 1), 18); }
+      for (let i = 0; i < 22; i++) { const u = i / 22, x = lerp(edge, x1 - 70, u); if (x > hx) continue; const v = (t * 0.8 + i * 0.618) % 1; fade((1 - v) * (1 - u * 0.55), () => disc(x + v * 34 * ((i % 3) - 1), y + (i % 2 ? 1 : -1) * (18 + v * 105), 9, "#7CC8FF")); }
+      word("SUNSET: LONG PATH", W * (P ? 0.32 : 0.29), P ? H * 0.235 : y - 175, P ? 50 : 52, "#FFB35C", on(t, b + 0.3));
+    }
+    watcher(cx, top + 6, 0.8, t, s > 0.3 ? -1 : 0, s > 0.3 ? 0 : -1);
+  },
+  dusk(t) {
+    const t0 = cut("sunset"), g = on(t, t0, 3.2, Easing.easeInOutCubic), hz = H * (P ? 0.66 : 0.7);
+    sky(lerpColor("#2E7BDC", "#2A1B5E", g), lerpColor("#7CC8FF", "#C2416B", g), lerpColor("#FFE3A8", "#FF8A3D", g), "#FFC15E");
+    const sy = lerp(H * 0.4, hz - 50, g); drawRadialGlow(ctx, W / 2, sy, 760, "#FFB347", 0.6); sun(W / 2, sy, P ? 165 : 150, t, lerpColor("#FFF6D8", "#FF6A2B", g), "#FFB347");
+    [[0.16, 0.2, 1.1], [0.82, 0.27, 1.25], [0.62, 0.14, 0.7]].forEach(([x, y, s], i) => cloud(W * x + (i % 2 ? -1 : 1) * (t - t0) * 6, H * y, s, lerpColor("#FFFFFF", "#F0728F", g)));
+    for (let i = 0; i < 26; i++) { const v = clamp((t - t0 - 0.2 - (i % 9) * 0.13) / 1.7, 0, 1); if (v <= 0 || v >= 1) continue; const an = i * 2.4; fade(1 - v, () => disc(W / 2 + Math.cos(an) * v * W * 0.55, sy + Math.sin(an) * v * H * 0.45, 13, "#7CC8FF")); }
+    hills(hz + 70, "#7A2E63", "#57224F", "#3B173C"); watcher(W * (P ? 0.24 : 0.27), H * (P ? 0.735 : 0.8), 1.25, t, 1, -0.4, "#F59E42");
+  },
+  end(t) {
+    const t0 = cut("end"), e = on(t, t0, 0.7), b = cue("end", 1), c = (t - t0) * 6;
+    const half = (day) => {
+      ctx.save(); ctx.beginPath();
+      if (P) ctx.rect(-100, day ? -100 : H / 2, W + 200, H / 2 + 100); else ctx.rect(day ? -100 : W / 2, -100, W / 2 + 100, H + 200);
+      ctx.clip(); ctx.translate(P ? 0 : ((day ? -1 : 1) * (1 - e) * W) / 2, P ? ((day ? -1 : 1) * (1 - e) * H) / 2 : 0);
+      if (day) { sky("#1E74E6", "#58AEFB", "#BFE5FF"); sun(W * (P ? 0.5 : 0.25), H * (P ? 0.14 : 0.22), 82, t); cloud(W * (P ? 0.2 : 0.09) + c, H * 0.2, 0.75); cloud(W * (P ? 0.84 : 0.42) - c, H * (P ? 0.22 : 0.34), 0.65); if (P) { ctx.fillStyle = "#1FA37A"; ctx.fillRect(-100, H * 0.42, W + 200, 200); } else hills(H * 0.76, "#2FBF87", "#1FA37A", "#17876A"); }
+      else { sky(P ? "#3B1F6B" : "#2A1B5E", "#C2416B", "#FF8A3D"); sun(W * (P ? 0.5 : 0.75), H * (P ? 0.73 : 0.62), 105, t, "#FF6A2B", "#FFB347"); hills(H * (P ? 0.8 : 0.76), "#7A2E63", "#57224F", "#3B173C"); }
+      ctx.restore();
+    };
+    half(true); half(false);
+    fade(e, () => (P ? line([[-100, H / 2], [W + 100, H / 2]], "#FFFFFF", 10) : line([[W / 2, -100], [W / 2, H + 100]], "#FFFFFF", 10)));
+    fade(e, () => { watcher(W * (P ? 0.2 : 0.14), H * (P ? 0.432 : 0.8), P ? 0.85 : 1, t, 0.7, -0.9); watcher(W * (P ? 0.2 : 0.86), H * (P ? 0.785 : 0.8), P ? 0.85 : 1, t + 1, P ? 0.8 : -0.8, -0.4, "#F59E42"); });
+    at(W / 2, H * (P ? 0.5 : 0.45), pop(t, b + 0.2), () => { const w = P ? 880 : 960; ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect(-w / 2, -88, w, 176, 88); ctx.fill(); word("ONE LIGHT, TWO SKIES", 0, 4, P ? 70 : 78, INK, 1, { maxWidth: w - 90 }); });
+  },
+};
+
+function captions(t) {
+  const c = cues.find((q) => t >= q.start && t < q.end); if (!c) return;
+  st.drawText(c.text, W / 2, P ? st.safe.bottom - 70 : st.safe.bottom - 34, { size: 50, weight: 800, align: "center", baseline: "middle", color: "#FFFFFF", strokeColor: "rgba(8,10,34,.92)", strokeWidth: 14, maxWidth: st.safe.w - 20, role: "caption", alpha: on(t, c.start - 0.04, 0.1) });
+}
+await document.fonts.ready;
+st.start((t) => {
+  ({ W, H } = st); P = st.isPortrait;
+  const { scene, localT, progress } = resolveScene(t, SCENES);
+  st.useCamera({ zoom: 1 + 0.035 * progress + 0.05 * (1 - Easing.easeOutCubic(clamp(localT / 0.5, 0, 1))), t }, () => DRAW[scene.id](t));
+  drawVignette(ctx, W, H, 0.22);
+  if (scene.start > 0 && localT < 0.16) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - localT / 0.16)})`; ctx.fillRect(0, 0, W, H); }
+  captions(t);
+  const out = clamp((t - (DUR - 0.45)) / 0.45, 0, 1); if (out > 0) { ctx.fillStyle = `rgba(6,8,24,${out})`; ctx.fillRect(0, 0, W, H); }
+});
+</script></body></html>

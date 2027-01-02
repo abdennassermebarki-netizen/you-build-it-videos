@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Plank month thumbnails</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+// Thumbnails for the long plank film: ?k=twelve (the fail) or ?k=both (day 1 against day 30).
+import { makeGuy } from "../series/guy.js";
+const ctx = document.getElementById("c").getContext("2d"), G = makeGuy(ctx), { rr, ell, line, poly, man, setBody } = G, k = new URLSearchParams(location.search).get("k"); await document.fonts.ready;
+const big = (s, x, y, z, col) => { ctx.save(); ctx.translate(x, y); ctx.scale(0.86, 1.1); ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.strokeStyle = "#15121C"; ctx.lineWidth = z * 0.2; ctx.strokeText(s, 0, 4); ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore(); };
+const rays = (cx, cy, a, b) => { ctx.fillStyle = a; ctx.fillRect(0, 0, 1280, 720); for (let i = 0; i < 24; i += 2) { const t = (i / 24) * 6.2832; poly([[cx, cy], [cx + Math.cos(t) * 1700, cy + Math.sin(t) * 1700], [cx + Math.cos(t + 0.13) * 1700, cy + Math.sin(t + 0.13) * 1700]], b); } };
+const plank = (x, y, s, body, o) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); rr(-60, -10, 1130, 70, 12, "#E5533D", 10); ell(480, 6, 480, 16, "rgba(20,15,40,.3)"); setBody(body); man(o.u || 0, 1, { pl: 1, ...o }); ctx.restore(); };
+if (k === "twelve") { rays(640, 420, "#FFC21F", "#FFD65C"); big("12 SECONDS?!", 640, 140, 190, "#fff"); plank(110, 630, 1.06, 0.06, { num: 1, pain: 1, sweat: 1, shake: 1.6, angry: 1, m: { abs: 1 } }); }
+else { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1280, 360); ctx.clip(); rays(640, 200, "#D8433B", "#E45A50"); plank(30, 300, 0.72, 0.06, { u: 1, num: 1, pain: 1, puff: 1 }); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(0, 360, 1280, 360); ctx.clip(); rays(640, 560, "#12A594", "#1DBBA8"); plank(30, 672, 0.72, 0.42, { num: 30, m: { abs: 1, glutes: 0.6 } }); ctx.restore(); line([[0, 360], [1280, 360]], "#fff", 14); big("0:12", 1010, 175, 220, "#fff"); big("1:00", 1010, 535, 220, "#FFD02E"); }
+window.READY = true;
+</script></body></html>

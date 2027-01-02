@@ -1,0 +1,17 @@
+[
+ {"id": "hook", "short": 1, "text": "Hold a plank every single day, for thirty days! Watch this!", "hold": 0.66},
+ {"id": "d1", "short": 1, "text": "Day one! Twelve seconds! And, he's down!", "hold": 0.86},
+ {"id": "form", "short": 1, "text": "Elbows under your shoulders! Squeeze your belly! Don't drop your hips!", "hold": 0.36},
+ {"id": "d2", "text": "Day two! Don't make him laugh! His belly hurts!", "hold": 0.36},
+ {"id": "d5", "text": "Day five! Twenty seconds! Ow! It still hurts!", "hold": 0.76},
+ {"id": "breathe", "text": "And don't hold your breath! Breathe, nice and slow!", "hold": 0.36},
+ {"id": "d10", "short": 1, "text": "Day ten! Thirty seconds! Too hard? Put your knees down!", "hold": 0.86},
+ {"id": "hurt", "text": "Does your lower back hurt? Stop! Lift your hips, and try again!", "hold": 0.36},
+ {"id": "bad", "text": "Day fourteen. He missed a day. So what? He came back!", "hold": 0.66},
+ {"id": "d20", "short": 1, "text": "Day twenty! Forty five seconds! And look, less shaking!", "hold": 0.86},
+ {"id": "d25", "text": "Day twenty five! He forgets to look at the clock!", "hold": 0.76},
+ {"id": "truth", "text": "Will it melt your belly fat? No! But it makes your middle strong!", "hold": 0.56},
+ {"id": "d30", "short": 1, "text": "Day thirty! One! Full! Minute!", "hold": 1.36, "short_hold": 0.9},
+ {"id": "more", "text": "Now, don't just go longer. Make it harder! Lift one foot!", "hold": 0.76},
+ {"id": "cta", "short": 1, "text": "So, how long can you hold? Comment your time!", "hold": 1.16, "short_hold": 0.5}
+]

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Plank cover</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Cover picture for the plank Short and one-minute video.
+import { makeGuy } from "../series/guy.js";
+const ctx = document.getElementById("c").getContext("2d"), G = makeGuy(ctx), { at, rr, ell, line, poly, man, setBody } = G; await document.fonts.ready;
+const big = (s, x, y, z, col) => { ctx.save(); ctx.translate(x, y); ctx.scale(0.84, 1.1); ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.strokeStyle = "#15121C"; ctx.lineWidth = z * 0.2; ctx.strokeText(s, 0, 4); ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore(); };
+ctx.fillStyle = "#12A594"; ctx.fillRect(0, 0, 1080, 1920); for (let i = 0; i < 24; i++) { const t = (i / 24) * 6.2832; poly([[540, 1100], [540 + Math.cos(t) * 2000, 1100 + Math.sin(t) * 2000], [540 + Math.cos(t + 0.13) * 2000, 1100 + Math.sin(t + 0.13) * 2000]], i % 2 ? "#0E9484" : "#1DBBA8"); }
+big("1 MINUTE", 540, 440, 210, "#fff"); big("PLANK DAILY", 540, 640, 150, "#FFD02E");
+rr(-60, 1296, 1200, 100, 10, "#E5533D", 10); ctx.save(); ctx.translate(46, 1330); ctx.scale(0.95, 0.95); ell(480, 4, 500, 18, "rgba(20,15,40,.35)"); setBody(0.55); man(0, 1, { pl: 1, num: 30, sweat: 1, pain: 1, m: { abs: 1, glutes: 0.7 } }); ctx.restore();
+window.READY = true;
+</script></body></html>

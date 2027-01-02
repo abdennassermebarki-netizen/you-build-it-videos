@@ -1,0 +1,13 @@
+[
+ {"id": "open", "who": "clock", "gap": 0.02, "text": "Day one. First exercise. Open your eyes."},
+ {"id": "heavy", "who": "max", "gap": 0.02, "text": "I'm trying! They're so heavy!"},
+ {"id": "form", "who": "clock", "gap": 0.02, "text": "Good form. Now, one foot on the floor."},
+ {"id": "cold", "who": "max", "gap": 0.02, "text": "Ah! It's cold! The floor is so cold!"},
+ {"id": "one", "who": "clock", "gap": 0.02, "text": "One of two. Do not celebrate."},
+ {"id": "back", "who": "blanket", "gap": 0.02, "text": "Come back to bed, honey!"},
+ {"id": "no", "who": "max", "gap": 0.02, "text": "No! I can do this! I can do this!"},
+ {"id": "two", "who": "clock", "gap": 0.02, "text": "Two of two. You are standing. Congratulations."},
+ {"id": "yes", "who": "max", "gap": 0.05, "text": "Yes! I did it! I'm a new man!"},
+ {"id": "togo", "who": "clock", "gap": 0.3, "text": "Three hundred and sixty four days to go."},
+ {"id": "what", "who": "max", "gap": 1.9, "text": "What?"}
+]

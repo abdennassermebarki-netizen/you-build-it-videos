@@ -1,0 +1,95 @@
+{
+ "duration": 40.0,
+ "beat": 0.4784688995215311,
+ "phase": 0.098,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Three brothers! Ninety days! Who gets shredded first?",
+   "scene": 0.0,
+   "start": 0.04,
+   "end": 2.803,
+   "next": 3.208
+  },
+  {
+   "id": "rule",
+   "text": "But here's the twist! Your brother picks your exercise!",
+   "scene": 3.208,
+   "start": 3.268,
+   "end": 5.695,
+   "next": 6.079
+  },
+  {
+   "id": "p1",
+   "text": "Sunny gives Ice push-ups! With his feet on the bed!",
+   "scene": 6.079,
+   "start": 6.139,
+   "end": 8.713,
+   "next": 9.189
+  },
+  {
+   "id": "p2",
+   "text": "Storm gives Sunny jump squats! Ha ha! Good luck!",
+   "scene": 9.189,
+   "start": 9.249,
+   "end": 11.899,
+   "next": 12.299
+  },
+  {
+   "id": "p3",
+   "text": "And Ice gives Storm the horse stance! Don't move!",
+   "scene": 12.299,
+   "start": 12.359,
+   "end": 15.087,
+   "next": 15.648
+  },
+  {
+   "id": "go",
+   "text": "Last one standing wins! Three! Two! One! Go!",
+   "scene": 15.648,
+   "start": 15.708,
+   "end": 18.551,
+   "next": 19.237
+  },
+  {
+   "id": "in",
+   "text": "Now look inside! Ice's chest is on fire! Sunny's heart is racing! And Storm's thighs are burning!",
+   "scene": 19.237,
+   "start": 19.297,
+   "end": 24.008,
+   "next": 24.261
+  },
+  {
+   "id": "out1",
+   "text": "Oh no! Twenty two seconds! Ice is out!",
+   "scene": 24.261,
+   "start": 24.321,
+   "end": 27.087,
+   "next": 27.61
+  },
+  {
+   "id": "duel",
+   "text": "Sunny against Storm! Come on! Don't stop! Don't stop!",
+   "scene": 27.61,
+   "start": 27.67,
+   "end": 30.634,
+   "next": 30.959
+  },
+  {
+   "id": "win",
+   "text": "Sunny falls! Storm wins! By one second!",
+   "scene": 30.959,
+   "start": 31.019,
+   "end": 33.663,
+   "next": 34.787
+  },
+  {
+   "id": "cta",
+   "text": "So, who's your brother? Ice, Sunny, or Storm? Comment, and pick the next exercise!",
+   "scene": 34.787,
+   "start": 34.847,
+   "end": 39.134,
+   "next": 39.811
+  }
+ ]
+}

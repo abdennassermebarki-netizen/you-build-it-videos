@@ -1,0 +1,10 @@
+[
+ {"id": "hook", "short": 1, "text": "One squat today! Two tomorrow! And on day one hundred? Watch his legs!", "hold": 0.5, "short_hold": 0.38},
+ {"id": "d1", "short": 1, "text": "Day one! One squat! Easy! He's already proud!", "hold": 0.5, "short_hold": 0.38},
+ {"id": "form", "short": 1, "text": "Feet shoulder wide! Hips back, like you're sitting down! Keep your heels on the floor!", "hold": 0.3, "short_hold": 0.22},
+ {"id": "d20", "short": 1, "text": "Day twenty! His legs are so sore, the stairs are his enemy!", "hold": 0.5, "short_hold": 0.38},
+ {"id": "easy", "short": 1, "text": "Too hard? Sit down on a chair! Then stand back up!", "hold": 0.4, "short_hold": 0.3},
+ {"id": "d60", "short": 1, "text": "Day sixty! Three sets of twenty! Look at those legs!", "hold": 0.6, "short_hold": 0.45},
+ {"id": "d100", "short": 1, "text": "Day one hundred! One! Hundred! Squats!", "hold": 0.9, "short_hold": 0.68},
+ {"id": "cta", "short": 1, "text": "So, how many can you do? Comment your number!", "hold": 0.5, "short_hold": 0.38}
+]

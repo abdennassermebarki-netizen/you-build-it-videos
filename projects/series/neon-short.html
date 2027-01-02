@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Neon covers for Shorts</title><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Neon covers for Shorts and Reels (1080x1920): ?k=squat, wall or plank. Everything important stays between y 240 and 1680, so Instagram's grid never cuts it.
+import { makeGuy } from "../series/guy.js";
+const ctx = document.getElementById("c").getContext("2d"), k = new URLSearchParams(location.search).get("k"); await document.fonts.ready;
+const RED = "#FF2E63", CY = "#19F0FF", YE = "#FFE14A";
+// a glowing sign: wide soft glow, coloured tube, white-hot middle
+const neon = (s, x, y, z, col, sx = 0.88) => { ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1.08); ctx.font = `900 ${z}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.strokeStyle = "#07040F"; ctx.lineWidth = z * 0.24; ctx.strokeText(s, 0, 0); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.lineWidth = z * 0.1; for (const b of [70, 40, 18]) { ctx.shadowBlur = b; ctx.strokeText(s, 0, 0); } ctx.shadowBlur = 10; ctx.fillStyle = "#fff"; ctx.fillText(s, 0, 0); ctx.restore(); };
+const tube = (a, b, col, w = 8) => { ctx.save(); ctx.lineCap = "round"; ctx.shadowColor = col; for (const [c, l, g] of [[col, w * 1.8, 50], [col, w * 1.5, 24], ["#fff", w * 0.6, 6]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.shadowBlur = g; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); } ctx.restore(); };
+const OR = "#FF8A1F", X = 540;
+const bg = (col, y) => { ctx.fillStyle = "#0B0618"; ctx.fillRect(0, 0, 1080, 1920); const g = ctx.createRadialGradient(X, y, 40, X, y, 1150); g.addColorStop(0, col + "80"); g.addColorStop(0.5, col + "2A"); g.addColorStop(1, col + "00"); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); };
+const layer = (f, col) => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const q = c.getContext("2d"); f(makeGuy(q), q); ctx.save(); ctx.filter = `drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px ${col}) drop-shadow(0 0 32px ${col})`; ctx.drawImage(c, 0, 0); ctx.restore(); };
+const down = (x, y, col) => { tube([x, y - 62], [x, y + 58], col, 13); tube([x - 48, y + 12], [x, y + 60], col, 13); tube([x + 48, y + 12], [x, y + 60], col, 13); };
+if (k === "squat") {
+  bg("#FF3D9A", 1100); neon("1", 215, 430, 270, RED); tube([350, 430], [500, 430], CY, 13); tube([455, 382], [503, 430], CY, 13); tube([455, 478], [503, 430], CY, 13); neon("100?", 780, 430, 225, YE, 0.84);
+  layer((G, q) => { q.translate(500, 1500); q.scale(1.0, 1.0); G.setBody(0.84); G.squat(0.8, 1, { num: 100, sweat: 1, pain: 1, m: { quads: 1, glutes: 0.6 } }); }, OR); tube([60, 1518], [1020, 1518], OR, 11);
+} else if (k === "wall") {
+  bg("#A12BFF", 1100); neon("0:12", 540, 350, 230, RED); down(275, 590, YE); neon("?:??", 590, 610, 230, CY);
+  layer((G, q) => { q.translate(620, 1598); q.scale(0.98, 0.98); G.setBody(0.56); G.squat(1, 1, { num: 30, wall: 1, arms: 0.52, sweat: 1, pain: 1, m: { quads: 1, glutes: 0.4 } }); }, CY); tube([320, 960], [320, 1614], CY, 11); tube([320, 1614], [1000, 1614], CY, 11);
+} else {
+  bg("#1E7BFF", 1000); neon("CAN YOU", 540, 420, 190, "#FF2E63", 0.82); neon("HOLD 0:30?", 540, 660, 170, YE, 0.8);
+  layer((G, q) => { q.translate(60, 1290); q.scale(0.94, 0.94); G.setBody(0.4); G.man(0, 1, { pl: 1, num: "+1", sweat: 1, pain: 1, shake: 1, m: { abs: 1, glutes: 0.7 } }); }, CY); tube([40, 1302], [1040, 1302], CY, 11);
+}
+window.READY = true;
+</script></body></html>

@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Profile picture</title><style>body{margin:0;background:#000}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body><canvas id="c" width="1080" height="1080"></canvas><script type="module">
+// Profile picture: ?k=A, B or C. Head big enough to read in a small circle; one half of the body is see-through.
+import * as THREE from "three"; import { makeBody } from "./body.js"; THREE.ColorManagement.enabled = false;
+const k = new URLSearchParams(location.search).get("k") || "A", L = { A: { top: "curls", hair: "#141130", hairC: "#33305E" }, B: { top: "curls", skin: "#E9B184", shade: "#A5607A", shorts: "#2F6BFF", shortsShade: "#1B2F9E", band: "#FFC21A", bandS: "#D9791A" }, C: { top: "hawk", skin: "#6A6FA6", shade: "#33305F", shorts: "#FF5A36", shortsShade: "#A6204A", ink: "#0B0818", hair: "#FFFFFF", hairS: "#9AA6E8" } }[k];
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.setSize(1080, 1080, false); R.setClearColor(0, 0); const s = new THREE.Scene(), B = makeBody(THREE, L); s.add(B.group);
+const cam = new THREE.PerspectiveCamera(20.5, 1, 0.1, 50); cam.position.set(0.32, 1.5, 2.55); cam.lookAt(0, 1.49, 0);
+B.update({ hip: [0, 0.875, 0], ankles: [[0.12, 0.08, 0], [-0.12, 0.08, 0]], hands: [[0.3, 1.5, 0.16], [-0.3, 1.5, 0.16]], elbows: [[1, -0.75, 0.1], [-1, -0.75, 0.1]], look: [0.1, 0, 1] }, { mood: "focus", t: 1, build: 1, heart: 1.35, hot: { biceps: 1, shoulders: 0.7, chest: 0.35 }, see: { n: [1, 0, 0], off: 0, amt: 1, line: 0 }, res: 0.008 }); R.render(s, cam);
+const c = document.getElementById("c").getContext("2d"), g = c.createRadialGradient(540, 470, 60, 540, 540, 760); for (const [o, q] of [[0, "#FFB55E"], [0.42, "#FF6A5A"], [0.75, "#7A2E86"], [1, "#22184F"]]) g.addColorStop(o, q); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
+c.save(); c.translate(540, 480); c.fillStyle = "rgba(255,235,170,.13)"; for (let i = 0; i < 16; i++) { c.rotate(Math.PI / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(-80, -1000); c.lineTo(80, -1000); c.fill(); } c.restore();
+c.shadowColor = "rgba(20,8,50,.65)"; c.shadowBlur = 40; c.drawImage(R.domElement, 0, 0); window.READY = 1;
+</script></body></html>

@@ -1,0 +1,11 @@
+[
+ {"id": "hook", "short": 1, "text": "Hold this plank until the video ends! Thirty seconds! On day one, he dropped at twelve! Can you beat him?", "short_hold": 0.3},
+ {"id": "go", "short": 1, "text": "Get down! Three! Two! One! Hold!", "short_hold": 0.1},
+ {"id": "a", "short": 1, "text": "Easy, right? Wait for it! Hips up, and belly tight!", "to": ["a", 5]},
+ {"id": "b", "short": 1, "text": "Keep breathing! In! And out! You look great!", "to": ["a", 10]},
+ {"id": "c", "short": 1, "text": "Twenty seconds left! Is your floor shaking? No! That's you!", "to": ["a", 15]},
+ {"id": "d", "short": 1, "text": "Too hard? Put your knees down! But don't stop!", "to": ["a", 20]},
+ {"id": "e", "short": 1, "text": "Ten seconds! Your belly is so angry! Good!", "to": ["a", 25]},
+ {"id": "f", "short": 1, "text": "Five seconds! Don't drop! Don't you drop!", "to": ["a", 30]},
+ {"id": "done", "short": 1, "text": "Yes! You did it! Comment, I did it! Did you drop? Comment your seconds!", "short_hold": 0.6}
+]
