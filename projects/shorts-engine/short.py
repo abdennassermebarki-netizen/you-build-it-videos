@@ -3,7 +3,9 @@
   python short.py <name>                  out/<name>.mp4
 Times in the JSON are anchors: "id" (line start), "id.word" (word, "id.word#2" = second one), "id$" (line end), any of them +/- seconds, or "END" (end of the video).
 shots: [from, clip, source second, camera from [cx,cy,zoom], camera to, options]; a shot ends where the next one starts.
+  options: "panels" [[y, height, camera from, camera to], ...] (framed pictures over a blurred background, two of them make a split screen), "cap" (caption height for words that start in this shot)
   options: "whip" 1/-1 (pan into the shot, only when the story moves on), "speed", "punch" (impact zoom on the cut)
+tags: [from, to, text, x, y, colour] (name labels)
 Clips are read from $CLIPS/<id>.mp4. Everything drawn depends on t only."""
 import json, os, re, subprocess, sys, math, functools
 import numpy as np
@@ -46,8 +48,14 @@ def base(s, t):
     q = t-s["a"]
     if 0 <= q < .22: z *= 1+(.16 if s.get("punch") else .05)*(1-q/.22)**2
     f, _, w, h = INFO[s["clip"]]; im = src(s["clip"], int(round((s["src"]+(t-s["a"])*s.get("speed", 1))*f)))
-    bw = min(w, h*W/H)/z; bh = bw*H/W; x0 = min(max(cx*w-bw/2, 0), w-bw); y0 = min(max(cy*h-bh/2, 0), h-bh); k = W/bw
-    return Image.fromarray(grade(cv2.warpAffine(im, np.float32([[k, 0, -x0*k], [0, k, -y0*k]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)))
+    if not s.get("panels"): return Image.fromarray(grade(crop(im, cx, cy, z, H)))
+    bg = cv2.resize(cv2.GaussianBlur(cv2.resize(crop(im, .5, .5, 1, H), (135, 240)), (0, 0), 7), (W, H)); o = (grade(bg)*.75).astype(np.uint8)
+    for y, ph, c0, c1 in s["panels"]:
+        px, py, pz = [p+(q-p)*e for p, q in zip(c0, c1)]; o[y:y+ph] = grade(crop(im, px, py, pz*z/(s["c0"][2]+(s["c1"][2]-s["c0"][2])*e), ph)); o[max(0, y-5):y+1] = 255; o[y+ph-1:y+ph+5] = 255
+    return Image.fromarray(o)
+def crop(im, cx, cy, z, ph):
+    h, w = im.shape[:2]; bw = min(w, h*W/ph)/z; bh = bw*ph/W; x0 = min(max(cx*w-bw/2, 0), w-bw); y0 = min(max(cy*h-bh/2, 0), h-bh); k = W/bw
+    return cv2.warpAffine(im, np.float32([[k, 0, -x0*k], [0, k, -y0*k]]), (W, ph), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 FD = "/usr/share/fonts/opentype/inter/"
 @functools.lru_cache(400)
 def font(s, f="Inter-Black.otf"): return ImageFont.truetype(FD+f, s)
@@ -66,7 +74,7 @@ def caption(im, t):
         if not a <= t < e: continue
         u = min(1, (t-a)/.16); k = 1-.18*(1-u)**2+.06*math.sin(math.pi*u); ws = [x[0].strip(".,").upper() for x in c]
         s = 106; f = font(s); tot = sum(f.getlength(x) for x in ws)+f.getlength(" ")*(len(ws)-1); f = font(max(8, round(min(s, s*930/tot)*k)))
-        sp = f.getlength(" "); tot = sum(f.getlength(x) for x in ws)+sp*(len(ws)-1); y = J.get("cap_y", 1390); lay = Image.new("RGBA", (W, 260)); d = ImageDraw.Draw(lay); x = W/2-tot/2
+        sp = f.getlength(" "); tot = sum(f.getlength(x) for x in ws)+sp*(len(ws)-1); y = next((q["cap"] for q in SH if q["a"]-.05 <= a+.05 < q["b"]-.05 and "cap" in q), J.get("cap_y", 1390)); lay = Image.new("RGBA", (W, 260)); d = ImageDraw.Draw(lay); x = W/2-tot/2
         for w in ws: d.text((x, 138), w, font=f, fill=(0,0,0,190), anchor="lm", stroke_width=14, stroke_fill=(0,0,0,190)); x += f.getlength(w)+sp
         lay = lay.filter(ImageFilter.GaussianBlur(7)); d = ImageDraw.Draw(lay); x = W/2-tot/2
         for w, (o, wt) in zip(ws, c): d.text((x, 130), w, font=f, fill=YEL if norm(o) in KEY else WHT, anchor="lm", stroke_width=9, stroke_fill=INK); x += f.getlength(w)+sp
@@ -83,6 +91,11 @@ def tracker(im, t):
     k = max(.05, k); lay = lay.resize((int(lay.width*k), int(200*k)), Image.BICUBIC); al = min(1, (TE-t)/.18)
     if al < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v*al)))
     im.paste(lay, (W//2-lay.width//2, y-lay.height//2), lay)
+TAGS = [(at(a), at(b), tx, x, y, {"y": YEL, "g": GRN, "r": RED, "w": WHT}[c]) for a, b, tx, x, y, c in J.get("tags", [])]
+def tags(im, t):
+    for a, b, tx, x, y, col in TAGS:
+        if a <= t < b:
+            q = t-a; f = font(max(8, int(58*(1-math.exp(-q*12)*math.cos(q*19))))); w = f.getlength(tx)/2+30; d = ImageDraw.Draw(im); d.rounded_rectangle((x-w, y-46, x+w, y+46), 24, fill=col); d.text((x, y), tx, font=f, fill=INK if col != RED else WHT, anchor="mm")
 def frame(t):
     n = next(i for i, s in enumerate(SH) if s["a"] <= t < s["b"] or i == len(SH)-1); im = base(SH[n], t)
     for m in range(max(1, n), min(len(SH), n+2)):
@@ -90,7 +103,7 @@ def frame(t):
         if sg and abs(t-c0) < .13:
             a, b = base(SH[m-1], t), base(SH[m], t); p = ease((t-c0+.13)/.26); pair = np.concatenate([np.asarray(a), np.asarray(b)] if sg > 0 else [np.asarray(b), np.asarray(a)], 1); o = int(W*(p if sg > 0 else 1-p)); B = max(1, int(150*math.sin(math.pi*p)))
             im = Image.fromarray(cv2.blur(np.pad(pair, ((0,0),(B,B),(0,0)), "edge"), (B, 1))[:, B+o:B+o+W])
-    tracker(im, t); caption(im, t); return im
+    tags(im, t); tracker(im, t); caption(im, t); return im
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "sheet":
         ts = [x for s in SH for x in (s["a"]+min(.3, (s["b"]-s["a"])*.4), s["b"]-.16)]; c = 12; sh = Image.new("RGB", (c*182, math.ceil(len(ts)/c)*336)); d = ImageDraw.Draw(sh)

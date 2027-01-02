@@ -30,3 +30,6 @@ Facts behind the script:
 - 58.1 million animals at the end of 2025 (Montsame); about 3.5 million people.
 - 2023-24 winter (dzud): 8.1 million animals died (ReliefWeb final report).
 - "No bread" is false: flour is a staple herders buy (NSO food security report 2014).
+
+## Real viral clips (from Jan 2, 2027)
+- kevin-or-liam: two clips by Kelly Laine (TikTok), the doorbell mix-up plus the twins arguing at the table. In the table clip Liam is on the left (no shirt), Kevin wears the whale shirt (the parent says "Kevin, tell your brother you're sorry"). Made, waiting for approval. Clips are not in the repo.
