@@ -1,5 +1,7 @@
 # Week plan, Wed Dec 30 to Tue Jan 5: 3 Shorts a day (UTC)
 
+**Stopped on Jan 2, 2027.** The stock-footage plan below is over: nothing is scheduled any more. Fri 1 (grandma, vet) and Sat 2 are on YouTube as unlisted; Sun 3 to Tue 5 were cancelled before upload. New direction: clean original viral clips with our own script, voice, captions and edit.
+
 Slots 12:30, 16:00, 19:00. Basis: exact upload times of the last ~15 uploads of 20 channels in this niche. 12:00-15:00 is the busiest window (91 of 296), then 15:00-18:00 (59) and 18:00-21:00 (41). This is when they post, not proof of what causes views.
 
 Formula seen in their recent hits: one person or animal, a wrong first impression, a turn, an emotional or funny ending. Titles of 4 to 8 words that hide the ending.
@@ -20,7 +22,7 @@ Music: real public-domain songs from `music/` (FreePD), set per Short with `trac
 
 Moved one day later on Dec 30: the posting tool shares one daily YouTube upload limit, refilled at 08:00 UTC. Upload each day's three unlisted at 08:08-08:16 UTC, then make them public at the times above.
 
-## Extra: mongolia-meat (scheduled Tue Jan 5: unlisted 08:08 UTC, public 12:30 UTC, post_e8ef5d421f6ac220)
+## Extra: mongolia-meat (cancelled Jan 2, never uploaded)
 Title: Meat Was Cheaper Than Eggs In Mongolia 🥩🥚
 Facts behind the script:
 - Ulaanbaatar, 12 Oct 2016, National Statistics Office price table (www.1212.mn/uploads/1617289726696.pdf): bone-in mutton 4,225 MNT/kg, one egg 270 MNT, so 1 kg = 15.6 eggs. At 55-60 g an egg, 16 eggs weigh 0.88-0.96 kg.
